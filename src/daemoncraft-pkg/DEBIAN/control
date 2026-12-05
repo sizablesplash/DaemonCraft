@@ -1,0 +1,7 @@
+Package: daemoncraft
+Version: 0.1.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: sizablesplash86
+Description: Minecraft server manager

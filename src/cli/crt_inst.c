@@ -1,0 +1,293 @@
+#include "../daemoncraft.h"
+
+int write_conf
+(
+  const char *inst_root,
+  const char *inst_name,
+  const char *edition,
+  const char *version,
+  const char *mod,
+  const char *min,
+  const char *max,
+  const char *bypass,
+  int argc
+)
+{
+  printf("Creating %s...\n\n", inst_name);
+
+  if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
+  {
+    if (mkdir(inst_root, 0775) != 0)
+    {
+      printf("Failed to create folder for %s\n", inst_name);
+      return -1;
+    }
+    else printf("[*] Created instance folder\n");
+
+    char inst_conf[1024];
+    snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_root, inst_name);
+    FILE *fp = fopen(inst_conf, "w");
+
+    if (fp == NULL)
+    {
+      printf("Failed to create config file\n");
+      return -1;
+    }
+
+    TODO: // Change how config works
+    fprintf(fp,
+      "server {\n"
+      "  name %s;\n"
+      "  edition %s;\n"
+      "  version %s;\n"
+      "  mod_loader %s;\n"
+      "  min_ram %sM;\n"
+      "  max_ram %sM;\n"
+      "}\n",
+      inst_name, edition, version, mod, min, max
+    );
+    fclose(fp);
+
+    printf("[*] Created config file\n");
+  }
+  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+  {
+    wrte_log("Creating %s...\n", inst_name);
+
+    if (mkdir(inst_root, 0775) != 0)
+    {
+      printf("Failed to create folder for %s\n", inst_name);
+      return -1;
+    }
+
+    char inst_conf[1024];
+    snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_root, inst_name);
+    FILE *fp = fopen(inst_conf, "w");
+
+    if (fp == NULL)
+    {
+      printf("Failed to create config file\n");
+      return -1;
+    }
+
+    TODO2: // change how config works
+    fprintf(fp,
+      "  name = %s\n"
+      "  edition = %s\n"
+      "  version = %s\n",
+      inst_name, edition, version
+    );
+    fclose(fp);
+    printf("[*] Created config\n");
+  }
+
+  printf("[*] Downloading server\n");
+  if (dwnld_server(inst_name, inst_root, edition, version) != 0)
+  {
+    printf("Failed to download server\n");
+    return -1;
+  }
+  else printf("[*] Downloaded server\n");
+
+  if (argc == 10)
+  {
+    if (strcmp(bypass, "-y") == 0)
+    {
+      printf("By entering the bypass, you automatically agree to the End User License Agreement from Microsoft\n");
+      char eula[1024];
+      snprintf(eula, sizeof(eula), "%s/eula.txt", inst_root);
+      FILE *fp = fopen(eula, "w");
+      if (!fp) printf("Failed to create EULA\n");
+      else
+      {
+        fprintf(fp, "eula=true\n");
+        fclose(fp);
+        printf("Created EULA\n");
+      }
+      if (strt_inst(inst_name, inst_root, edition, version, mod, min, max) != 0)
+      {
+        printf("Failed to start instance '%s'", inst_name);
+        return -1;
+      }
+      return 0;
+    }
+  }
+
+  printf("Would you like to start the instance? (y/n): ");
+  char srt;
+  scanf("%c", &srt);
+  if (srt == 'y' || srt == 'Y')
+  {
+    printf("By pressing enter, you agree to the Microsoft End User License Agreement (EULA)."
+      "If you do not wish to agree, please exit now by typing q or press enter to continue"
+    );
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+
+    char el;
+    scanf("%c", &el);
+    if (el == 'q' || el == 'Q')
+    {
+      printf("EULA not signed, exiting now...\n");
+      return 0;
+    }
+
+    else
+    {
+      if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
+      {
+        char eula[1024];
+        snprintf(eula, sizeof(eula), "%s/eula.txt", inst_root);
+        FILE *fp = fopen(eula, "w");
+        if (!fp) printf("Failed to create EULA\n");
+        else
+        {
+          fprintf(fp, "eula=true\n");
+          fclose(fp);
+          printf("Created EULA\n");
+        }
+
+        if (strt_inst(inst_name, inst_root, edition, version, mod, min, max) != 0)
+        {
+          printf("Failed to start instance '%s'", inst_name);
+          return -1;
+        }
+      }
+
+      else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+      {
+        printf("DaemonCraft does not support Bedrock edition yet\n");
+        return 0;
+
+        if (strt_inst(inst_name, inst_root, edition, version, NULL, NULL, NULL) != 0)
+        {
+          printf("Failed to start instance '%s'", inst_name);
+          return -1;
+        }
+      }
+    }
+  }
+
+  return 0;
+}
+
+int crt_inst(const char *inst_name)
+{
+  struct stat st;
+  char inst_root[1024];
+  snprintf(inst_root, sizeof(inst_root), "%s/%s", INSTNCES, inst_name);
+  if (stat(inst_root, &st) == 0)
+  {
+    printf("Instance already exists\n");
+    return -1;
+  }
+
+  char edition[128], version[128], mod[128], min[64], max[64];
+  
+  int valid = 0;
+  int valid2 = 0;
+  do
+  {
+    printf("Java or Bedrock: ");
+    fgets(edition, sizeof(edition), stdin);
+    edition[strcspn(edition, "\r\n")] = '\0';
+
+    if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
+    {
+      printf("Enter Java version (ex: 26.3): ");
+      fgets(version, sizeof(version), stdin);
+      version[strcspn(version, "\r\n")] = '\0';
+
+      printf("Enter mod loader (or enter vanilla for vanilla): ");
+      fgets(mod, sizeof(mod), stdin);
+      mod[strcspn(mod, "\r\n")] = '\0';  TODO: // do this
+
+      do
+      {
+        printf("Enter minimum memory heap (MB): ");
+        fgets(min, sizeof(min), stdin);
+        min[strcspn(min, "\r\n")] = '\0';
+
+        printf("Enter maximum memory heap (MB): ");
+        fgets(max, sizeof(max), stdin);
+        max[strcspn(max, "\r\n")] = '\0';
+
+        if (strcmp(min, max) > 0)
+        {
+          printf("Minimum memory cannot be larger than maximum memory\n");
+          continue;
+        }
+
+        break;
+      } while (!valid2);
+
+      printf("\nInstance info:\n"
+        "  Name: %s\n"
+        "  Edition: %s\n"
+        "  Version: %s\n"
+        "  Mod loader: %s\n"
+        "  Minimum ram: %s\n"
+        "  Maximum ram: %s\n",
+        inst_name, edition, version, mod, min, max
+      );
+
+      char ans;
+      printf("Press enter to create instance folder and config or press q to quit: ");
+      scanf("%c", &ans);
+
+      if (ans == 'q' || ans == 'Q')
+      {
+        printf("Not creating instance\n");
+        break;
+      }
+
+      if (write_conf(inst_root, inst_name, edition, version, mod, min, max, NULL, 9) != 0)
+      {
+        return -1;
+      }
+
+      break;
+    }
+
+    else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+    {
+      printf("Latest or preview: ");
+      fgets(version, sizeof(version), stdin);
+      version[strcspn(version, "\r\n")] = '\0';
+
+      printf("\nInstance info:\n"
+        "  Name: %s\n"
+        "  Edition: %s\n"
+        "  Version: %s\n",
+        inst_name, edition, version
+      );
+
+      char ans;
+      printf("Press enter to create instance folder and config or press q to quit: ");
+      scanf("%c", &ans);
+
+      if (ans == 'q' || ans == 'Q')
+      {
+        printf("Not creating instance\n");
+        break;
+      }
+
+      char *bypass = "-n";
+      int argc = 0;
+      if (write_conf(inst_root, inst_name, edition, version, mod, min, max, bypass, argc) != 0)
+      {
+        return -1;
+      }
+    }
+
+    else
+    {
+      printf("%s not a valid edition\n", edition);
+      continue;
+    }
+
+    break;
+  } while (!valid);
+
+  return 0;
+}

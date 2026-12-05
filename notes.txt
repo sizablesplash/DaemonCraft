@@ -1,0 +1,2 @@
+su -l amp
+# amp is a user that is created by AMP Instance Manager that running this command logs into.
