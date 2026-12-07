@@ -20,16 +20,16 @@
 */
 
 // for testing
-  #define DMNCRFT_ROOT "web/daemoncraft"
+  #define DMNCRFT_ROOT "src/web/daemoncraft"
   
-  #define INSTNCES "web/daemoncraft/instances"
+  #define INSTNCES "src/web/daemoncraft/instances"
 
-  #define CONF_FOL "web/daemoncraft/config"
+  #define CONF_FOL "src/web/daemoncraft/config"
   #define CONF_FILE "web/daemoncraft/config/daemoncraft.conf"
 
-  #define LOGS_FOL "web/daemoncraft/logs"
-  #define MAIN_LOGS "web/daemoncraft/logs/daemoncraft"
-  #define INSTNCES_LOGS "web/daemoncraft/logs/instances"
+  #define LOGS_FOL "src/web/daemoncraft/logs"
+  #define MAIN_LOGS "src/web/daemoncraft/logs/daemoncraft"
+  #define INSTNCES_LOGS "src/web/daemoncraft/logs/instances"
 
 
 #else
