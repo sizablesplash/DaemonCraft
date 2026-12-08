@@ -3,6 +3,20 @@
 DaemonCraft is a Minecraft server manager I started when I had issues with SpyderFly. At this rate, DaemonCraft will release first. Early release of DaemonCraft will probably not even have a built in web server unless I cut down either NGINX or some other web server or finally figure out SpyderFly, who knows.
 If DaemonCraft launches with no web server, what does that mean? Well, essentially a LEMP stack for DaemonCraft, just a lot simpiler than something like Nextcloud. When I say "LEMP stack" that's just as a way to describe it. Early DaemonCraft releases will definitely not use SQL, but later releases have the chance.
 
+# Install
+
+There are two ways to install DaemonCraft. First, via apt:
+
+```
+sudo apt install curl gpg -y
+curl -fsSL https://repo.sizablesplash.com/pubkey.gpg | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/sizablesplash.gpg
+echo "deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/sizablesplash.gpg] https://repo.sizablesplash.com/daemoncraft stable main" | sudo tee /etc/apt/sources.list.d/daemoncraft.list
+sudo apt update
+sudo apt install daemoncraft -y
+```
+
+Second: download the deb package. Either via GitHub or https://repo.sizablesplash.com/daemoncraft/ you can download it, and install.
+
 # Compiling
 DaemonCraft is written in C. You'll need to install build essentials, GCC, make, and a few others.
 For libraries, DaemonCraft uses OpenSSL for decoding the server URL, libcurl for a currently unused part of the code, and libzip for the BDS.

@@ -2,6 +2,7 @@
 .git/
 old-code/
 old-code/build/
+src/web/daemoncraft/instances/test/
 
 # explained in the README compiling section
 vendor/
