@@ -1,3 +1,5 @@
+# unused right now as I don't understand make
+
 CC = gcc
 CFLAGS = -Wall -Wextra -g -O0 \
   -I$(find . -name "*.h")

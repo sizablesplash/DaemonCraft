@@ -12,9 +12,11 @@ chmod +x daemoncraft-pkg/usr/sbin/daemoncraft
 
 echo "I don't trust myself, so just copy this and adjust the version"
 echo ""
+echo "HEY DUMMY! DID YOU CHANGE THE LOCATIONS IN THE MAIN HEADER?!?!?!?!?!"
+echo ""
 
-echo "dpkg-deb --build daemoncraft-pkg daemoncraft_0.1.0_amd64.deb"
-echo "mv daemoncraft_0.1.0_amd64.deb /var/www/repos/daemoncraft/pool/main/"
+echo "dpkg-deb --build daemoncraft-pkg daemoncraft_0.1.1_amd64.deb"
+echo "mv daemoncraft_0.1.1_amd64.deb /var/www/repos/daemoncraft/pool/main/"
 
 echo "bash /var/www/repos/update-all.sh"
 echo ""
