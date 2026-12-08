@@ -2,3 +2,11 @@
 .git/
 old-code/
 old-code/build/
+
+# explained in the README compiling section
+vendor/
+
+daemoncraft-pkg/usr/sbin/daemoncraft
+
+# an experiment to try and strip down NGINX for SpyderFly
+src/web/nginx/

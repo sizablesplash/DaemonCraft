@@ -1,33 +1,409 @@
+#define _GNU_SOURCE
 #include "../daemoncraft.h"
-#include <stdlib.h>
-#include <tlpi/tlpi_hdr.h>
 
-int strt_inst(const char *inst_name, const char *inst_path, const char *edition, const char *version, const char *mod, const char *min, const char *max)
+struct report
 {
-  pid_t pid = fork();
+  pid_t pid;
+  int err;
+};
 
-  if (pid < 0)
+static void sock_path(char *out, size_t n, const char *name)
+{
+  snprintf(out, n, RUN_DIR "/%s.sock", name);
+}
+
+static int write_all(int fd, const char *buf, size_t len)
+{
+  while (len)
   {
-    printf("Failed to fork\n");
+    ssize_t n = write(fd, buf, len);
+
+    if (n < 0)
+    {
+      if (errno == EINTR) continue; 
+      
+      return -1;
+    }
+    
+    buf += n; len -= n;
+  }
+
+  return 0;
+}
+
+static int make_listener(const char *path)
+{
+  struct sockaddr_un a = { .sun_family = AF_UNIX };
+  snprintf(a.sun_path, sizeof a.sun_path, "%s", path);
+
+  int probe = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+  
+  if (probe >= 0)
+  {
+    int alive = connect(probe, (struct sockaddr *)&a, sizeof a) == 0;
+    close(probe);
+
+    if (alive)
+    {
+      errno = EADDRINUSE;
+      return -1; 
+    }
+  }
+
+  unlink(path);
+  int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+
+  if (fd < 0) return -1;
+  
+  umask(077);
+  
+  if (bind(fd, (struct sockaddr *)&a, sizeof a) < 0 || listen(fd, 1) < 0)
+  {
+    close(fd);
     return -1;
   }
 
-  else if (pid == 0)
-  {
-    chdir(inst_path);
+  return fd;
+}
 
+
+static int sig_wr;
+
+static void on_sigchld(int sig)
+{
+  (void)sig;
+  int e = errno;
+  (void)!write(sig_wr, "x", 1);
+  errno = e;
+}
+
+static void send_report(int fd, pid_t pid, int err)
+{
+  struct report r = { pid, err };
+  (void)!write(fd, &r, sizeof r);
+  close(fd);
+}
+
+static void emit(int logfd, int *client, const char *buf, ssize_t n)
+{
+  if (logfd >= 0) (void)!write(logfd, buf, n);
+
+  if (*client >= 0 && write(*client, buf, n) < 0 && errno != EAGAIN && errno != EINTR)
+  {
+    close(*client);
+    *client = -1;
+  }
+}
+
+static void replay_backlog(int logfd, int client)
+{
+  struct stat st;
+  char buf[16384];
+
+  if (logfd < 0 || fstat(logfd, &st) < 0) return;
+
+  off_t start = st.st_size > (off_t)sizeof buf ? st.st_size - (off_t)sizeof buf : 0;
+  ssize_t n = pread(logfd, buf, sizeof buf, start);
+
+  if (n > 0) (void)!write(client, buf, n);
+}
+
+static void run_supervisor(const char *name, const char *dir, char *const argv[], int report_fd)
+{
+  char spath[128], lpath[128];
+  sock_path(spath, sizeof spath, name);
+  snprintf(lpath, sizeof lpath, RUN_DIR "/%s.log", name);
+
+  int in_p[2], out_p[2], err_p[2], sig_p[2];
+
+  if
+  (
+    pipe2(in_p, O_CLOEXEC) || pipe2(out_p, O_CLOEXEC) ||
+    pipe2(err_p, O_CLOEXEC) || pipe2(sig_p, O_CLOEXEC | O_NONBLOCK)
+  )
+  {
+    send_report(report_fd, -1, errno);
+    _exit(1);
+  }
+
+  sig_wr = sig_p[1];
+
+  int lfd = make_listener(spath);
+  
+  if (lfd < 0)
+  {
+    send_report(report_fd, -1, errno);
+    _exit(1);
+  }
+
+  signal(SIGPIPE, SIG_IGN);
+  struct sigaction sa =
+  {
+    .sa_handler = on_sigchld,
+    .sa_flags = SA_RESTART | SA_NOCLDSTOP
+  };
+  
+  sigemptyset(&sa.sa_mask);
+  sigaction(SIGCHLD, &sa, NULL);
+
+  pid_t child = fork();
+  
+  if (child < 0)
+  {
+    send_report(report_fd, -1, errno);
+    _exit(1);
+  }
+
+  if (child == 0)
+  {
+    dup2(in_p[0], 0);
+    dup2(out_p[1], 1);
+    dup2(out_p[1], 2);
+
+    int e;
+    
+    if (chdir(dir) == 0) execvp(argv[0], argv);
+
+    e = errno;
+    (void)!write(err_p[1], &e, sizeof e);
+    _exit(127);
+  }
+
+  close(in_p[0]); close(out_p[1]); close(err_p[1]);
+
+  int e = 0;
+  
+  if (read(err_p[0], &e, sizeof e) == (ssize_t)sizeof e)
+  {
+    waitpid(child, NULL, 0);
+    unlink(spath);
+    send_report(report_fd, -1, e);
+    _exit(1);
+  }
+  
+  close(err_p[0]);
+  send_report(report_fd, child, 0);
+
+  int logfd = open(lpath, O_RDWR | O_CREAT | O_APPEND | O_CLOEXEC, 0600);
+  fcntl(out_p[0], F_SETFL, O_NONBLOCK);
+
+  int client = -1, out_fd = out_p[0];
+  char buf[4096];
+
+  for (;;)
+  {
+    struct pollfd p[4] =
+    {
+      { lfd,      POLLIN, 0 },
+      { out_fd,   POLLIN, 0 },
+      { sig_p[0], POLLIN, 0 },
+      { client,   POLLIN, 0 },
+    };
+
+    if (poll(p, 4, -1) < 0)
+    {
+      if (errno == EINTR) continue;
+      
+      break;
+    }
+
+    if (p[0].revents & POLLIN)
+    {
+      int c = accept4(lfd, NULL, NULL, SOCK_CLOEXEC | SOCK_NONBLOCK);
+      if (c >= 0)
+      {
+        if (client >= 0) close(client);
+
+        client = c;
+        replay_backlog(logfd, client);
+      }
+    }
+
+    if (p[1].revents & (POLLIN | POLLHUP))
+    {
+      ssize_t n = read(out_fd, buf, sizeof buf);
+      
+      if (n > 0) emit(logfd, &client, buf, n);
+
+      else if (n == 0)
+      {
+        close(out_fd);
+        out_fd = -1;
+      }
+    }
+
+    if (p[3].fd == client && client >= 0 && (p[3].revents & (POLLIN | POLLHUP)))
+    {
+      ssize_t n = read(client, buf, sizeof buf);
+
+      if (n > 0) (void)!write(in_p[1], buf, n);
+      
+      else if (n == 0 || (errno != EAGAIN && errno != EINTR))
+      {
+        close(client);
+        client = -1;
+      }
+    }
+
+    if (p[2].revents & POLLIN)
+    {
+      while (read(sig_p[0], buf, sizeof buf) > 0) ;
+      
+      if (waitpid(child, NULL, WNOHANG) == child)
+      {
+        ssize_t n;
+      
+        while (out_fd >= 0 && (n = read(out_fd, buf, sizeof buf)) > 0) emit(logfd, &client, buf, n);
+      
+        break;
+      }
+    }
+  }
+
+  if (client >= 0) close(client);
+
+  unlink(spath);
+  _exit(0);
+}
+
+pid_t launch_instance(const char *name, const char *dir, char *const argv[])
+{
+  mkdir(RUN_DIR, 0700);
+
+  int rp[2];
+  if (pipe2(rp, O_CLOEXEC) < 0)
+  {
+    perror("pipe2");
+    return -1;
+  }
+
+  fflush(stdout);
+  pid_t p = fork();
+  if (p < 0)
+  {
+    perror("fork");
+    return -1;
+  }
+
+  if (p == 0)
+  {
+    setsid();
+  
+    if (fork() > 0) _exit(0);
+
+    int nul = open("/dev/null", O_RDWR);
+    dup2(nul, 0); dup2(nul, 1); dup2(nul, 2);
+    close(rp[0]);
+    run_supervisor(name, dir, argv, rp[1]);
+  }
+
+  close(rp[1]);
+  waitpid(p, NULL, 0);
+
+  struct report r;
+  ssize_t n = read(rp[0], &r, sizeof r);
+  close(rp[0]);
+
+  if (n != (ssize_t)sizeof r)
+  {
+    fprintf(stderr, "Supervisor died during startup\n");
+    return -1;
+  }
+
+  if (r.pid < 0)
+  {
+    fprintf(stderr, "Failed to start '%s': %s\n", name, strerror(r.err));
+    return -1;
+  }
+
+  return r.pid;
+}
+
+
+
+
+
+int strt_inst
+(
+  const char *inst_name,
+  const char *inst_path,
+  const char *edition,
+  const char *version,
+  const char *mod,
+  const char *min,
+  const char *max
+)
+{
+  if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
+  {
     char xms[64], xmx[64];
     snprintf(xms, sizeof(xms), "-Xms%s", min);
     snprintf(xmx, sizeof(xmx), "-Xmx%s", max);
 
-    if (execlp("java", xms, xmx, "-jar", "server.jar", "nogui", NULL) != 0)
+    char *args[] = { "java", xms, xmx, "-jar", "server.jar", "nogui", NULL };
+
+    pid_t pid = launch_instance(inst_name, inst_path, args);
+    
+    if (pid < 0) return -1;
+
+    printf("Started instance '%s' (PID %d)\n", inst_name, (int)pid);
+
+    char inst_pid[1024];
+    snprintf(inst_pid, sizeof(inst_pid), "%s/%s.pid", inst_path, inst_name);
+    FILE *fp = fopen(inst_pid, "w");
+    
+    if (!fp) printf("Failed to create PID file\n");
+
+    else
     {
-      printf("Failed to start instance '%s'\n", inst_name);
-      EXIT_FAILURE;
+      fprintf(fp, 
+        "# this is to not be touched, removed, deleted, changed, or removed\n"
+        "pid %d\n",
+        pid
+      );
+
+      fclose(fp);
     }
 
-    else printf("Sucessfully started instance '%s'\n", inst_name);
-    exit(1);
+    return (int)pid;
+  }
+
+  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+  {
+    char *args[] = { "./bedrock_server", NULL };
+
+    printf("%s\n", args[0]);
+
+    pid_t pid = launch_instance(inst_name, inst_path, args);
+    
+    if (pid < 0) return -1;
+
+    printf("Started instance '%s' (PID %d)\n", inst_name, (int)pid);
+
+    char inst_pid[1024];
+    snprintf(inst_pid, sizeof(inst_pid), "%s/%s.pid", inst_path, inst_name);
+    FILE *fp = fopen(inst_pid, "w");
+    
+    if (!fp) printf("Failed to create PID file\n");
+
+    else
+    {
+      fprintf(fp, 
+        "# this is to not be touched, removed, deleted, changed, or removed\n"
+        "pid %d\n",
+        pid
+      );
+
+      fclose(fp);
+    }
+
+    return (int)pid;
+  }
+
+  else
+  {
+    printf("Unknown edition: '%s' must be Java or Bedrock\n", edition);
+    return -1;
   }
 
   return 0;

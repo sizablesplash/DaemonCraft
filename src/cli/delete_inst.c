@@ -3,7 +3,12 @@
 int rm_inst(const char *inst_path)
 {
   DIR *dir = opendir(inst_path);
-  if (!dir) return -1;
+  
+  if (!dir) 
+  {
+    printf("Failed to open instance directory. Instance may not exist. '%s'\n", inst_path);
+    return -1;
+  }
 
   struct dirent *entry;
   int status = 0;
@@ -14,11 +19,13 @@ int rm_inst(const char *inst_path)
 
     size_t len = strlen(inst_path) + strlen(entry->d_name) + 2;
     char *full_path = malloc(len);
+    
     if (!full_path)
     {
       status = -1;
       break;
     }
+
     snprintf(full_path, len, "%s/%s", inst_path, entry->d_name);
 
     struct stat statbuf;
@@ -28,6 +35,7 @@ int rm_inst(const char *inst_path)
       {
         status = rm_inst(full_path);
       }
+
       else
       {
         status = unlink(full_path);

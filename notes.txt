@@ -1,2 +1,11 @@
 su -l amp
 # amp is a user that is created by AMP Instance Manager that running this command logs into.
+
+
+dpkg-deb --build daemoncraft-pkg daemoncraft_0.1.0_amd64.deb
+
+
+# if removal fails
+sudo sed -i 's/\brm /rm -f /g; s/\brm -r /rm -rf /g' /var/lib/dpkg/info/daemoncraft.postrm
+sudo dpkg --configure -a
+sudo apt purge daemoncraft -y

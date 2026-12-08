@@ -34,7 +34,6 @@ int write_conf
       return -1;
     }
 
-    TODO: // Change how config works
     fprintf(fp,
       "server {\n"
       "  name %s;\n"
@@ -50,9 +49,10 @@ int write_conf
 
     printf("[*] Created config file\n");
   }
+
   else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
   {
-    wrte_log("Creating %s...\n", inst_name);
+    printf("Creating %s...\n", inst_name);
 
     if (mkdir(inst_root, 0775) != 0)
     {
@@ -72,24 +72,28 @@ int write_conf
 
     TODO2: // change how config works
     fprintf(fp,
-      "  name = %s\n"
-      "  edition = %s\n"
-      "  version = %s\n",
+      "server {\n"
+      "  name %s;\n"
+      "  edition %s;\n"
+      "  version %s;\n"
+      "}\n",
       inst_name, edition, version
     );
     fclose(fp);
     printf("[*] Created config\n");
   }
 
-  printf("[*] Downloading server\n");
+  printf("[*] Downloading server...\n");
+
   if (dwnld_server(inst_name, inst_root, edition, version) != 0)
   {
     printf("Failed to download server\n");
     return -1;
   }
+
   else printf("[*] Downloaded server\n");
 
-  if (argc == 10)
+  if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
     if (strcmp(bypass, "-y") == 0)
     {
@@ -97,19 +101,45 @@ int write_conf
       char eula[1024];
       snprintf(eula, sizeof(eula), "%s/eula.txt", inst_root);
       FILE *fp = fopen(eula, "w");
+      
       if (!fp) printf("Failed to create EULA\n");
+
       else
       {
         fprintf(fp, "eula=true\n");
         fclose(fp);
         printf("Created EULA\n");
       }
-      if (strt_inst(inst_name, inst_root, edition, version, mod, min, max) != 0)
+
+      if (strt_inst(inst_name, inst_root, edition, version, mod, min, max) < 0)
       {
         printf("Failed to start instance '%s'", inst_name);
         return -1;
       }
+
+      else printf("Sucessfully started instance '%s'\n", inst_name);
+
       return 0;
+    }
+  }
+
+  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+  {
+    if (argc == 7)
+    {
+      if (strcmp(mod, "-y") == 0)
+      {
+        printf("Running bypass...\n");
+        if (strt_inst(inst_name, inst_root, edition, version, NULL, NULL, NULL) < 0)
+        {
+          printf("Failed to start instance '%s'\n", inst_name);
+          return -1;
+        }
+
+        else printf("Sucessfully started instance '%s'\n", inst_name);
+
+        return 0;
+      }
     }
   }
 
@@ -147,23 +177,30 @@ int write_conf
           printf("Created EULA\n");
         }
 
-        if (strt_inst(inst_name, inst_root, edition, version, mod, min, max) != 0)
+        if (strt_inst(inst_name, inst_root, edition, version, mod, min, max) < 0)
         {
           printf("Failed to start instance '%s'", inst_name);
           return -1;
         }
+
+        else printf("Sucessfully started instance '%s'\n", inst_name);
       }
 
       else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
       {
-        printf("DaemonCraft does not support Bedrock edition yet\n");
-        return 0;
-
-        if (strt_inst(inst_name, inst_root, edition, version, NULL, NULL, NULL) != 0)
+        if (strt_inst(inst_name, inst_root, edition, version, NULL, NULL, NULL) < 0)
         {
-          printf("Failed to start instance '%s'", inst_name);
+          printf("Failed to start instance '%s'\n", inst_name);
           return -1;
         }
+
+        else printf("Sucessfully started instance '%s'\n", inst_name);
+      }
+
+      else
+      {
+        printf("Not valid edition '%s' must be java or bedrock\n", inst_name);
+        return -1;
       }
     }
   }

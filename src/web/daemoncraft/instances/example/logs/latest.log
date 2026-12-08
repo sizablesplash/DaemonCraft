@@ -1,0 +1,16 @@
+[19:13:19] [ServerMain/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[19:13:23] [Worker-Main-4/INFO]: Loaded 1866 advancements
+[19:13:23] [Server thread/INFO]: Starting minecraft server version 26.3
+[19:13:23] [Server thread/INFO]: Loading properties
+[19:13:23] [Server thread/INFO]: Default game type: SURVIVAL
+[19:13:23] [Server thread/INFO]: Generating keypair
+[19:13:24] [Server thread/INFO]: Starting Minecraft server on *:25565
+[19:13:24] [Server thread/INFO]: Preparing level "world"
+[19:13:24] [Server thread/INFO]: Loading 0 persistent chunks...
+[19:13:24] [Server thread/INFO]: Preparing spawn area: 100%
+[19:13:24] [Server thread/INFO]: Time elapsed: 15 ms
+[19:13:24] [Server thread/INFO]: Done (0.492s)! For help, type "help"
+[19:13:24] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[19:13:24] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[19:13:24] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[19:14:25] [Server thread/INFO]: Server empty for 60 seconds, pausing

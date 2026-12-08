@@ -1,1 +1,22 @@
-rm -r /home/daemoncraft
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove)
+        # Keep /home/daemoncraft/instances and /home/daemoncraft/logs intact
+        rm -rf /home/daemoncraft/config
+        rmdir --ignore-fail-on-non-empty /home/daemoncraft 2>/dev/null || true
+        ;;
+    purge)
+        rm -rf /home/daemoncraft
+        rm -f /etc/sudoers.d/daemoncraft
+        ;;
+    upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+        ;;
+    *)
+        echo "postrm called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

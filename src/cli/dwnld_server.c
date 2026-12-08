@@ -1,62 +1,30 @@
 #include "../daemoncraft.h"
-/*
- * claude made working thing
 
-
- * mcm.c - look up a Minecraft version in Mojang's manifest and download its server jar.
- *
- * Build:  gcc -Wall -Wextra -o mcm mcm.c -lssl -lcrypto
- * Run:    ./mcm
- *
- * Flow:
- *   1. GET version_manifest_v2.json
- *   2. find the entry whose "id" matches the version you typed -> its "url"
- *   3. GET that per-version JSON -> downloads.server.url
- *   4. GET the jar and save it as server-<version>.jar
- *
- * JSON handling here is plain string scanning on purpose, to keep this
- * dependency-free. It relies on Mojang's compact formatting ("key":"value").
- * Swap in cJSON/jansson later if you want something sturdier.
- */
-
-/*
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
-#include <openssl/bio.h>
-#include <openssl/err.h>
-#include <openssl/ssl.h>
-#include <openssl/x509v3.h>
-*/
-
-#define MANIFEST_URL "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"
-
-/* Split "https://host/path" into heap-allocated host and path. */
 static int split_url(const char *url, char **host, char **path)
 {
-    const char *prefix = "https://";
-    size_t plen = strlen(prefix);
-    if (strncmp(url, prefix, plen) != 0)
-        return -1;
+  const char *prefix = "https://";
+  size_t plen = strlen(prefix);
+  
+  if (strncmp(url, prefix, plen) != 0) return -1;
 
-    const char *h = url + plen;
-    const char *slash = strchr(h, '/');
-    if (!slash) {
-        *host = strdup(h);
-        *path = strdup("/");
-    } else {
-        *host = strndup(h, (size_t)(slash - h));
-        *path = strdup(slash);
-    }
-    return (*host && *path) ? 0 : -1;
+  const char *h = url + plen;
+  const char *slash = strchr(h, '/');
+  
+  if (!slash)
+  {
+    *host = strdup(h);
+    *path = strdup("/");
+  } 
+  
+  else
+  {
+    *host = strndup(h, (size_t)(slash - h));
+    *path = strdup(slash);
+  }
+
+  return (*host && *path) ? 0 : -1;
 }
 
-/*
- * HTTPS GET using OpenSSL BIOs. Returns a malloc'd body (NUL-terminated for
- * convenience, but binary-safe via *out_len) or NULL on failure.
- * We send HTTP/1.0 so the server doesn't use chunked transfer encoding.
- */
 static unsigned char *https_get(const char *url, size_t *out_len)
 {
   char *host = NULL, *path = NULL;
@@ -72,23 +40,27 @@ static unsigned char *https_get(const char *url, size_t *out_len)
   }
 
   ctx = SSL_CTX_new(TLS_client_method());
+  
   if (!ctx) goto ssl_err;
+  
   SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER, NULL);
+
   if (SSL_CTX_set_default_verify_paths(ctx) != 1) goto ssl_err;
 
   bio = BIO_new_ssl_connect(ctx);
+
   if (!bio) goto ssl_err;
 
   SSL *ssl = NULL;
   BIO_get_ssl(bio, &ssl);
-  SSL_set_tlsext_host_name(ssl, host);   /* SNI */
-  SSL_set1_host(ssl, host);              /* certificate hostname check */
+  SSL_set_tlsext_host_name(ssl, host);
+  SSL_set1_host(ssl, host);
 
   char hostport[512];
   snprintf(hostport, sizeof hostport, "%s:443", host);
   BIO_set_conn_hostname(bio, hostport);
 
-  if (BIO_do_connect(bio) <= 0) goto ssl_err;   /* TCP connect + TLS handshake */
+  if (BIO_do_connect(bio) <= 0) goto ssl_err;
 
   char req[2048];
   int n = 
@@ -103,34 +75,58 @@ static unsigned char *https_get(const char *url, size_t *out_len)
 
   if (BIO_write(bio, req, n) != n) goto ssl_err;
 
-  /* Read until the server closes the connection. */
   for (;;)
   {
     if (len + 4097 > cap)
     {
       cap = cap ? cap * 2 : 65536;
       unsigned char *tmp = realloc(buf, cap);
-      if (!tmp) { perror("realloc"); goto done; }
+
+      if (!tmp)
+      {
+        perror("realloc");
+        goto done;
+      }
+      
       buf = tmp;
     }
+
     int r = BIO_read(bio, buf + len, 4096);
+
     if (r <= 0) break;
+    
     len += (size_t)r;
   }
-  if (!buf || len == 0) { fprintf(stderr, "empty response\n"); goto done; }
+
+  if (!buf || len == 0)
+  {
+    fprintf(stderr, "empty response\n");
+    goto done;
+  }
+  
   buf[len] = '\0';
 
-  /* Status line must say 200. */
   char *eol = strstr((char *)buf, "\r\n");
-  if (!eol || !memmem(buf, (size_t)(eol - (char *)buf), " 200", 4)) {
-      fprintf(stderr, "HTTP error: %.*s\n",
-              eol ? (int)(eol - (char *)buf) : 40, buf);
-      goto done;
+
+  if (!eol || !memmem(buf, (size_t)(eol - (char *)buf), " 200", 4))
+  {
+    fprintf
+    (
+      stderr, "HTTP error: %.*s\n",
+      eol ? (int)(eol - (char *)buf) : 40, buf
+    );
+
+    goto done;
   }
 
-  /* Strip headers. */
   unsigned char *hdr_end = memmem(buf, len, "\r\n\r\n", 4);
-  if (!hdr_end) { fprintf(stderr, "malformed response\n"); goto done; }
+
+  if (!hdr_end)
+  {
+    fprintf(stderr, "malformed response\n");
+    goto done;
+  }
+
   hdr_end += 4;
   size_t body_len = len - (size_t)(hdr_end - buf);
   memmove(buf, hdr_end, body_len);
@@ -158,11 +154,6 @@ static const char *skip_ws(const char *p)
   return p;
 }
 
-/*
- * Find `"key"` followed by optional whitespace, ':', optional whitespace
- * (so both `"id":"x"` and `"id": "x"` work), searching from `start`.
- * Returns a pointer to the first character of the value, or NULL.
- */
 static const char *find_key(const char *start, const char *key)
 {
   char needle[128];
@@ -170,51 +161,194 @@ static const char *find_key(const char *start, const char *key)
   size_t nlen = strlen(needle);
 
   const char *p = start;
+
   while ((p = strstr(p, needle)) != NULL)
   {
     const char *q = skip_ws(p + nlen);
+
     if (*q == ':') return skip_ws(q + 1);
-    p += nlen;   /* it was a value, not a key; keep looking */
+    
+    p += nlen;
   }
+
   return NULL;
 }
 
-/* Return a malloc'd copy of the string value of `key`, searching from `start`. */
 static char *extract_string(const char *start, const char *key)
 {
   const char *v = find_key(start, key);
+
   if (!v || *v != '"') return NULL;
+  
   v++;
   const char *end = strchr(v, '"');
+  
   if (!end) return NULL;
+  
   return strndup(v, (size_t)(end - v));
 }
 
-/* Find the "url" belonging to the manifest entry with this exact id. */
 static char *find_version_url(const char *manifest, const char *version)
 {
   const char *p = manifest;
   for (;;)
   {
     const char *v = find_key(p, "id");
+
     if (!v) return NULL;
+
     if (*v == '"')
     {
       v++;
       size_t vlen = strlen(version);
+
       if (strncmp(v, version, vlen) == 0 && v[vlen] == '"') return extract_string(v, "url");
     }
-    p = v;   /* advance past this id */
+    
+    p = v;
   }
 }
 
 static int save_file(const char *name, const unsigned char *data, size_t len)
 {
   FILE *f = fopen(name, "wb");
-  if (!f) { perror(name); return -1; }
+
+  if (!f)
+  {
+    perror(name);
+    return -1;
+  }
+
   size_t w = fwrite(data, 1, len, f);
   fclose(f);
   return w == len ? 0 : -1;
+}
+
+static char *find_bedrock_url(const char *json, const char *type)
+{
+  const char *p = json;
+  
+  for (;;)
+  {
+    const char *v = find_key(p, "downloadType");
+    
+    if (!v) return NULL;
+    
+    if (*v == '"')
+    {
+      size_t tl = strlen(type);
+      
+      if (strncmp(v + 1, type, tl) == 0 && v[1 + tl] == '"')
+      {
+        const char *open = v;
+      
+        while (open > json && *open != '{') open--;
+      
+        const char *close = strchr(v, '}');
+      
+        if (!close) return NULL;
+      
+        char *obj = strndup(open, (size_t)(close - open + 1));
+        char *url = extract_string(obj, "downloadUrl");
+        free(obj);
+        return url;
+      }
+    }
+    
+    p = v;
+  }
+}
+
+static void ensure_parent_dirs(const char *full_path, const char *dest_dir)
+{
+  size_t base_len = strlen(dest_dir);
+  char tmp[1024];
+
+  snprintf(tmp, sizeof tmp, "%s", full_path);
+
+  for (char *p = tmp + base_len; *p; p++)
+  {
+    if (*p == '/')
+    {
+      *p = '\0';
+
+      if (tmp[0] != '\0')
+      {
+        mkdir(tmp, 0775);
+      }
+      *p = '/';
+    }
+  }
+}
+
+int extract_zip(const char *zip_path, const char *dest_dir)
+{
+  int err = 0;
+  zip_t *za = zip_open(zip_path, 0, &err);
+
+  if (!za)
+  {
+    zip_error_t ziperror;
+    zip_error_init_with_code(&ziperror, err);
+    fprintf(stderr, "Failed to open zip '%s': %s\n", zip_path, zip_error_strerror(&ziperror));
+    zip_error_fini(&ziperror);
+    return -1;
+  }
+
+  zip_int64_t num_entries = zip_get_num_entries(za, 0);
+
+  for (zip_int64_t i = 0; i < num_entries; i++)
+  {
+    struct zip_stat sb;
+
+    if (zip_stat_index(za, i, 0, &sb) != 0) continue;
+
+    if (strstr(sb.name, "..") != NULL)
+    {
+      fprintf(stderr, "Skipping unsafe path: %s\n", sb.name);
+      continue;
+    }
+
+    char full_path[1024];
+    snprintf(full_path, sizeof(full_path), "%s/%s", dest_dir, sb.name);
+
+    size_t name_len = strlen(sb.name);
+    
+    if (name_len > 0 && sb.name[name_len - 1] == '/')
+    {
+      mkdir(full_path, 0775);
+      continue;
+    }
+
+    ensure_parent_dirs(full_path, dest_dir);
+
+    zip_file_t *zf = zip_fopen_index(za, i, 0);
+
+    if (!zf)
+    {
+      fprintf(stderr, "Failed to open entry %s\n", sb.name);
+      continue;
+    }
+
+    FILE *out = fopen(full_path, "wb");
+    if (!out)
+    {
+      perror("fopen");
+      zip_fclose(zf);
+      continue;
+    }
+
+    char buf[8192];
+    zip_int64_t bytes_read;
+
+    while ((bytes_read = zip_fread(zf, buf, sizeof(buf))) > 0) fwrite(buf, 1, bytes_read, out);
+
+    fclose(out);
+    zip_fclose(zf);
+  }
+
+  zip_close(za);
+  return 0;
 }
 
 int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version)
@@ -226,37 +360,130 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
-    manifest = https_get(MANIFEST_URL, &mlen);
-    if (!manifest) { fprintf(stderr, "failed to fetch manifest\n"); goto out; }
+    manifest = https_get(JAVA_URL, &mlen);
+    
+    if (!manifest)
+    {
+      fprintf(stderr, "failed to fetch manifest\n");
+      goto out;
+    }
 
     version_url = find_version_url((char *)manifest, version);
-    if (!version_url) { fprintf(stderr, "version '%s' not found in manifest\n", version); goto out; }
+    
+    if (!version_url)
+    {
+      fprintf(stderr, "version '%s' not found in manifest\n", version);
+      goto out;
+    }
+
     printf("\nversion is %s url is %s\n", version, version_url);
 
     vjson = https_get(version_url, &vlen);
-    if (!vjson) { fprintf(stderr, "failed to fetch version json\n"); goto out; }
+    if (!vjson)
+    {
+      fprintf(stderr, "failed to fetch version json\n");
+      goto out;
+    }
 
-    /* "server":{"sha1":"...","size":...,"url":"..."} inside "downloads".
-       The closing quote in "server": keeps it from matching "server_mappings". */
     const char *server_obj = find_key((char *)vjson, "server");
-    if (server_obj)
-        server_url = extract_string(server_obj, "url");
-    if (!server_url) { fprintf(stderr, "no server download for this version\n"); goto out; }
+
+    if (server_obj) server_url = extract_string(server_obj, "url");
+    
+    if (!server_url)
+    {
+      fprintf(stderr, "no server download for this version\n");
+      goto out;
+    }
+    
     printf("server jar url is %s\n", server_url);
 
     jar = https_get(server_url, &jlen);
-    if (!jar) { fprintf(stderr, "failed to download jar\n"); goto out; }
+
+    if (!jar)
+    {
+      fprintf(stderr, "failed to download jar\n");
+      goto out;
+    }
 
     char outname[192];
     snprintf(outname, sizeof outname, "%s/server.jar", inst_root);
-    if (save_file(outname, jar, jlen) != 0) goto out;
+
+    if (save_file(outname, jar, jlen) != 0)goto out;
+
     printf("saved %s (%zu bytes)\n", outname, jlen);
     rc = 0;
   }
 
-  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Java") == 0)
   {
-    TODO: // add bedrock support
+    const char *type =
+    (
+      strcasecmp(version, "preview") == 0
+    )? "serverBedrockPreviewLinux": "serverBedrockLinux";
+
+    size_t llen = 0;
+    unsigned char *links = https_get(BDS_URL, &llen);
+
+    if (!links)
+    {
+      fprintf(stderr, "failed to fetch bedrock download list\n");
+      goto out;
+    }
+
+    server_url = find_bedrock_url((char *)links, type);
+    free(links);
+
+    if (!server_url)
+    {
+      fprintf(stderr, "no download of type '%s' found\n", type);
+      goto out;
+    }
+
+    printf("bedrock zip url is %s\n", server_url);
+
+    jar = https_get(server_url, &jlen);
+
+    if (!jar)
+    {
+      fprintf(stderr, "failed to download bedrock zip\n");
+      goto out;
+    }
+
+    char outname[192];
+    snprintf(outname, sizeof outname, "%s/bedrock-server.zip", inst_root);
+
+    if (save_file(outname, jar, jlen) != 0) goto out;
+
+    printf("saved %s (%zu bytes)\n", outname, jlen);
+    rc = 0;
+
+
+    if (extract_zip(outname, inst_root) != 0)
+    {
+      printf("Failed to extract BDS zip\n");
+      return -1;
+    }
+
+    else printf("Sucessfully extrated BDS\n");
+
+    if (remove(outname) != 0) printf("Failed to delete zip file\n");
+
+    char bds[1024];
+    snprintf(bds, sizeof(bds), "%s/bedrock_server", inst_root);
+
+    if (chmod(bds, 0775) != 0)
+    {
+      printf("Failed to make server executable. Run 'chmod +x %s' to do so\n", bds);
+      return -1;
+    }
+
+    return 0;
+  }
+
+  else
+  {
+    printf("ERROR. Edition: '%s' not valid. Must be Java or Bedrock\n", edition);
+    return -1;
   }
 
 out:

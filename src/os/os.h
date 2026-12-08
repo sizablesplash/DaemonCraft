@@ -3,10 +3,19 @@
 
 #if defined(linux)
 
-
   #include <unistd.h>
+  #include <dirent.h>
+  #include <signal.h>
+  #include <sys/stat.h>
+  #include <sys/types.h>
+  #include <errno.h>
+  #include <fcntl.h>
+  #include <poll.h>
+  #include <sys/socket.h>
+  #include <sys/un.h>
+  #include <sys/wait.h>
+  #include <strings.h>  // might remove this
 
-/*
   #define DMNCRFT_ROOT "/home/daemoncraft"
   
   #define INSTNCES "/home/daemoncraft/instances"
@@ -17,20 +26,23 @@
   #define LOGS_FOL "/home/daemoncraft/logs"
   #define MAIN_LOGS "/home/daemoncraft/logs/daemoncraft"
   #define INSTNCES_LOGS "/home/daemoncraft/logs/instances"
-*/
 
+
+/*
 // for testing
   #define DMNCRFT_ROOT "src/web/daemoncraft"
   
   #define INSTNCES "src/web/daemoncraft/instances"
 
   #define CONF_FOL "src/web/daemoncraft/config"
-  #define CONF_FILE "web/daemoncraft/config/daemoncraft.conf"
+  #define CONF_FILE "src/web/daemoncraft/config/daemoncraft.conf"
 
   #define LOGS_FOL "src/web/daemoncraft/logs"
   #define MAIN_LOGS "src/web/daemoncraft/logs/daemoncraft"
   #define INSTNCES_LOGS "src/web/daemoncraft/logs/instances"
+*/
 
+  #define RUN_DIR "/run/daemoncraft"
 
 #else
 

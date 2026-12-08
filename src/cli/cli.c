@@ -2,15 +2,16 @@
 
 char cmd[512];
 
-int cli(void)
+void cli(void)
 {
-  printf(
+  printf
+  (
     "Welcome to the DaemonCraft CLI manager!\n\n"
 
     "Run 'help' to see commands\n\n"
   );
 
-  while (1);
+  while (1)
   {
     printf(">>> ");
     
@@ -62,11 +63,12 @@ int cli(void)
       if (dir == NULL)
       {
         printf("Failed to open instance directory\n");
-        return -1;
+        continue;
       }
 
       printf("Daemoncraft instances:\n\n");
       struct dirent *entry;
+
       while ((entry = readdir(dir)) != NULL) 
       {
         if (entry->d_name[0] == '.') continue;
@@ -111,10 +113,10 @@ int cli(void)
         continue;
       }
 
-      if (inst_conf_file(inst_name, inst_path) != 0)
+      if (inst_conf_file(inst_name, inst_path) == -1)
       {
         printf("Failed to start instance '%s'\n", inst_name);
-        return -1;
+        continue;
       }
 
       else printf("Started instance '%s'\n", inst_name);
@@ -128,12 +130,19 @@ int cli(void)
       struct stat st;
       if (stat(inst_path, &st) != 0)
       {
-        printf("%s does not exist\n", inst_name);
+        printf("Instance '%s' does not exist\n", inst_name);
         continue;
       }
 
-      printf("To be added\n");
-      TODO2: // add this
+      if (stop_inst(inst_name, inst_path) != 0)
+      {
+        printf("Failed to stop instance '%s'\n", inst_name);
+        continue;
+      }
+
+      else printf("Sucessfully stopped instance '%s'\n", inst_name);
+
+      continue;
     }
 
     else if (strncmp(cmd, "delete ", 7) == 0 || strncmp(cmd, "remove ", 7) == 0)
@@ -144,21 +153,23 @@ int cli(void)
       struct stat st;
       if (stat(inst_path, &st) != 0)
       {
-        printf("%s does not exist\n", inst_name);
+        printf("Instance '%s' does not exist\n", inst_name);
         continue;
       }
 
       char dl;
-      printf("Are you sure you want to delete %s? (y/n): ", inst_name);
+      printf("Are you sure you want to delete instance '%s'? (y/n): ", inst_name);
       scanf("%c", &dl);
+
       if (dl == 'n' || dl == 'N')
       {
-        printf("not deleting %s\n", inst_name);
+        printf("not deleting '%s'\n", inst_name);
         continue;
       }
 
-      if (rm_inst(inst_path) == 0) printf("Sucessfully deleted %s\n", inst_name);
-      else printf("Failed to delete %s\n", inst_name);
+      if (rm_inst(inst_path) == 0) printf("Sucessfully deleted '%s'\n", inst_name);
+      else printf("Failed to delete '%s'\n", inst_name);
+      
       continue;
     }
 
@@ -167,5 +178,5 @@ int cli(void)
     else printf("'%s' not a valid command\n", cmd);
   }
 
-  return 0;
+  return;
 }

@@ -1,2 +1,47 @@
-mkdir -p /home/daemoncraft/instances
-mkdir -p /home/daemoncraft/config
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        mkdir -p /home/daemoncraft/instances /home/daemoncraft/config /home/daemoncraft/logs
+
+        chmod 0755 /home/daemoncraft
+        chown -R root:www-data /home/daemoncraft/instances
+        chmod 2775 /home/daemoncraft/instances
+        find /home/daemoncraft/instances -type d -exec chmod 2775 {} +
+        find /home/daemoncraft/instances -type f -exec chmod g+w {} +
+
+        # Write to a temporary file first so a bad sudoers rule never gets left behind
+        TMP_SUDOERS="$(mktemp)"
+        printf 'www-data ALL=(root) NOPASSWD: /usr/sbin/daemoncraft\n' > "$TMP_SUDOERS"
+        chmod 0440 "$TMP_SUDOERS"
+        visudo -cf "$TMP_SUDOERS" >/dev/null
+        mv "$TMP_SUDOERS" /etc/sudoers.d/daemoncraft
+        chown root:root /etc/sudoers.d/daemoncraft
+        chmod 0440 /etc/sudoers.d/daemoncraft
+
+        # Restart daemon if it was previously enabled
+        if command -v systemctl >/dev/null 2>&1 && systemctl is-enabled --quiet daemoncraft 2>/dev/null; then
+            systemctl daemon-reload || true
+            systemctl restart daemoncraft || true
+        fi
+
+        # Only show the first-install banner when $2 (previous version) is empty
+        if [ -z "$2" ]; then
+            echo ""
+            echo "Welcome to DaemonCraft! Thank you for downloading it."
+            echo "This is the first beta release, and so please let me know of any bugs you find. You can do so by joining my Discord server"
+            echo "If you need any general help to use it too, please let me know"
+            echo "https://discord.gg/HjvadzcdzB"
+            echo "Thank you for choosing DaemonCraft!"
+        fi
+        ;;
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+    *)
+        echo "postinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

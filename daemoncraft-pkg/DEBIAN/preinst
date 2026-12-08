@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    install)
+        mkdir -p /home/daemoncraft/instances /home/daemoncraft/config /home/daemoncraft/logs
+        ;;
+    upgrade)
+        # Stop the daemon service cleanly if systemd is active before replacing the binary
+#        if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet daemoncraft 2>/dev/null; then
+#            systemctl stop daemoncraft || true
+#        fi
+        ;;
+    abort-upgrade)
+        ;;
+    *)
+        echo "preinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

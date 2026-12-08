@@ -24,7 +24,7 @@ void wrte_log(const char *format, ...)
   char date[128];
   strftime(date, sizeof(date), "%Y-%m-%d", info);
 
-  snprintf(log_file, sizeof(log_file), "%s/%s.log", LOGS_FOL , date);
+  snprintf(log_file, sizeof(log_file), "%s/%s.log", LOGS_FOL, date);
   FILE *log = fopen(log_file, "a");
   if (log == NULL) return;
 

@@ -66,6 +66,41 @@ int token_reader(FILE *fp, char *buf, size_t max_len)
   return len > 0 ? 1 : 0;
 }
 
+int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_char)
+{
+  if (!fp)
+  {
+    printf("Failed to open PID file, instance may not be running\n");
+    return -1;
+  }
+
+  char token[512];
+
+  while(token_reader(fp, token, sizeof(token)))
+  {
+    if (strcmp(token, "pid") == 0)
+    {
+      if (token_reader(fp, token, sizeof(token)))
+      {
+        snprintf(pid_char, sizeof(pid_char), "%s", token);
+      }
+
+      break;
+    }
+
+    else
+    {
+      printf("PID not found\n");
+      fclose(fp);
+      return -1;
+    }
+  }
+
+  fclose(fp);
+
+  return 0;
+}
+
 int read_conf(const char *inst_path, const char *inst_name, inst_conf *cfg)
 {
   char inst_conf[1024];
@@ -228,9 +263,9 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
       cfg.edit, cfg.ver, cfg.mod, cfg.min, cfg.max
     );
 
-    if (strt_inst(inst_name, inst_path, cfg.edit, cfg.ver, cfg.mod, cfg.min, cfg.max) != 0)
+    if (strt_inst(inst_name, inst_path, cfg.edit, cfg.ver, cfg.mod, cfg.min, cfg.max) < 0)
     {
-      printf("Failed to start instance '%s'", inst_name);
+      printf("Failed to start instance '%s'\n", inst_name);
       return -1;
     }
 
@@ -247,10 +282,9 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
       cfg.edit, cfg.ver
     );
 
-
-    if (strt_inst(inst_name, inst_path, cfg.edit, cfg.ver, NULL, NULL, NULL) != 0)
+    if (strt_inst(inst_name, inst_path, cfg.edit, cfg.ver, NULL, NULL, NULL) < 0)
     {
-      printf("Failed to start instance '%s'", inst_name);
+      printf("Failed to start instance '%s'\n", inst_name);
       return -1;
     }
 
