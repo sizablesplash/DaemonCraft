@@ -1,3 +1,10 @@
+/*
+ * Copyright (C) Sizable Splash
+ */
+
+
+
+
 /* * * * * * * * * * * * * * * * * * * * * * *
  *  Integrate this into SpyderFly eventually *
  * * * * * * * * * * * * * * * * * * * * * * */

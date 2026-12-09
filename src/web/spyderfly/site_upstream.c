@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) Sizable Splash
+ */
+
 #include "../../daemoncraft.h"
 
 int web_upstream(int sockfd)

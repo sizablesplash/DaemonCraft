@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) Sizable Splash
+ */
+
 #include "../../daemoncraft.h"
 
 int spydrfly(void)
