@@ -72,7 +72,11 @@ int token_reader(FILE *fp, char *buf, size_t max_len)
 
 int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_char)
 {
-  if (!fp) return -1;
+  if (!fp)
+  {
+    printf("PID file does not exist. Instance may not be running.\n");
+    return -1;
+  }
 
   char token[512];
 
@@ -82,6 +86,8 @@ int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_c
     {
       if (token_reader(fp, token, sizeof(token)))
       {
+//        pid_char = token;
+//        printf("PID token: '%s'\nPID char: '%s'\n", token, pid_char);
         snprintf(pid_char, sizeof(pid_char), "%s", token);
       }
 
@@ -240,7 +246,15 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
 
   if (strcmp(cfg.edit, "java") == 0 || strcmp(cfg.edit, "Java") == 0)
   {
-    if (strcmp(cfg.min, cfg.max) > 0)
+    char *check1, *check2;
+
+    if (strncmp(cfg.min, "-Xms", 4) == 0) check1 = cfg.min + 4;
+    else check1 = cfg.min;
+
+    if (strncmp(cfg.max, "-Xmx", 4) == 0) check2 = cfg.max + 4;
+    else check2 = cfg.max;
+
+    if (strcmp(check1, check2) > 0)
     {
       printf(
         "Maximum memory heap cannot be smaller than the minimum\n"
@@ -248,6 +262,19 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
         "Maximum: '%s'\n",
         cfg.min, cfg.max
       );
+
+      return -1;
+    }
+
+    else if (strcmp(check1, check2) == 0)
+    {
+      printf(
+        "Maximum and minimum memory heap cannot be the same\n"
+        "Minimum: '%s'\n"
+        "Maximum: '%s'\n",
+        check1, check2
+      );
+
       return -1;
     }
 

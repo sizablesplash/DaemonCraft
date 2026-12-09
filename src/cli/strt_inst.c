@@ -351,11 +351,12 @@ int strt_inst
     return -1;
   }
 
+  char xms[64], xmx[64];
+
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
-    char xms[64], xmx[64];
-    snprintf(xms, sizeof(xms), "-Xms%s", min);
-    snprintf(xmx, sizeof(xmx), "-Xmx%s", max);
+    snprintf(xms, sizeof(xms), "%s", min);
+    snprintf(xmx, sizeof(xmx), "%s", max);
 
     char *args[] = { "java", xms, xmx, "-jar", "server.jar", "nogui", NULL };
 
@@ -380,7 +381,11 @@ int strt_inst
       fclose(fp);
     }
 
-    resume_inst(inst_name, inst_path);
+    char c;
+    printf("Would you like to enter the instance console? y/n: ");
+    scanf("%c", &c);
+
+    if (c == 'y' || c == 'Y') resume_inst(inst_name, inst_path);
 
     return (int)pid;
   }

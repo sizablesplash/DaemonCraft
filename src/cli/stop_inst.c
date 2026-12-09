@@ -1,6 +1,6 @@
 /*
  * Copyright (C) SizableSplash 2026
-*/
+ */
 
 #include "../daemoncraft.h"
 
@@ -19,6 +19,9 @@ int stop_inst(const char *inst_name, const char *inst_path)
   if (kill(pid, SIGTERM) != 0)
   {
     printf("Failed to stop instance '%s' may not be running\n", inst_name);
+
+    if (remove(pid_file_path) != 0) printf("Failed to remove PID file path\n");
+    
     return -1;
   }
 

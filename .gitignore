@@ -2,7 +2,14 @@
 .git/
 old-code/
 old-code/build/
+
+# instance testing
+src/web/daemoncraft/instances/example/*
 src/web/daemoncraft/instances/test/
+
+
+# DaemonCraft comes bundled with the LTS versions of Termium
+daemoncraft-pkg/usr/lib/daemoncraft/java-versions/*
 
 # explained in the README compiling section
 vendor/

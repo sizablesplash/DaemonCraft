@@ -19,36 +19,101 @@ int write_conf
 {
   printf("Creating %s...\n\n", inst_name);
 
+  if (mkdir(inst_root, 0775) != 0)
+  {
+    printf("Failed to create folder for %s\n", inst_name);
+    return -1;
+  }
+
+  else printf("[*] Created instance folder\n");
+
+  char inst_conf[1024];
+  snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_root, inst_name);
+  FILE *fp = fopen(inst_conf, "w");
+
+  if (fp == NULL)
+  {
+    printf("Failed to create config file\n");
+    return -1;
+  }
+
+  TODO: // change this
+  char *exec;
+
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
-    if (mkdir(inst_root, 0775) != 0)
+    TODO2:// change these
+    char *java_vers = "25";
+    exec = "server.jar";
+
+    if (strcmp(mod, "vanilla") == 0 || strcmp(mod, "Vanilla") == 0)
     {
-      printf("Failed to create folder for %s\n", inst_name);
-      return -1;
+      fprintf(fp,
+
+        "server {\n"
+        "  name %s;\n"
+        "  edition %s;\n"
+        "  version %s;\n"
+
+        "\n"
+
+        "  min_ram -Xms%sM;\n"
+        "  max_ram -Xmx%sM;\n"
+
+        "\n"
+
+        "  startup {\n"
+        "    exec %s;\n"
+        "    java_vers %s;\n"
+        "    cli nogui;\n"
+        "  }\n"
+        "}\n",
+
+        inst_name, edition, version, min, max, exec, java_vers
+      );
     }
-    else printf("[*] Created instance folder\n");
 
-    char inst_conf[1024];
-    snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_root, inst_name);
-    FILE *fp = fopen(inst_conf, "w");
-
-    if (fp == NULL)
+    else
     {
-      printf("Failed to create config file\n");
-      return -1;
+      TODO3: // remove these
+      char *mod_vers = "NULL";
+      char *mod_install = "NULL";
+
+      fprintf(fp,
+
+        "server {\n"
+        "  name %s;\n"
+        "  edition %s;\n"
+        "  version %s;\n"
+
+        "\n"
+
+        "  min_ram -Xms%sM;\n"
+        "  max_ram -Xmx%sM;\n"
+
+        "\n"
+
+        "  mod_loader {\n"
+        "    loader_name %s;\n"
+        "    loader_vers %s;\n"
+        "    installer_vers %s;\n"
+        "  }\n"
+
+        "\n"
+
+        "  startup {\n"
+        "    exec %s;\n"
+        "    java_vers %s;\n"
+        "    cli nogui;\n"
+        "  }\n"
+        "}\n",
+
+        inst_name, edition, version, mod, min, max,
+        mod_vers, mod_install,
+        exec, java_vers
+      );
     }
 
-    fprintf(fp,
-      "server {\n"
-      "  name %s;\n"
-      "  edition %s;\n"
-      "  version %s;\n"
-      "  mod_loader %s;\n"
-      "  min_ram %sM;\n"
-      "  max_ram %sM;\n"
-      "}\n",
-      inst_name, edition, version, mod, min, max
-    );
     fclose(fp);
 
     printf("[*] Created config file\n");
@@ -56,33 +121,27 @@ int write_conf
 
   else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
   {
-    printf("Creating %s...\n", inst_name);
+    TODO4: // change this
+    exec = "./bedrock_server";
 
-    if (mkdir(inst_root, 0775) != 0)
-    {
-      printf("Failed to create folder for %s\n", inst_name);
-      return -1;
-    }
-
-    char inst_conf[1024];
-    snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_root, inst_name);
-    FILE *fp = fopen(inst_conf, "w");
-
-    if (fp == NULL)
-    {
-      printf("Failed to create config file\n");
-      return -1;
-    }
-
-    TODO2: // change how config works
     fprintf(fp,
       "server {\n"
       "  name %s;\n"
       "  edition %s;\n"
       "  version %s;\n"
+
+      "\n"
+
+      "  startup {\n"
+      "    exec %s;\n"
+      "  }\n"
+
+      "\n"
+
       "}\n",
-      inst_name, edition, version
+      inst_name, edition, version, exec
     );
+
     fclose(fp);
     printf("[*] Created config\n");
   }
@@ -91,7 +150,7 @@ int write_conf
 
   if (dwnld_server(inst_name, inst_root, edition, version) != 0)
   {
-    printf("Failed to download server\n");
+    printf("[*] Failed to download server\n");
     return -1;
   }
 
@@ -99,37 +158,40 @@ int write_conf
 
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
-    if (strcmp(bypass, "-y") == 0)
+    if (argc >= 10)
     {
-      printf("By entering the bypass, you automatically agree to the End User License Agreement from Microsoft\n");
-      char eula[1024];
-      snprintf(eula, sizeof(eula), "%s/eula.txt", inst_root);
-      FILE *fp = fopen(eula, "w");
-      
-      if (!fp) printf("Failed to create EULA\n");
-
-      else
+      if (strcmp(bypass, "-y") == 0)
       {
-        fprintf(fp, "eula=true\n");
-        fclose(fp);
-        printf("Created EULA\n");
+        printf("By entering the bypass, you automatically agree to the End User License Agreement from Microsoft\n");
+        char eula[1024];
+        snprintf(eula, sizeof(eula), "%s/eula.txt", inst_root);
+        FILE *fp = fopen(eula, "w");
+        
+        if (!fp) printf("Failed to create EULA\n");
+
+        else
+        {
+          fprintf(fp, "eula=true\n");
+          fclose(fp);
+          printf("Created EULA\n");
+        }
+
+        if (strt_inst(inst_name, inst_root, edition, version, mod, min, max) < 0)
+        {
+          printf("Failed to start instance '%s'", inst_name);
+          return -1;
+        }
+
+        else printf("Sucessfully started instance '%s'\n", inst_name);
+
+        return 0;
       }
-
-      if (strt_inst(inst_name, inst_root, edition, version, mod, min, max) < 0)
-      {
-        printf("Failed to start instance '%s'", inst_name);
-        return -1;
-      }
-
-      else printf("Sucessfully started instance '%s'\n", inst_name);
-
-      return 0;
     }
   }
 
   else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
   {
-    if (argc == 7)
+    if (argc >= 7)
     {
       if (strcmp(mod, "-y") == 0)
       {

@@ -25,6 +25,11 @@ int main(int argc, char *argv[])
       );
     }
 
+    else if (strcmp(argv[1], "-v") == 0)
+    {
+      printf(DMNCRFT_VERS);
+    }
+
     else if (strcmp(argv[1], "-s") == 0)
     {
       if (argc == 3)

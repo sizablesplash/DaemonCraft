@@ -11,6 +11,21 @@
 
 #define DMNCRFT_VERS "0.1.1"
 
+/*
+ * 1.16.5 and below: Java 8
+ * 1.17 – 1.20.4: Java 17
+ * 1.20.5 – 1.21.11: Java 21
+ * 26.1 and newer: Java 25
+ */
+
+
+
+
+
+
+
+
+
 /* leaving here for debugging
 
   printf("DEBUG edition len=%zu: ", strlen(edition));
