@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) SizableSplash 2026
+*/
+
 #include "../daemoncraft.h"
 
 int rm_inst(const char *inst_path)

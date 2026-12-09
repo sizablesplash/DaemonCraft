@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) SizableSplash 2026
+*/
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

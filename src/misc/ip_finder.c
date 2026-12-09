@@ -1,10 +1,8 @@
 /*
- * purely reference for now, may or may not be added
- */
+ * Copyright (C) SizableSplash 2026
+*/
 
-#include <stdio.h>
-#include <string.h>
-#include <curl/curl.h>
+#include "../daemoncraft.h"
 
 struct buffer
 {
@@ -25,15 +23,14 @@ static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)
   return n;
 }
 
-int get_ipv4(void)
+void get_ipv4(void)
 {
   struct buffer ip = {0};
-  int status = 1;
 
   if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK)
   {
     printf("curl_global_init failed\n");
-    return -1;
+    return;
   }
 
   CURL *curl = curl_easy_init();
@@ -47,11 +44,11 @@ int get_ipv4(void)
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 10L);
 
     CURLcode res = curl_easy_perform(curl);
+    
     if (res == CURLE_OK)
     {
       ip.data[strcspn(ip.data, "\r\n")] = '\0';
       printf("ipv4 address: '%s'\n", ip.data);
-      status = 0;
     }
 
     else printf("request failed: %s\n", curl_easy_strerror(res));
@@ -60,5 +57,36 @@ int get_ipv4(void)
   }
 
   curl_global_cleanup();
-  return status;
+}
+
+void find_lan(void)
+{
+  char lan_ip[256];
+
+  snprintf(lan_ip, sizeof(lan_ip), "127.0.0.1");
+  struct ifaddrs *ifaddr, *ifa;
+  if (getifaddrs(&ifaddr) == 0)
+  {
+    for (ifa = ifaddr; ifa != NULL; ifa = ifa->ifa_next)
+    {
+      if (ifa->ifa_addr == NULL || ifa->ifa_addr->sa_family != AF_INET) continue;
+
+      if
+      (
+        strcmp(ifa->ifa_name, "lo") == 0 ||
+        strncmp(ifa->ifa_name, "wg", 2) == 0 ||
+        strncmp(ifa->ifa_name, "tailscale", 9) == 0 ||
+        strncmp(ifa->ifa_name, "docker", 6) == 0 ||
+        strncmp(ifa->ifa_name, "veth", 4) == 0
+      ) continue;
+
+      struct sockaddr_in *pAddr = (struct sockaddr_in *)ifa->ifa_addr;
+      inet_ntop(AF_INET, &pAddr->sin_addr, lan_ip, sizeof(lan_ip));
+
+      printf("%s\n", lan_ip);
+
+      break;
+    }
+    freeifaddrs(ifaddr);
+  }
 }

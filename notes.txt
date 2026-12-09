@@ -1,5 +1,19 @@
-su -l amp
-# amp is a user that is created by AMP Instance Manager that running this command logs into.
+###################
+ Things to work on
+###################
+
+I want it to be very clear when you're in an instance console. Some kind of bright blue header at the top or something that says "DaemonCraft instance %s console. Press CTRL + D to exit."
+
+Listing instances is something already there, but I'd want it to be where it'll list if it's active or not.
+
+Modded servers is a big one.
+
+I'd want to update configs to change it so it wont execute a set "server.jar" or "bedrock_server" but instead whatever name is given in the instance_config.
+
+Mods is the biggest and most important one. Some easy way to add the mods like "sudo daemoncraft -m --mods example --download" and it'll have you paste a download link for a mod, or "sudo daemoncraft -m --mods example --search" and input a keyword and search for compatible mods, idk.
+
+
+
 
 
 dpkg-deb --build daemoncraft-pkg daemoncraft_0.1.0_amd64.deb

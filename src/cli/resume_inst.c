@@ -1,10 +1,51 @@
+/*
+ * Copyright (C) SizableSplash 2026
+*/
+
 #include "../daemoncraft.h"
+
+static void draw_console_chrome(const char *inst_name)
+{
+  struct winsize ws =
+  {
+    .ws_row = 24,
+    .ws_col = 80
+  };
+
+  ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws);
+
+  if (ws.ws_row < 4) ws.ws_row = 24;
+
+  if (ws.ws_col < 20) ws.ws_col = 80;
+
+  printf("\033[2;%dr", ws.ws_row - 1);
+
+  printf("\033[1;1H\033[1;37;44m\033[K");
+  printf(" DaemonCraft instance '%s' console. Press CTRL + D to exit.", inst_name);
+
+  printf("\033[0m\033[2;1H");
+  fflush(stdout);
+}
+
+static void clear_console_chrome(void)
+{
+  struct winsize ws =
+  {
+    .ws_row = 24,
+    .ws_col = 80
+  };
+
+
+  ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws);
+  printf("\033[r\033[0m\033[%d;1H\033[K\n", ws.ws_row > 0 ? ws.ws_row : 24);
+  fflush(stdout);
+}
 
 struct report
 {
   pid_t pid;
   int err;
-};   // supervisor -> launcher
+};
 
 static void sock_path(char *out, size_t n, const char *name)
 {
@@ -49,8 +90,8 @@ int resume_inst(const char *inst_name, const char *inst_path)
     return -1;
   }
 
-  fprintf(stderr, "[attached to '%s' - Ctrl-D to detach]\n", inst_name);
-  sleep(1);
+  draw_console_chrome(inst_name);
+
 
   struct pollfd p[2] =
   {
@@ -68,6 +109,7 @@ int resume_inst(const char *inst_name, const char *inst_path)
   };
 
   char buf[4096];
+  const char *exit_msg = NULL;
 
   for (;;)
   {
@@ -97,12 +139,18 @@ int resume_inst(const char *inst_name, const char *inst_path)
       
       if (n <= 0)
       {
-        fprintf(stderr, "\n[connection closed]\n");
+        exit_msg = "\n[connection closed]\n";
         break;
       }
       
       write_all(STDOUT_FILENO, buf, n);
     }
+  }
+
+  clear_console_chrome();
+  if (exit_msg)
+  {
+    fprintf(stderr, "%s", exit_msg);
   }
 
   close(fd);

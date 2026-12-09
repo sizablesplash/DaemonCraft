@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) SizableSplash 2026
+*/
+
 #ifndef OS_H
 #define OS_H
 
@@ -8,13 +12,13 @@
   #include <signal.h>
   #include <sys/stat.h>
   #include <sys/types.h>
+  #include <sys/ioctl.h>
   #include <errno.h>
   #include <fcntl.h>
   #include <poll.h>
   #include <sys/socket.h>
   #include <sys/un.h>
   #include <sys/wait.h>
-  #include <strings.h>  // might remove this
 
 /*
   #define DMNCRFT_ROOT "/home/daemoncraft"

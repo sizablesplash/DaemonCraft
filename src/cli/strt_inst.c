@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) SizableSplash 2026
+*/
+
 #define _GNU_SOURCE
 #include "../daemoncraft.h"
 
@@ -334,6 +338,19 @@ int strt_inst
   const char *max
 )
 {
+  char inst_pid[1024];
+  snprintf(inst_pid, sizeof(inst_pid), "%s/%s.pid", inst_path, inst_name);
+
+  FILE *test = fopen(inst_pid, "r");
+
+  if (test)
+  {
+    fclose(test);
+
+    printf("Instance '%s' is already running\n", inst_name);
+    return -1;
+  }
+
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
     char xms[64], xmx[64];
@@ -348,8 +365,6 @@ int strt_inst
 
     printf("Started instance '%s' (PID %d)\n", inst_name, (int)pid);
 
-    char inst_pid[1024];
-    snprintf(inst_pid, sizeof(inst_pid), "%s/%s.pid", inst_path, inst_name);
     FILE *fp = fopen(inst_pid, "w");
     
     if (!fp) printf("Failed to create PID file\n");
@@ -364,6 +379,8 @@ int strt_inst
 
       fclose(fp);
     }
+
+    resume_inst(inst_name, inst_path);
 
     return (int)pid;
   }
@@ -396,6 +413,12 @@ int strt_inst
 
       fclose(fp);
     }
+
+    char c;
+    printf("Would you like to enter the instance console? y/n: ");
+    scanf("%c", &c);
+
+    if (c == 'y' || c == 'Y') resume_inst(inst_name, inst_path);
 
     return (int)pid;
   }

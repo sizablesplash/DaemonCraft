@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) SizableSplash 2026
+*/
+
 #include "../daemoncraft.h"
 
 char cmd[512];
@@ -9,6 +13,8 @@ void cli(void)
     "Welcome to the DaemonCraft CLI manager!\n\n"
 
     "Run 'help' to see commands\n\n"
+
+    "\033[94mThis CLI is a little outdated, I need to update it\033[0m\n\n"
   );
 
   while (1)

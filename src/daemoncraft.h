@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) SizableSplash 2026
+*/
+
 #include "core/core.h"
 #include "os/os.h"
 #include "web/web.h"

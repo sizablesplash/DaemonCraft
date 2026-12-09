@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) SizableSplash 2026
+*/
+
 #include "../daemoncraft.h"
 
 int main(int argc, char *argv[])
@@ -216,7 +220,14 @@ int main(int argc, char *argv[])
                 }
 
                 else printf("Created instance '%s'\n", argv[3]);
+
                 return 0;
+              }
+
+              else
+              {
+                printf("Idk, sum error\n");
+                return -1;
               }
             }
 
@@ -242,6 +253,12 @@ int main(int argc, char *argv[])
                 }
 
                 else printf("Sucessfully created instance '%s'\n", argv[3]);
+              }
+              
+              else
+              {
+                printf("Idk, sum error\n");
+                return -1;
               }
 
               return 0;
@@ -424,7 +441,13 @@ int main(int argc, char *argv[])
             return -1;
           }
 
-          if (stop_inst(argv[3], inst_path) != 0) return -1;
+          if (stop_inst(argv[3], inst_path) != 0)
+          {
+            printf("Instance '%s' is not running\n", argv[3]);
+            return -1;
+          }
+
+          else printf("Sucessfully stopped instance '%s'\n", argv[3]);
 
           return 0;
         }

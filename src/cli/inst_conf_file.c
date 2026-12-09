@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) SizableSplash 2026
+*/
+
 #include "../daemoncraft.h"
 
 int token_reader(FILE *fp, char *buf, size_t max_len)
@@ -68,11 +72,7 @@ int token_reader(FILE *fp, char *buf, size_t max_len)
 
 int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_char)
 {
-  if (!fp)
-  {
-    printf("Failed to open PID file, instance may not be running\n");
-    return -1;
-  }
+  if (!fp) return -1;
 
   char token[512];
 
