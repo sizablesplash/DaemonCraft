@@ -58,5 +58,10 @@ gcc -O2 -Wall \
   -o daemoncraft
 ```
 
+# License
+
+I chose the BSD License for DaemonCraft because of the web server. DaemonCraft's web server is a direct branch of SpyderFly. SpyderFly uses the BSD License because even though at the time of me updating this, SpyderFly does not contain NGINX code right now, it might eventually. NGINX uses the BSD License, so for redundancy, SpyderFly and DaemonCraft both use the same license.
+
+
 project started: 9/30/26
 project released: TBD
