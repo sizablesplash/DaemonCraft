@@ -1,6 +1,6 @@
 /*
  * Copyright (C) SizableSplash 2026
-*/
+ */
 
 #include "../daemoncraft.h"
 

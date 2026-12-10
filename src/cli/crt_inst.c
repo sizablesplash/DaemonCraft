@@ -1,6 +1,6 @@
 /*
  * Copyright (C) SizableSplash 2026
-*/
+ */
 
 #include "../daemoncraft.h"
 
@@ -108,7 +108,7 @@ int write_conf
         "  }\n"
         "}\n",
 
-        inst_name, edition, version, mod, min, max,
+        inst_name, edition, version, min, max, mod,
         mod_vers, mod_install,
         exec, java_vers
       );

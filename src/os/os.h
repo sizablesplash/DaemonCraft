@@ -1,6 +1,6 @@
 /*
  * Copyright (C) SizableSplash 2026
-*/
+ */
 
 #ifndef OS_H
 #define OS_H
@@ -45,10 +45,12 @@
   #define LOGS_FOL "src/web/daemoncraft/logs"
   #define MAIN_LOGS "src/web/daemoncraft/logs/daemoncraft"
   #define INSTNCES_LOGS "src/web/daemoncraft/logs/instances"
-
-
+/**/
 
   #define RUN_DIR "/run/daemoncraft"
+
+  #define JDK_VERS "/usr/lib/daemoncraft/java-versions"
+  /* /usr/lib/daemoncraft/java-versions/%s/bin/java */
 
 #else
 

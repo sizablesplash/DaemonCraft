@@ -1,6 +1,6 @@
 /*
  * Copyright (C) SizableSplash 2026
-*/
+ */
 
 /* OpenSSL */
 #include <openssl/ssl.h>

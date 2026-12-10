@@ -1,6 +1,6 @@
 /*
  * Copyright (C) SizableSplash 2026
-*/
+ */
 
 #define _GNU_SOURCE
 #include "../daemoncraft.h"

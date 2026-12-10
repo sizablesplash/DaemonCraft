@@ -1,6 +1,6 @@
 /*
  * Copyright (C) SizableSplash 2026
-*/
+ */
 
 #include "../daemoncraft.h"
 
@@ -121,7 +121,8 @@ int read_conf(const char *inst_path, const char *inst_name, inst_conf *cfg)
 
   char token[512];
   int inside_block = 0;
-  int java_edit = 0;
+  int mod_loader = 0;
+  int startup = 0;
 
   while(token_reader(fp, token, sizeof(token)))
   {
@@ -164,6 +165,13 @@ int read_conf(const char *inst_path, const char *inst_name, inst_conf *cfg)
         {
           snprintf(cfg->edit, sizeof(cfg->edit), "%s", token);
         }
+
+        else
+        {
+          printf("Config does not contain edition\n");
+          fclose(fp);
+          return -1;
+        }
       }
 
       else if (strcmp(token, "version") == 0)
@@ -172,13 +180,12 @@ int read_conf(const char *inst_path, const char *inst_name, inst_conf *cfg)
         {
           snprintf(cfg->ver, sizeof(cfg->ver), "%s", token);
         }
-      }
 
-      if (strcmp(token, "mod_loader") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
+        else
         {
-          snprintf(cfg->mod, sizeof(cfg->mod), "%s", token);
+          printf("Config does not contain version\n");
+          fclose(fp);
+          return -1;
         }
       }
 
@@ -188,6 +195,16 @@ int read_conf(const char *inst_path, const char *inst_name, inst_conf *cfg)
         {
           snprintf(cfg->min, sizeof(cfg->min), "%s", token);
         }
+
+        else
+        {
+          if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
+          {
+            printf("Config must contain minimum ram\n");
+            fclose(fp);
+            return -1;
+          }
+        }
       }
 
       else if (strcmp(token, "max_ram") == 0)
@@ -195,6 +212,33 @@ int read_conf(const char *inst_path, const char *inst_name, inst_conf *cfg)
         if (token_reader(fp, token, sizeof(token)))
         {
           snprintf(cfg->max, sizeof(cfg->max), "%s", token);
+        }
+
+        else
+        {
+          if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
+          {
+            printf("Config must contain maximum ram\n");
+            fclose(fp);
+            return -1;
+          }
+        }
+      }
+
+      if (strcmp(token, "mod_loader") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)) && strcmp(token, "{") == 0)
+        {
+//          snprintf(cfg->mod, sizeof(cfg->mod), "%s", token);
+          mod_loader = 1;
+        }
+      }
+
+      if (strcmp(token, "startup") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)) && strcmp(token, "{") == 0)
+        {
+          startup = 1;
         }
       }
 
@@ -206,6 +250,81 @@ int read_conf(const char *inst_path, const char *inst_name, inst_conf *cfg)
         while (token_reader(fp, skip_token, sizeof(skip_token)))
         {
           if (strcmp(skip_token, ";") == 0) break;
+        }
+      }
+
+      if (mod_loader)
+      {
+        if (strcmp(token, "}") == 0)
+        {
+          mod_loader = 0;
+        }
+
+        else if (strcmp(token, "loader_name") == 0)
+        {
+          if (token_reader(fp, token, sizeof(token)))
+          {
+            snprintf(cfg->mod, sizeof(cfg->mod), "%s", token);
+          }
+        }
+
+        else if (strcmp(token, "loader_vers") == 0)
+        {
+          if (token_reader(fp, token, sizeof(token)))
+          {
+            snprintf(cfg->mod_vers, sizeof(cfg->mod_vers), "%s", token);
+          }
+        }
+
+        else if (strcmp(token, "installer_vers") == 0)
+        {
+          if (token_reader(fp, token, sizeof(token)))
+          {
+            snprintf(cfg->mod_installer, sizeof(cfg->mod_installer), "%s", token);
+          }
+        }
+
+        else
+        {
+          directive_handeled = 0;
+          char skip_token[256];
+
+          while (token_reader(fp, skip_token, sizeof(skip_token)))
+          {
+            if (strcmp(skip_token, ";") == 0) break;
+          }
+        }
+      }
+
+      if (startup)
+      {
+        if (strcmp(token, "}") == 0)
+        {
+          startup = 0;
+        }
+
+        if (strcmp(token, "exec") == 0)
+        {
+          if (token_reader(fp, token, sizeof(token)))
+          {
+            snprintf(cfg->exec, sizeof(cfg->exec), "%s", token);
+          }
+        }
+
+        if (strcmp(token, "java_vers") == 0)
+        {
+          if (token_reader(fp, token, sizeof(token)))
+          {
+            snprintf(cfg->jva_vrs, sizeof(cfg->jva_vrs), "%s", token);
+          }
+        }
+
+        if (strcmp(token, "cli") == 0)
+        {
+          if (token_reader(fp, token, sizeof(token)))
+          {
+            snprintf(cfg->nogui, sizeof(cfg->nogui), "%s", token);
+          }
         }
       }
 
@@ -278,17 +397,42 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
       return -1;
     }
 
-    printf(
-      "Config read:\n\n"
+    if (strcmp(cfg.ver, "vanilla") == 0 || strcmp(cfg.ver, "Vanilla") == 0)
+      printf(
+        "Config read:\n\n"
 
-      "  Edition: '%s'\n"
-      "  Version: '%s'\n"
-      "  Mod loader: '%s'\n"
-      "  Min memory heap: '%s'\n"
-      "  Max memory heap: '%s'\n"
-      "\n",
-      cfg.edit, cfg.ver, cfg.mod, cfg.min, cfg.max
-    );
+        "  Edition: '%s'\n"
+        "  Version: '%s'\n"
+        "  Min memory heap: '%s'\n"
+        "  Max memory heap: '%s'\n"
+
+        "  exec: '%s'\n"
+        "  JDK version: '%s'\n"
+        "  \n"
+        
+        "\n",
+        cfg.edit, cfg.ver, cfg.min, cfg.max,
+        cfg.exec, cfg.jva_vrs
+      );
+
+    else
+      printf("Config read:\n\n"
+
+        "  Edition: '%s'\n"
+        "  Version: '%s'\n"
+        "  Min memory heap: '%s'\n"
+        "  Max memory heap: '%s'\n"
+
+        "  Mod loader: '%s'\n"
+
+        "  exec: '%s'\n"
+        "  JDK version: '%s'\n"
+        "  \n"
+        
+        "\n",
+        cfg.edit, cfg.ver, cfg.min, cfg.max, cfg.mod,
+        cfg.exec, cfg.jva_vrs
+      );
 
     if (strt_inst(inst_name, inst_path, cfg.edit, cfg.ver, cfg.mod, cfg.min, cfg.max) < 0)
     {
@@ -305,7 +449,9 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
       "Config read:\n\n"
 
       "  Edition: %s\n"
-      "  Version: %s\n",
+      "  Version: %s\n"
+      
+      "\n",
       cfg.edit, cfg.ver
     );
 

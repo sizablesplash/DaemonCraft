@@ -1,6 +1,6 @@
 /*
  * Copyright (C) SizableSplash 2026
-*/
+ */
 
 #include <stdio.h>
 #include <string.h>
@@ -20,6 +20,13 @@ typedef struct
   char mod[128];
   char min[64];
   char max[64];
+
+  char mod_vers[512];
+  char mod_installer[512];
+
+  char exec[512];
+  char jva_vrs[512];
+  char nogui[256];
 
 } inst_conf;
 

@@ -10,6 +10,7 @@ case "$1" in
     purge)
         rm -rf /home/daemoncraft
         rm -f /etc/sudoers.d/daemoncraft
+        rm -rf /usr/lib/daemoncraft
         ;;
     upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
         ;;
