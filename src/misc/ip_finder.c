@@ -20,6 +20,7 @@ static size_t write_cb(char *ptr, size_t size, size_t nmemb, void *userdata)
   memcpy(buf->data + buf->len, ptr, n);
   buf->len += n;
   buf->data[buf->len] = '\0';
+
   return n;
 }
 
@@ -34,13 +35,14 @@ void get_ipv4(void)
   }
 
   CURL *curl = curl_easy_init();
+
   if (curl)
   {
     curl_easy_setopt(curl, CURLOPT_URL, "https://ifconfig.me/ip");
-    curl_easy_setopt(curl, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4); /* curl -4 */
+    curl_easy_setopt(curl, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_cb);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &ip);
-    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L); /* HTTP >= 400 is an error */
+    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 10L);
 
     CURLcode res = curl_easy_perform(curl);

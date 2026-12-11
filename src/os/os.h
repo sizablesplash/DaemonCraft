@@ -20,7 +20,7 @@
   #include <sys/un.h>
   #include <sys/wait.h>
 
-/*
+/**/
   #define DMNCRFT_ROOT "/home/daemoncraft"
   
   #define INSTNCES "/home/daemoncraft/instances"
@@ -31,9 +31,9 @@
   #define LOGS_FOL "/home/daemoncraft/logs"
   #define MAIN_LOGS "/home/daemoncraft/logs/daemoncraft"
   #define INSTNCES_LOGS "/home/daemoncraft/logs/instances"
-*/
 
 
+/*
 // for testing
   #define DMNCRFT_ROOT "src/web/daemoncraft"
   
@@ -45,7 +45,7 @@
   #define LOGS_FOL "src/web/daemoncraft/logs"
   #define MAIN_LOGS "src/web/daemoncraft/logs/daemoncraft"
   #define INSTNCES_LOGS "src/web/daemoncraft/logs/instances"
-/**/
+*/
 
   #define RUN_DIR "/run/daemoncraft"
 

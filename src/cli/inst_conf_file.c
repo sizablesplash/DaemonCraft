@@ -3,7 +3,6 @@
  */
 
 #include "../daemoncraft.h"
-#include <string.h>
 
 int token_reader(FILE *fp, char *buf, size_t max_len)
 {
@@ -332,7 +331,8 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
 
     if (strcmp(check1, check2) > 0)
     {
-      printf(
+      printf
+      (
         "Maximum memory heap cannot be smaller than the minimum\n"
         "Minimum: '%s'\n"
         "Maximum: '%s'\n",
@@ -344,7 +344,8 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
 
     else if (strcmp(check1, check2) == 0)
     {
-      printf(
+      printf
+      (
         "Maximum and minimum memory heap cannot be the same\n"
         "Minimum: '%s'\n"
         "Maximum: '%s'\n",

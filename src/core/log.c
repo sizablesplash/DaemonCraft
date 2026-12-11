@@ -30,6 +30,7 @@ void wrte_log(const char *format, ...)
 
   snprintf(log_file, sizeof(log_file), "%s/%s.log", LOGS_FOL, date);
   FILE *log = fopen(log_file, "a");
+
   if (log == NULL) return;
 
   va_list args;

@@ -5,4 +5,4 @@ Priority: optional
 Architecture: amd64
 Maintainer: sizablesplash86
 Description: Minecraft server manager
-Depends: curl ca-certificates
+Depends: curl, ca-certificates
