@@ -9,7 +9,7 @@
 #include "lib/lib.h"
 #include "cli/cli.h"
 
-#define DMNCRFT_VERS "0.1.1"
+#define DMNCRFT_VERS "0.1.2"
 
 /*
  * 1.16.5 and below: Java 8
