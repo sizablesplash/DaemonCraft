@@ -3,6 +3,7 @@
  */
 
 #include "../daemoncraft.h"
+#include <string.h>
 
 int token_reader(FILE *fp, char *buf, size_t max_len)
 {
@@ -70,7 +71,7 @@ int token_reader(FILE *fp, char *buf, size_t max_len)
   return len > 0 ? 1 : 0;
 }
 
-int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_char)
+int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_char, size_t buf)
 {
   if (!fp)
   {
@@ -88,7 +89,7 @@ int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_c
       {
 //        pid_char = token;
 //        printf("PID token: '%s'\nPID char: '%s'\n", token, pid_char);
-        snprintf(pid_char, sizeof(pid_char), "%s", token);
+        snprintf(pid_char, buf, "%s", token);
       }
 
       break;
@@ -225,20 +226,51 @@ int read_conf(const char *inst_path, const char *inst_name, inst_conf *cfg)
         }
       }
 
-      if (strcmp(token, "mod_loader") == 0)
+      else if (strcmp(token, "mod_loader") == 0)
       {
-        if (token_reader(fp, token, sizeof(token)) && strcmp(token, "{") == 0)
+        if (token_reader(fp, token, sizeof(token)) == 0)
         {
-//          snprintf(cfg->mod, sizeof(cfg->mod), "%s", token);
-          mod_loader = 1;
+          snprintf(cfg->mod, sizeof(cfg->mod), "%s", token);
         }
       }
 
-      if (strcmp(token, "startup") == 0)
+      else if (strcmp(token, "loader_vers") == 0)
       {
-        if (token_reader(fp, token, sizeof(token)) && strcmp(token, "{") == 0)
+        if (token_reader(fp, token, sizeof(token)))
         {
-          startup = 1;
+          snprintf(cfg->mod_vers, sizeof(cfg->mod_vers), "%s", token);
+        }
+      }
+
+      else if (strcmp(token, "installer_vers") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(cfg->mod_installer, sizeof(cfg->mod_installer), "%s", token);
+        }
+      }
+
+      else if (strcmp(token, "exec") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(cfg->exec, sizeof(cfg->exec), "%s", token);
+        }
+      }
+
+      else if (strcmp(token, "jdk_vers") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(cfg->jva_vrs, sizeof(cfg->jva_vrs), "%s", token);
+        }
+      }
+
+      else if (strcmp(token, "cli") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(cfg->nogui, sizeof(cfg->nogui), "%s", token);
         }
       }
 
@@ -250,81 +282,6 @@ int read_conf(const char *inst_path, const char *inst_name, inst_conf *cfg)
         while (token_reader(fp, skip_token, sizeof(skip_token)))
         {
           if (strcmp(skip_token, ";") == 0) break;
-        }
-      }
-
-      if (mod_loader)
-      {
-        if (strcmp(token, "}") == 0)
-        {
-          mod_loader = 0;
-        }
-
-        else if (strcmp(token, "loader_name") == 0)
-        {
-          if (token_reader(fp, token, sizeof(token)))
-          {
-            snprintf(cfg->mod, sizeof(cfg->mod), "%s", token);
-          }
-        }
-
-        else if (strcmp(token, "loader_vers") == 0)
-        {
-          if (token_reader(fp, token, sizeof(token)))
-          {
-            snprintf(cfg->mod_vers, sizeof(cfg->mod_vers), "%s", token);
-          }
-        }
-
-        else if (strcmp(token, "installer_vers") == 0)
-        {
-          if (token_reader(fp, token, sizeof(token)))
-          {
-            snprintf(cfg->mod_installer, sizeof(cfg->mod_installer), "%s", token);
-          }
-        }
-
-        else
-        {
-          directive_handeled = 0;
-          char skip_token[256];
-
-          while (token_reader(fp, skip_token, sizeof(skip_token)))
-          {
-            if (strcmp(skip_token, ";") == 0) break;
-          }
-        }
-      }
-
-      if (startup)
-      {
-        if (strcmp(token, "}") == 0)
-        {
-          startup = 0;
-        }
-
-        if (strcmp(token, "exec") == 0)
-        {
-          if (token_reader(fp, token, sizeof(token)))
-          {
-            snprintf(cfg->exec, sizeof(cfg->exec), "%s", token);
-          }
-        }
-
-        if (strcmp(token, "java_vers") == 0)
-        {
-          if (token_reader(fp, token, sizeof(token)))
-          {
-            snprintf(cfg->jva_vrs, sizeof(cfg->jva_vrs), "%s", token);
-          }
-        }
-
-        if (strcmp(token, "cli") == 0)
-        {
-          if (token_reader(fp, token, sizeof(token)))
-          {
-            snprintf(cfg->nogui, sizeof(cfg->nogui), "%s", token);
-          }
         }
       }
 
@@ -377,7 +334,7 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
     {
       printf(
         "Maximum memory heap cannot be smaller than the minimum\n"
-        "Minimim: '%s'\n"
+        "Minimum: '%s'\n"
         "Maximum: '%s'\n",
         cfg.min, cfg.max
       );
@@ -397,9 +354,10 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
       return -1;
     }
 
-    if (strcmp(cfg.ver, "vanilla") == 0 || strcmp(cfg.ver, "Vanilla") == 0)
-      printf(
-        "Config read:\n\n"
+    if (strcmp(cfg.mod, "") == 0 || strcmp(cfg.mod, NULL) == 0) snprintf(cfg.mod, sizeof(cfg.mod), "vanilla");
+
+    if (strcmp(cfg.mod, "vanilla") == 0 || strcmp(cfg.mod, "Vanilla") == 0)
+      printf("Config read:\n\n"
 
         "  Edition: '%s'\n"
         "  Version: '%s'\n"
@@ -408,7 +366,6 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
 
         "  exec: '%s'\n"
         "  JDK version: '%s'\n"
-        "  \n"
         
         "\n",
         cfg.edit, cfg.ver, cfg.min, cfg.max,
@@ -434,7 +391,7 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
         cfg.exec, cfg.jva_vrs
       );
 
-    if (strt_inst(inst_name, inst_path, cfg.edit, cfg.ver, cfg.mod, cfg.min, cfg.max) < 0)
+    if (strt_inst(inst_name, inst_path, cfg.edit, cfg.ver, cfg.mod, cfg.min, cfg.max, cfg.exec, cfg.jva_vrs) < 0)
     {
       printf("Failed to start instance '%s'\n", inst_name);
       return -1;
@@ -445,17 +402,16 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
 
   else if (strcmp(cfg.edit, "bedrock") == 0 || strcmp(cfg.edit, "Bedrock") == 0)
   {
-    printf(
-      "Config read:\n\n"
+    printf("Config read:\n\n"
 
-      "  Edition: %s\n"
-      "  Version: %s\n"
-      
+      "  Edition: '%s'\n"
+      "  Version: '%s'\n"
+      "  Startup: '%s'\n"
       "\n",
-      cfg.edit, cfg.ver
+      cfg.edit, cfg.ver, cfg.exec
     );
 
-    if (strt_inst(inst_name, inst_path, cfg.edit, cfg.ver, NULL, NULL, NULL) < 0)
+    if (strt_inst(inst_name, inst_path, cfg.edit, cfg.ver, NULL, NULL, NULL, cfg.exec, NULL) < 0)
     {
       printf("Failed to start instance '%s'\n", inst_name);
       return -1;
@@ -469,8 +425,6 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
     printf("Unkown edition: '%s'\n", cfg.edit);
     return -1;
   }
-
-
 
   return 0;
 }

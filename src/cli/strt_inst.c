@@ -334,8 +334,11 @@ int strt_inst
   const char *edition,
   const char *version,
   const char *mod,
-  const char *min,
-  const char *max
+  char *min,
+  char *max,
+
+  char *exec,
+  char *jdk_path
 )
 {
   char inst_pid[1024];
@@ -351,14 +354,17 @@ int strt_inst
     return -1;
   }
 
-  char xms[64], xmx[64];
-
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
-    snprintf(xms, sizeof(xms), "%s", min);
-    snprintf(xmx, sizeof(xmx), "%s", max);
+    struct stat st;
 
-    char *args[] = { "java", xms, xmx, "-jar", "server.jar", "nogui", NULL };
+    if (stat(jdk_path, &st) != 0)
+    {
+      printf("Specified Java version '%s' is not installed\n", jdk_path);
+      return -1;
+    }
+
+    char *args[] = { jdk_path, min, max, "-jar", exec, "nogui", NULL };
 
     pid_t pid = launch_instance(inst_name, inst_path, args);
     
@@ -392,7 +398,7 @@ int strt_inst
 
   else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
   {
-    char *args[] = { "./bedrock_server", NULL };
+    char *args[] = { exec, NULL };
 
     printf("%s\n", args[0]);
 

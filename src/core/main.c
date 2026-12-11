@@ -120,10 +120,10 @@ int main(int argc, char *argv[])
 
         else if (strcmp(argv[2], "--list") == 0)
         {
-          TODO2: // doesn't work
           if (list_insts() != 0) return -1;
 
           else return 0;
+          TODO2: // doesn't work
         }
 
         else if (strcmp(argv[2], "--create") == 0)
@@ -355,7 +355,7 @@ int main(int argc, char *argv[])
             return -1;
           }
 
-          if (argc == 4)
+          if (argc >= 4)
           {
             if (inst_conf_file(argv[3], inst_path) != 0)
             {
@@ -368,11 +368,12 @@ int main(int argc, char *argv[])
             return 0;
           }
 
+/*
           if (strcmp(argv[4], "java") == 0 || strcmp(argv[4], "Java") == 0)
           {
             if (argc >= 9)
             {
-              if (strt_inst(argv[3], inst_path, argv[4], argv[5], argv[6], argv[7], argv[8]) == -1)
+              if (strt_inst(argv[3], inst_path, argv[4], argv[5], argv[6], argv[7], argv[8]) < 0)
               {
                 printf("Failed to start instance '%s'\n", argv[3]);
                 printf(
@@ -432,6 +433,7 @@ int main(int argc, char *argv[])
 
             return 0;
           }
+*/
         }
 
         else if (strcmp(argv[2], "--stop") == 0)

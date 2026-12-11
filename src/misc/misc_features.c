@@ -67,7 +67,7 @@ int active_insts(void)
       snprintf(pid_path, sizeof(pid_path), "%s/%s/%s.pid", INSTNCES, entry->d_name, entry->d_name);
       FILE *fp = fopen(pid_path, "r");
 
-      if (pid_file(NULL, NULL, fp, pid_char) != 0)
+      if (pid_file(NULL, NULL, fp, pid_char, sizeof(pid_char)) != 0)
       {
         continue;
       }

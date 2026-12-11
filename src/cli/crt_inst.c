@@ -4,6 +4,77 @@
 
 #include "../daemoncraft.h"
 
+#include <stdio.h>
+#include <string.h>
+
+typedef struct
+{
+  int major;
+  int minor;
+  int patch;
+
+} semver3_t;
+
+static int parse_ver3(const char *s, semver3_t *out)
+{
+  if (!s || !out) return -1;
+
+  out->major = 0;
+  out->minor = 0;
+  out->patch = 0;
+  int n = sscanf(s, "%d.%d.%d", &out->major, &out->minor, &out->patch);
+
+  return (n >= 2) ? 0 : -1;
+}
+
+static int cmp_ver3(const semver3_t *a, const semver3_t *b)
+{
+  if (a->major != b->major) return (a->major > b->major) ? 1 : -1;
+
+  if (a->minor != b->minor) return (a->minor > b->minor) ? 1 : -1;
+
+  if (a->patch != b->patch) return (a->patch > b->patch) ? 1 : -1;
+
+  return 0;
+}
+
+void jdk_vers_find(const char *version, char *java_vers, size_t cap)
+{
+  semver3_t v, v25, v21, v17;
+
+  if 
+  (
+    parse_ver3(version, &v) == 0 &&
+    parse_ver3("26.1", &v25) == 0 &&
+    parse_ver3("1.20.5", &v21) == 0 &&
+    parse_ver3("1.17", &v17) == 0
+  )
+  {
+    if (cmp_ver3(&v, &v25) >= 0)
+    {
+      snprintf(java_vers, cap, "25");
+      return;
+    }
+
+    if (cmp_ver3(&v, &v21) >= 0)
+    {
+      snprintf(java_vers, cap, "21");
+      return;
+    }
+
+    if (cmp_ver3(&v, &v17) >= 0)
+    {
+      snprintf(java_vers, cap, "17");
+      return;
+    }
+
+    snprintf(java_vers, cap, "8");
+    return;
+  }
+
+  else snprintf(java_vers, cap, "25");
+}
+
 int write_conf
 (
   const char *inst_root,
@@ -37,13 +108,16 @@ int write_conf
     return -1;
   }
 
-  TODO: // change this
   char *exec;
+  char java_vers[64];
+
+  jdk_vers_find(version, java_vers, sizeof(java_vers));
+
+  char jdk_path[1024];
+  snprintf(jdk_path, sizeof(jdk_path), "%s/%s/bin/java", JDK_VERS, java_vers);
 
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
-    TODO2:// change these
-    char *java_vers = "25";
     exec = "server.jar";
 
     if (strcmp(mod, "vanilla") == 0 || strcmp(mod, "Vanilla") == 0)
@@ -62,20 +136,19 @@ int write_conf
 
         "\n"
 
-        "  startup {\n"
-        "    exec %s;\n"
-        "    java_vers %s;\n"
-        "    cli nogui;\n"
+        "  exec %s;\n"
+        "  jdk_vers \"%s\";\n"
+        "  cli nogui;\n"
         "  }\n"
         "}\n",
 
-        inst_name, edition, version, min, max, exec, java_vers
+        inst_name, edition, version, min, max, exec, jdk_path
       );
     }
 
     else
     {
-      TODO3: // remove these
+      TODO: // remove these
       char *mod_vers = "NULL";
       char *mod_install = "NULL";
 
@@ -93,24 +166,20 @@ int write_conf
 
         "\n"
 
-        "  mod_loader {\n"
-        "    loader_name %s;\n"
-        "    loader_vers %s;\n"
-        "    installer_vers %s;\n"
-        "  }\n"
+        "  mod_loader %s;\n"
+        "  loader_vers %s;\n"
+        "  installer_vers %s;\n"
 
         "\n"
 
-        "  startup {\n"
-        "    exec %s;\n"
-        "    java_vers %s;\n"
-        "    cli nogui;\n"
-        "  }\n"
+        "  exec %s;\n"
+        "  jdk_vers %s;\n"
+        "  cli nogui;\n"
         "}\n",
 
         inst_name, edition, version, min, max, mod,
         mod_vers, mod_install,
-        exec, java_vers
+        exec, jdk_path
       );
     }
 
@@ -131,10 +200,7 @@ int write_conf
       "  version %s;\n"
 
       "\n"
-
-      "  startup {\n"
-      "    exec %s;\n"
-      "  }\n"
+      "  exec %s;\n"
 
       "\n"
 
@@ -176,7 +242,7 @@ int write_conf
           printf("Created EULA\n");
         }
 
-        if (strt_inst(inst_name, inst_root, edition, version, mod, min, max) < 0)
+        if (strt_inst(inst_name, inst_root, edition, version, mod, min, max, "server.jar", jdk_path) < 0)
         {
           printf("Failed to start instance '%s'", inst_name);
           return -1;
@@ -196,7 +262,7 @@ int write_conf
       if (strcmp(mod, "-y") == 0)
       {
         printf("Running bypass...\n");
-        if (strt_inst(inst_name, inst_root, edition, version, NULL, NULL, NULL) < 0)
+        if (strt_inst(inst_name, inst_root, edition, version, NULL, NULL, NULL, "./bedrock_server", NULL) < 0)
         {
           printf("Failed to start instance '%s'\n", inst_name);
           return -1;
@@ -214,6 +280,7 @@ int write_conf
   scanf("%c", &srt);
   if (srt == 'y' || srt == 'Y')
   {
+    if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
     printf("By pressing enter, you agree to the Microsoft End User License Agreement (EULA)."
       "If you do not wish to agree, please exit now by typing q or press enter to continue"
     );
@@ -243,7 +310,7 @@ int write_conf
           printf("Created EULA\n");
         }
 
-        if (strt_inst(inst_name, inst_root, edition, version, mod, min, max) < 0)
+        if (strt_inst(inst_name, inst_root, edition, version, mod, min, max, "server.jar", java_vers) < 0)
         {
           printf("Failed to start instance '%s'", inst_name);
           return -1;
@@ -254,7 +321,7 @@ int write_conf
 
       else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
       {
-        if (strt_inst(inst_name, inst_root, edition, version, NULL, NULL, NULL) < 0)
+        if (strt_inst(inst_name, inst_root, edition, version, NULL, NULL, NULL, "./bedrock_server", NULL) < 0)
         {
           printf("Failed to start instance '%s'\n", inst_name);
           return -1;

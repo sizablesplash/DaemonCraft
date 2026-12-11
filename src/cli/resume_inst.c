@@ -21,7 +21,7 @@ static void draw_console_chrome(const char *inst_name)
   printf("\033[2;%dr", ws.ws_row - 1);
 
   printf("\033[1;1H\033[1;37;44m\033[K");
-  printf(" DaemonCraft instance '%s' console. Press CTRL + D to exit.", inst_name);
+  printf("DaemonCraft instance '%s' console. Press CTRL + D to exit.", inst_name);
 
   printf("\033[0m\033[2;1H");
   fflush(stdout);
@@ -34,7 +34,6 @@ static void clear_console_chrome(void)
     .ws_row = 24,
     .ws_col = 80
   };
-
 
   ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws);
   printf("\033[r\033[0m\033[%d;1H\033[K\n", ws.ws_row > 0 ? ws.ws_row : 24);

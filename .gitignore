@@ -2,6 +2,7 @@
 .git/
 old-code/
 old-code/build/
+test-code/
 
 # instance testing
 src/web/daemoncraft/instances/example/*

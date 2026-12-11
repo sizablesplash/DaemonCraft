@@ -10,7 +10,7 @@ int stop_inst(const char *inst_name, const char *inst_path)
   snprintf(pid_file_path, sizeof(pid_file_path), "%s/%s.pid", inst_path, inst_name);
   FILE *fp = fopen(pid_file_path, "r");
 
-  if (pid_file(inst_path, inst_name, fp, pid_char) != 0) return -1;
+  if (pid_file(inst_path, inst_name, fp, pid_char, sizeof(pid_char)) != 0) return -1;
 
 //  printf("PID before atoi: %s\n", pid_char);
   int pid = atoi(pid_char);

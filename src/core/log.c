@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) Sizable Splash
+ */
+
 #include "../daemoncraft.h"
 
 void log_timestamp(FILE *log, const char *format, va_list args)

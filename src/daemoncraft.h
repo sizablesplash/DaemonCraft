@@ -18,7 +18,10 @@
  * 26.1 and newer: Java 25
  */
 
-
+#define JAVA8  "1.16.5"  // less than or equal to
+#define JAVA17 "1.17"    // greater than or equal to | less than 1.20.5
+#define JAVA21 "1.20.5"  // greater than or equal to | less than 26.1
+#define JAVA25 "26.1"    // greater than or equal to
 
 
 
