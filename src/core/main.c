@@ -4,7 +4,8 @@
 
 #include "../daemoncraft.h"
 
-int main(int argc, char *argv[])
+//int main(int argc, char *argv[])
+int placeholder(int argc, char *argv[])
 {
   if (geteuid() != 0)
   {
@@ -108,12 +109,12 @@ int main(int argc, char *argv[])
           printf(
             "DaemonCraft -m helper:\n\n"
             
+            "  --list\n"
             "  --create\n"
             "  --delete\n"
             "  --start\n"
             "  --stop\n"
             "  --resume\n"
-            "  --list\n"
             "\n"
           );
         }
@@ -130,7 +131,7 @@ int main(int argc, char *argv[])
         {
           if (argc < 4)
           {
-            printf("Please enter an instance name\n");
+            printf("Please enter an instance name\nRun 'sudo daemoncraft -m -h' for help\n");
             return -1;
           }
 
@@ -167,7 +168,7 @@ int main(int argc, char *argv[])
           {
             if (argc == 4)
             {
-              if (crt_inst(argv[3]) != 0)
+              if (crt_inst(argv[3], inst_path) != 0)
               {
                 printf("Failed to create instance '%s'\n", argv[3]);
                 return -1;
@@ -191,7 +192,8 @@ int main(int argc, char *argv[])
                 return -1;
               }
 
-              printf(
+              printf
+              (
                 "\nConfig:\n\n"
                 "Path: '%s'\n"
                 "Name: '%s'\n"
@@ -199,13 +201,21 @@ int main(int argc, char *argv[])
                 "Version: '%s'\n"
                 "Mod loader: '%s'\n"
                 "Min ram: '%s'\n"
-                "Max ram: '%s'\n", 
+                "Max ram: '%s'\n",
+
                 inst_path, argv[3], argv[4], argv[5], argv[6], argv[7], argv[8]
               );
+
               sleep(1);
 
               if (argc == 10)
               {
+                if (strcmp(argv[4], "vanilla") != 0 || strcmp(argv[4], "Vanilla") != 0)
+                {
+                  printf("Mod loader: '%s' needs loader & installer version specified\n", argv[4]);
+                  return -1;
+                }
+
                 if (write_conf(inst_path, argv[3], argv[4], argv[5], argv[6], argv[7], argv[8], argv[9], argc) != 0)
                 {
                   printf("Failed to create instance '%s'\n", argv[3]);
@@ -240,6 +250,21 @@ int main(int argc, char *argv[])
             {
               if (argc == 6)
               {
+                printf
+                (
+                  "\nConfig:\n\n"
+                  "Path: '%s'\n"
+                  "Name: '%s'\n"
+                  "Edition: '%s'\n"
+                  "Version: '%s'\n"
+                  "Mod loader: '%s'\n"
+                  "Min ram: '%s'\n"
+                  "Max ram: '%s'\n", 
+                  inst_path, argv[3], argv[4], argv[5], argv[6], argv[7], argv[8]
+                );
+
+                sleep(1);
+
                 if (write_conf(inst_path, argv[3], argv[4], argv[5], NULL, NULL, NULL, NULL, argc) != 0)
                 {
                   printf("Failed to create instance '%s'\n", argv[3]);
@@ -251,7 +276,7 @@ int main(int argc, char *argv[])
 
               else if (argc == 7)
               {
-                if (write_conf(inst_path, argv[3], argv[4], argv[5], argv[6], NULL, NULL, NULL, argc) != 0)
+                if (write_conf(inst_path, argv[3], argv[4], argv[5], NULL, NULL, NULL, argv[6], argc) != 0)
                 {
                   printf("Failed to create instance '%s'\n", argv[3]);
                   return -1;

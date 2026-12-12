@@ -82,8 +82,8 @@ int write_conf
   const char *edition,
   const char *version,
   const char *mod,
-  const char *min,
-  const char *max,
+  char *min,
+  char *max,
   const char *bypass,
   int argc
 )
@@ -259,7 +259,7 @@ int write_conf
   {
     if (argc >= 7)
     {
-      if (strcmp(mod, "-y") == 0)
+      if (strcmp(bypass, "-y") == 0)
       {
         printf("Running bypass...\n");
         if (strt_inst(inst_name, inst_root, edition, version, NULL, NULL, NULL, "./bedrock_server", NULL) < 0)
@@ -281,9 +281,12 @@ int write_conf
   if (srt == 'y' || srt == 'Y')
   {
     if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
-    printf("By pressing enter, you agree to the Microsoft End User License Agreement (EULA)."
-      "If you do not wish to agree, please exit now by typing q or press enter to continue"
-    );
+    {
+      printf("By pressing enter, you agree to the Microsoft End User License Agreement (EULA)."
+        "If you do not wish to agree, please exit now by typing q or press enter to continue"
+      );
+    }
+
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 
@@ -302,7 +305,9 @@ int write_conf
         char eula[1024];
         snprintf(eula, sizeof(eula), "%s/eula.txt", inst_root);
         FILE *fp = fopen(eula, "w");
+
         if (!fp) printf("Failed to create EULA\n");
+
         else
         {
           fprintf(fp, "eula=true\n");
@@ -341,17 +346,8 @@ int write_conf
   return 0;
 }
 
-int crt_inst(const char *inst_name)
+int crt_inst(const char *inst_name, const char *inst_root)
 {
-  struct stat st;
-  char inst_root[1024];
-  snprintf(inst_root, sizeof(inst_root), "%s/%s", INSTNCES, inst_name);
-  if (stat(inst_root, &st) == 0)
-  {
-    printf("Instance already exists\n");
-    return -1;
-  }
-
   char edition[128], version[128], mod[128], min[64], max[64];
   
   int valid = 0;

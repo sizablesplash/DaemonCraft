@@ -8,13 +8,16 @@ char cmd[512];
 
 void cli(void)
 {
+  TODO: // remove this
+  printf("\033[94mThis CLI is a little outdated, I need to update it, so for now it's not used\033[0m\n\n");
+  return;
+  //
+
   printf
   (
     "Welcome to the DaemonCraft CLI manager!\n\n"
 
     "Run 'help' to see commands\n\n"
-
-    "\033[94mThis CLI is a little outdated, I need to update it\033[0m\n\n"
   );
 
   while (1)
@@ -99,7 +102,7 @@ void cli(void)
         continue;
       }
 
-      if (crt_inst(inst_name) != 0)
+      if (crt_inst(inst_name, inst_path) != 0)
       {
         printf("Failed to create instance\n");
         continue;

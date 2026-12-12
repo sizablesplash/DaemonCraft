@@ -7,7 +7,7 @@
 // Probably should re-write/scrap this
 void cli(void);
 
-int crt_inst(const char *inst_name);
+int crt_inst(const char *inst_name, const char *inst_root);
 int rm_inst(const char *inst_name);
 int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version);
 int inst_conf_file(const char *inst_name, const char *inst_path);
@@ -19,8 +19,8 @@ int write_conf
   const char *edition,
   const char *version,
   const char *mod,
-  const char *min,
-  const char *max,
+  char *min,
+  char *max,
   const char *bypass,
   int argc
 );

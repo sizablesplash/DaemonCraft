@@ -45,8 +45,10 @@
   #define LOGS_FOL "src/web/daemoncraft/logs"
   #define MAIN_LOGS "src/web/daemoncraft/logs/daemoncraft"
   #define INSTNCES_LOGS "src/web/daemoncraft/logs/instances"
+//
 
 
+  #define OS_TYPE "Debian"
   #define RUN_DIR "/run/daemoncraft"
 
   #define JDK_VERS "/usr/lib/daemoncraft/java-versions"

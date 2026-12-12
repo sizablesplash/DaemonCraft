@@ -14,6 +14,7 @@ echo "deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/sizablesplash.gpg] https:
 sudo apt update
 sudo apt install daemoncraft -y
 ```
+I don't really recommend you install via this as I'm not great with repositories.
 
 Second: download the deb package. Either via GitHub or https://repo.sizablesplash.com/daemoncraft/ you can download it, and install.
 

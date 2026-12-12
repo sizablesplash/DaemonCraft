@@ -1,0 +1,332 @@
+#include "../daemoncraft.h"
+
+int main(int argc, char *argv[])
+{
+  if (geteuid() != 0)
+  {
+    printf("DaemonCraft requires sudo/root permissions\n");
+    return -1;
+  }
+
+  if (argc >= 2)
+  {
+    if (strcmp(argv[1], "-h") == 0)
+    {
+      printf
+      (
+        "DaemonCraft help guide:\n\n"
+
+        "  '-h'    Lists help guide\n"
+        "  '-m'    The CLI manager and its sub-commands\n"
+        "  '-s'    Intended for the Daemon system and web server SpyderFly\n"
+      );
+
+      return 0;
+    }
+
+    else if (strcmp(argv[1], "-s") == 0)
+    {
+      printf("Daemon system and SpyderFly not ready yet\n");
+      return -1;
+    }
+
+    else if (strcmp(argv[1], "-m") == 0)
+    {
+      if (argc == 2)
+      {
+        cli();
+        return 0;
+      }
+
+      else if (argc >= 3)
+      {
+        char inst_path[1024];
+        snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, argv[3]);
+        struct stat st;
+
+        if (argc == 3 && strcmp(argv[2], "-h") == 0)
+        {
+          printf
+          (
+            "DaemonCraft CLI manager helper:\n\n"
+
+            "  '--start [inst_name]'    Starts an instance\n"
+            "  '--stop [inst_name]'     Stops an active instance\n"
+            "  '--resume [inst_name]'   Allows you to resume the active console of an instance\n"
+            "  '--create [inst_name]'   Walks you through creating an instance\n"
+            "  '--delete [inst_name]'   \n"
+          );
+        }
+
+        else if (strcmp(argv[2], "--create") == 0)
+        {
+          if (argc == 3)
+          {
+            printf("Instance name must be specified. Run 'sudo %s %s %s -h' to see help\n", argv[0], argv[1], argv[2]);
+            return -1;
+          }
+
+          else if (strcmp(argv[3], "-h") == 0)
+          {
+            printf
+            (
+              "DaemonCraft instance creator helper:\n\n"
+
+              "  Creating a Java instance: 'sudo %s %s %s [instance name] java [version number] [mod loader (or 'vanilla' for a vanilla server)] [minimum ram] [maximum ram]'\n"
+              "  REMINDER TO ADD MODDED SERVER SUPPORT\n"
+              
+              "\n"
+              
+              "  Creating a Bedrock instance: 'sudo %s %s %s [instance name] bedrock [put 'latest' or 'preview' depending on what you want]'\n"
+              
+              "\n"
+
+              "Add '-y' at the end of each if you want it to start after creation\n",
+              argv[0], argv[1], argv[2],
+              argv[0], argv[1], argv[2]
+            );
+
+            return 0;
+            TODO: // read print statement above
+          }
+
+          if (argc == 4)
+          {
+            if (stat(inst_path, &st) == 0)
+            {
+              printf("Instance '%s' already exists at '%s'\n", argv[3], inst_path);
+              return -1;
+            }
+
+            if (crt_inst(argv[3], inst_path) != 0)
+            {
+              printf("Failed to create instance '%s'\n", argv[3]);
+              return -1;
+            }
+
+            else printf("Sucessfully created instance '%s'\n", argv[3]);
+
+            return 0;
+          }
+
+          else if (argc >= 5)
+          {
+            if (stat(inst_path, &st) == 0)
+            {
+              printf("Instance '%s' already exists at '%s'\n", argv[3], inst_path);
+              return -1;
+            }
+
+            if (strcmp(argv[4], "java") == 0 || strcmp(argv[4], "Java") == 0)
+            {
+              if (argc < 9)
+              {
+                printf
+                (
+                  "Missing or invalid directives\n"
+                  "What you entered: 'sudo %s %s %s %s %s'\n",
+                  argv[0], argv[1], argv[2], argv[3], argv[4]
+                );
+
+                return -1;
+                TODO2:  // add something that can properly do it
+              }
+
+              if (argc >= 10 && strcmp(argv[9], "-y") == 0)
+              {
+                if (write_conf(inst_path, argv[3], "java", argv[5], argv[6], argv[7], argv[8], argv[9], argc) != 0)
+                {
+                  printf("Failed to create instance '%s'\n", argv[3]);
+                  return -1;
+                }
+
+                else printf("Sucessfully created instance '%s'\n", argv[3]);
+
+                return 0;
+              }
+
+              printf
+              (
+                "Config read:\n\n"
+
+                "  Name: '%s'\n"
+                "  Edition: 'java'\n"
+                "  Version: '%s'\n"
+                "  mod loader: '%s'\n"
+                "  Minimum ram: '%s'\n"
+                "  Maximum ram: '%s'\n"
+                "\nPress enter if this looks correct or enter 'q' to exit: ",
+                argv[3], argv[5], argv[6], argv[7], argv[8]
+              );
+
+              char c;
+              scanf("%c", &c);
+
+              if (c == 'q' || c == 'Q')
+              {
+                printf("Not creating instance, exiting now...\n");
+                return 0;
+              }
+
+              if (write_conf(inst_path, argv[3], "java", argv[5], argv[6], argv[7], argv[8], NULL, argc) != 0)
+              {
+                printf("Failed to create instance '%s'\n", argv[3]);
+                return -1;
+              }
+
+              else printf("Sucessfully created instance '%s'\n", argv[3]);
+
+              return 0;
+            }
+
+            else if (strcmp(argv[4], "bedrock") == 0 || strcmp(argv[4], "Bedrock") == 0)
+            {
+              if (argc < 6)
+              {
+                printf
+                (
+                  "Missing or invalid directives\n"
+                  "What you entered: 'sudo %s %s %s %s %s'\n",
+                  argv[0], argv[1], argv[2], argv[3], argv[4]
+                );
+
+                return -1;
+                TODO3:  // add something that can properly do it
+              }
+
+              if (argc >= 7 && strcmp(argv[6], "-y") == 0)
+              {
+                if (write_conf(inst_path, argv[3], "bedrock", argv[5], NULL, NULL, NULL, argv[6], argc) != 0)
+                {
+                  printf("Failed to create instance '%s'\n", argv[3]);
+                  return -1;
+                }
+
+                else printf("Sucessfully created instance '%s'\n", argv[3]);
+
+                return 0;
+              }
+
+              printf
+              (
+                "Config read:\n\n"
+
+                "  Name: '%s'\n"
+                "  Edition: 'bedrock'\n"
+                "  Version: '%s'\n"
+                "\nPress enter if this looks correct or enter 'q' to exit: ",
+                argv[3], argv[5]
+              );
+
+              char c;
+              scanf("%c", &c);
+
+              if (c == 'q' || c == 'Q')
+              {
+                printf("Not creating instance, exiting now...\n");
+                return 0;
+              }
+
+              if (write_conf(inst_path, argv[3], "bedrock", argv[5], NULL, NULL, NULL, NULL, argc) != 0)
+              {
+                printf("Failed to create instance '%s'\n", argv[3]);
+                return -1;
+              }
+
+              else printf("Sucessfully created instance '%s'\n", argv[3]);
+
+              return 0;
+            }
+
+            else
+            {
+              printf("Error! Unknown edition: '%s'\n", argv[4]);
+              return -1;
+            }
+
+            return 0;
+          }
+
+          return 0;
+        }
+
+        else if (strcmp(argv[2], "--delete") == 0)
+        {
+          if (argc == 3)
+          {
+            printf("Instance name not specified\n");
+            return -1;
+          }
+
+          if (stat(inst_path, &st) != 0)
+          {
+            printf("Instance '%s' does not exist\n", argv[3]);
+            return -1;
+          }
+
+          if (argc >= 5 && strcmp(argv[4], "-y") == 0)
+          {
+            if (rm_inst(argv[3]) != 0)
+            {
+              printf("Failed to delete instance '%s'\n", argv[3]);
+              return -1;
+            }
+
+            else printf("Sucessfully deleted instance '%s'\n", argv[3]);
+
+            return 0;
+          }
+
+          printf("Are you sure you want to delete instance '%s'? y/n: ", argv[3]);
+          char c;
+          scanf("%c", &c);
+
+          if (c == 'y' || c == 'Y')
+          {
+            if (rm_inst(argv[3]) != 0)
+            {
+              printf("Failed to delete instance '%s'\n", argv[3]);
+              return -1;
+            }
+
+            else printf("Sucessfully deleted instance '%s'\n", argv[3]);
+
+            return 0;
+          }
+
+          else printf("Not deleting instance '%s'...\n", argv[3]);
+
+          return 0;
+        }
+
+        else
+        {
+          printf("Unknown directive '%s %s %s'\n", argv[0], argv[1], argv[2]);
+          return -1;
+        }
+      }
+    }
+
+    else
+    {
+      printf("Unknown directive: '%s %s'\n", argv[0], argv[1]);
+      return -1;
+    }
+  }
+
+  else
+  {
+    printf
+    (
+      "Welcome to DaemonCraft!\n"
+      "Copyright (C) Sizable Splash\n"
+      "Version: '%s' built for %s\n"
+      "Run 'sudo daemoncraft -h' to see sub-commands\n",
+      DMNCRFT_VERS, OS_TYPE
+    );
+
+    return 0;
+  }
+
+  return 0;
+}
