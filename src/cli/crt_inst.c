@@ -109,6 +109,7 @@ int write_conf
   }
 
   char *exec;
+  char xms[512], xmx[512];
   char java_vers[64];
 
   jdk_vers_find(version, java_vers, sizeof(java_vers));
@@ -118,6 +119,8 @@ int write_conf
 
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
+    snprintf(xms, sizeof(xms), "-Xms%sM", min);
+    snprintf(xmx, sizeof(xmx), "-Xmx%sM", max);
     exec = "server.jar";
 
     if (strcmp(mod, "vanilla") == 0 || strcmp(mod, "Vanilla") == 0)
@@ -131,8 +134,8 @@ int write_conf
 
         "\n"
 
-        "  min_ram -Xms%sM;\n"
-        "  max_ram -Xmx%sM;\n"
+        "  min_ram %s;\n"
+        "  max_ram %s;\n"
 
         "\n"
 
@@ -142,7 +145,7 @@ int write_conf
         "  }\n"
         "}\n",
 
-        inst_name, edition, version, min, max, exec, jdk_path
+        inst_name, edition, version, xms, xmx, exec, jdk_path
       );
     }
 
@@ -161,8 +164,8 @@ int write_conf
 
         "\n"
 
-        "  min_ram -Xms%sM;\n"
-        "  max_ram -Xmx%sM;\n"
+        "  min_ram %s;\n"
+        "  max_ram %s;\n"
 
         "\n"
 
@@ -177,7 +180,7 @@ int write_conf
         "  cli nogui;\n"
         "}\n",
 
-        inst_name, edition, version, min, max, mod,
+        inst_name, edition, version, xms, xmx, mod,
         mod_vers, mod_install,
         exec, jdk_path
       );
@@ -242,7 +245,7 @@ int write_conf
           printf("Created EULA\n");
         }
 
-        if (strt_inst(inst_name, inst_root, edition, version, mod, min, max, "server.jar", jdk_path) < 0)
+        if (strt_inst(inst_name, inst_root, edition, version, mod, xms, xmx, "server.jar", jdk_path) < 0)
         {
           printf("Failed to start instance '%s'", inst_name);
           return -1;
@@ -315,7 +318,7 @@ int write_conf
           printf("Created EULA\n");
         }
 
-        if (strt_inst(inst_name, inst_root, edition, version, mod, min, max, "server.jar", java_vers) < 0)
+        if (strt_inst(inst_name, inst_root, edition, version, mod, xms, xmx, "server.jar", jdk_path) < 0)
         {
           printf("Failed to start instance '%s'", inst_name);
           return -1;

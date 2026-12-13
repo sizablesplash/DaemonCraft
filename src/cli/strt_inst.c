@@ -366,6 +366,8 @@ int strt_inst
 
     char *args[] = { jdk_path, min, max, "-jar", exec, "nogui", NULL };
 
+    printf("args: '%s %s %s %s %s %s'\n", args[0], args[1], args[2], args[3], args[4], args[5]);
+
     pid_t pid = launch_instance(inst_name, inst_path, args);
     
     if (pid < 0) return -1;
@@ -391,7 +393,10 @@ int strt_inst
     printf("Would you like to enter the instance console? y/n: ");
     scanf("%c", &c);
 
-    if (c == 'y' || c == 'Y') resume_inst(inst_name, inst_path);
+    if (c == 'y' || c == 'Y')
+    {
+      if (resume_inst(inst_name, inst_path) != 0) return -1;
+    }
 
     return (int)pid;
   }
@@ -429,7 +434,10 @@ int strt_inst
     printf("Would you like to enter the instance console? y/n: ");
     scanf("%c", &c);
 
-    if (c == 'y' || c == 'Y') resume_inst(inst_name, inst_path);
+    if (c == 'y' || c == 'Y')
+    {
+      if (resume_inst(inst_name, inst_path) != 0) return -1;
+    }
 
     return (int)pid;
   }

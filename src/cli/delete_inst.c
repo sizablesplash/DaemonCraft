@@ -10,7 +10,7 @@ int rm_inst(const char *inst_path)
   
   if (!dir) 
   {
-    printf("Failed to open instance directory. Instance may not exist. '%s'\n", inst_path);
+    printf("Failed to open instance directory. Instance may not exist. Path: '%s'\n", inst_path);
     return -1;
   }
 
