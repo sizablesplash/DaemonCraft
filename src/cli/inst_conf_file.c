@@ -107,15 +107,90 @@ int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_c
   return 0;
 }
 
+void list_conf(inst_conf *cfg)
+{
+  if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
+  {
+    if (strcmp(cfg->mod, "vanilla") == 0 || strcmp(cfg->mod, "Vanilla") == 0)
+    {
+      printf("Config read:\n\n"
+
+        "  Edition: '%s'\n"
+        "  Version: '%s'\n"
+        "  Min memory heap: '%s'\n"
+        "  Max memory heap: '%s'\n"
+
+        "  exec: '%s'\n"
+        "  JDK version: '%s'\n"
+        
+        "\n",
+        cfg->edit, cfg->ver, cfg->min, cfg->max,
+        cfg->exec, cfg->jva_vrs
+      );
+    }
+
+    else
+    {
+      printf("Config read:\n\n"
+
+        "  Edition: '%s'\n"
+        "  Version: '%s'\n"
+        "  Min memory heap: '%s'\n"
+        "  Max memory heap: '%s'\n"
+
+        "  Mod loader: '%s'\n"
+
+        "  exec: '%s'\n"
+        "  JDK version: '%s'\n"
+        "  \n"
+        
+        "\n",
+        cfg->edit, cfg->ver, cfg->min, cfg->max, cfg->mod,
+        cfg->exec, cfg->jva_vrs
+      );
+    }
+  }
+
+  else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
+  {
+    printf("Config read:\n\n"
+
+      "  Edition: '%s'\n"
+      "  Version: '%s'\n"
+      "  Startup: '%s'\n"
+      "\n",
+      cfg->edit, cfg->ver, cfg->exec
+    );
+  }
+
+  else
+  {
+    printf("Unkown edition: '%s'\n", cfg->edit);
+  }
+}
+
 int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 {
   struct stat st;
+  int status = 0;
 
-  if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") ==0)
+  if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
   {
+    if (cfg->min[0] == '\0')
+    {
+      printf("No valid minimum ram allocation config found\n");
+      status = -1;
+    }
+
+    if (cfg->max[0] == '\0')
+    {
+      printf("No maximum ram allocation found\n");
+      status = -1;
+    }
+
     char *check1, *check2;
 
-    if (strncmp(cfg->min, "-Xms", 4) != 0)
+    if (cfg->min[0] != '\0' && strncmp(cfg->min, "-Xms", 4) != 0)
     {
       printf
       (
@@ -124,10 +199,10 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
         cfg->min
       );
 
-      return -1;
+      status = -1;
     }
 
-    if (strncmp(cfg->max, "-Xmx", 4) != 0)
+    if (cfg->max[0] != '\0' && strncmp(cfg->max, "-Xmx", 4) != 0)
     {
       printf
       (
@@ -136,19 +211,22 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
         cfg->max
       );
 
-      return -1;
+      status = -1;
     }
 
-    if (strncmp(cfg->min, "-Xms", 4) == 0) check1 = cfg->min + 4;
+    if (cfg->min[0] != '\0' && strncmp(cfg->min, "-Xms", 4) == 0) check1 = cfg->min + 4;
     else check1 = cfg->min;
 
-    if (strncmp(cfg->max, "-Xmx", 4) == 0) check2 = cfg->max + 4;
+    if (cfg->max[0] != '\0' && strncmp(cfg->max, "-Xmx", 4) == 0) check2 = cfg->max + 4;
     else check2 = cfg->max;
 
-    int min = atoi(check1);
-    int max = atoi(check2);
+    int min = '\0';
+    int max = '\0';
 
-    if (min > max)
+    if (cfg->min[0] != '\0') min = atoi(check1);
+    if (cfg->max[0] != '\0') max = atoi(check2);
+
+    if (cfg->min[0] != '\0' && min > max)
     {
       printf
       (
@@ -158,10 +236,10 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
         min, max
       );
 
-      return -1;
+      status = -1;
     }
 
-    else if (min == max)
+    else if (cfg->max[0] != '\0' && min == max)
     {
       printf
       (
@@ -171,7 +249,7 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
         min, max
       );
 
-      return -1;
+      status = -1;
     }
 
     if
@@ -193,14 +271,20 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
       else
       {
         printf("Unkown mod loader: '%s' must be Fabric, Forge, NeoForge, Quilt, Paper, or Spigot\n", cfg->mod);
-        return -1;
+        status = -1;
       }
     }
 
-    if (stat(cfg->jva_vrs, &st) != 0)
+    if (cfg->jva_vrs[0] == '\0')
+    {
+      printf("No Java version specified\n");
+      status = -1;
+    }
+
+    if (cfg->jva_vrs[0] != '\0' && stat(cfg->jva_vrs, &st) != 0)
     {
       printf("Specific Java version not found on system: '%s'\n", cfg->jva_vrs);
-      return -1;
+      status = -1;
     }
   }
 
@@ -212,7 +296,7 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
   else
   {
     printf("Unkown edition: '%s'\n", cfg->edit);
-    return -1;
+    status = -1;
   }
 
   char exec_test[1024];
@@ -221,10 +305,10 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
   if (stat(exec_test, &st) != 0)
   {
     printf("Exec: '%s' does not exist\n", cfg->exec);
-    return -1;
+    status = -1;
   }
 
-  return 0;
+  return status;
 }
 
 int read_conf(const char *inst_path, const char *inst_name, const char *inst_conf_path, FILE *fp, inst_conf *cfg)
@@ -438,70 +522,9 @@ int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg)
   if (test_conf(inst_name, inst_path, cfg) != 0)
   {
     printf("Testing '%s' failed\n", inst_conf);
-  }
-  else printf("Testing '%s' success\n", inst_conf);
-
-
-
-  if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
-  {
-    if (strcmp(cfg->mod, "vanilla") == 0 || strcmp(cfg->mod, "Vanilla") == 0)
-    {
-      printf("Config read:\n\n"
-
-        "  Edition: '%s'\n"
-        "  Version: '%s'\n"
-        "  Min memory heap: '%s'\n"
-        "  Max memory heap: '%s'\n"
-
-        "  exec: '%s'\n"
-        "  JDK version: '%s'\n"
-        
-        "\n",
-        cfg->edit, cfg->ver, cfg->min, cfg->max,
-        cfg->exec, cfg->jva_vrs
-      );
-    }
-
-    else
-    {
-      printf("Config read:\n\n"
-
-        "  Edition: '%s'\n"
-        "  Version: '%s'\n"
-        "  Min memory heap: '%s'\n"
-        "  Max memory heap: '%s'\n"
-
-        "  Mod loader: '%s'\n"
-
-        "  exec: '%s'\n"
-        "  JDK version: '%s'\n"
-        "  \n"
-        
-        "\n",
-        cfg->edit, cfg->ver, cfg->min, cfg->max, cfg->mod,
-        cfg->exec, cfg->jva_vrs
-      );
-    }
-  }
-
-  else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
-  {
-    printf("Config read:\n\n"
-
-      "  Edition: '%s'\n"
-      "  Version: '%s'\n"
-      "  Startup: '%s'\n"
-      "\n",
-      cfg->edit, cfg->ver, cfg->exec
-    );
-  }
-
-  else
-  {
-    printf("Unkown edition: '%s'\n", cfg->edit);
     return -1;
   }
+  else printf("Testing '%s' success\n", inst_conf);
 
   return 0;
 }

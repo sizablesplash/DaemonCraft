@@ -122,7 +122,9 @@ void cli(void)
         continue;
       }
 
-      if (inst_conf_file(inst_name, inst_path) == -1)
+      inst_conf cfg = {0};
+
+      if (inst_conf_file(inst_name, inst_path, &cfg) < 0)
       {
         printf("Failed to start instance '%s'\n", inst_name);
         continue;

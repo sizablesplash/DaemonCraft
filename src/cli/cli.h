@@ -45,6 +45,7 @@ int write_conf
 );
 
 int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg);
+void list_conf(inst_conf *cfg);
 
 int resume_inst(const char *inst_name, const char *inst_path);
 int stop_inst(const char *inst_name, const char *inst_path);

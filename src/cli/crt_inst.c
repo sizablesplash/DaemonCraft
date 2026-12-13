@@ -266,6 +266,9 @@ int write_conf
       if (strcmp(bypass, "-y") == 0)
       {
         printf("Running bypass...\n");
+
+        if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
+
         if (strt_inst(inst_name, inst_root, &cfg) < 0)
         {
           printf("Failed to start instance '%s'\n", inst_name);
@@ -319,6 +322,8 @@ int write_conf
           printf("Created EULA\n");
         }
 
+        if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
+
         if (strt_inst(inst_name, inst_root, &cfg) < 0)
         {
           printf("Failed to start instance '%s'", inst_name);
@@ -330,6 +335,8 @@ int write_conf
 
       else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
       {
+        if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
+
         if (strt_inst(inst_name, inst_root, &cfg) < 0)
         {
           printf("Failed to start instance '%s'\n", inst_name);

@@ -384,7 +384,8 @@ int placeholder(int argc, char *argv[])
 
           if (argc >= 4)
           {
-            if (inst_conf_file(argv[3], inst_path) != 0)
+            inst_conf cfg = {0};
+            if (inst_conf_file(argv[3], inst_path, &cfg) != 0)
             {
               printf("Failed to start instance '%s'\n", argv[3]);
               return -1;

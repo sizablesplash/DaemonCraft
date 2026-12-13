@@ -55,7 +55,8 @@ int main(int argc, char *argv[])
 
             "  '-h'                Lists this helper\n"
             "  '-t'                Tests all instance configs\n"
-            "  '-t [inst_name]'    tests a specific instance config\n"
+            "  '-t [inst_name]'    Tests a specific instance config\n"
+            "  '-T'                Lists config details with test\n"
 
             "\n"
 
@@ -67,6 +68,57 @@ int main(int argc, char *argv[])
 
             "\n"
           );
+        }
+
+        else if (strcmp(argv[2], "-t") == 0)
+        {
+          if (argc <= 3)
+          {
+            printf("Not setup yet\n");
+            return -1;
+            TODO6: // add this
+          }
+
+          char inst_path[1024];
+          snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, argv[3]);
+
+          struct stat st;
+          if (stat(inst_path, &st) != 0)
+          {
+            printf("Instance '%s' does not exist\n", argv[3]);
+            return -1;
+          }
+
+          inst_conf cfg = {0};
+          if (inst_conf_file(argv[3], inst_path, &cfg) != 0) return -1;
+          else return 0;
+        }
+
+        else if (strcmp(argv[2], "-T") == 0)
+        {
+          if (argc <= 3)
+          {
+            printf("Not setup yet\n");
+            return -1;
+            TODO7: // add this & print each config too
+          }
+
+          char inst_path[1024];
+          snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, argv[3]);
+
+          struct stat st;
+          if (stat(inst_path, &st) != 0)
+          {
+            printf("Instance '%s' does not exist\n", argv[3]);
+            return -1;
+          }
+
+          inst_conf cfg = {0};
+          if (inst_conf_file(argv[3], inst_path, &cfg) != 0) return -1;
+
+          list_conf(&cfg);
+
+          return 0;
         }
 
         else if (strcmp(argv[2], "--create") == 0)
@@ -326,7 +378,7 @@ int main(int argc, char *argv[])
 
           inst_conf cfg = {0};
 
-          if (inst_conf_file(argv[3], inst_path, &cfg) == 0) return -1;
+          if (inst_conf_file(argv[3], inst_path, &cfg) != 0) return -1;
 
           if (strt_inst(argv[3], inst_path, &cfg) < 0)
           {
