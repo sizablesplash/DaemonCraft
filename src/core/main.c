@@ -324,18 +324,19 @@ int main(int argc, char *argv[])
             return -1;
           }
 
-          if (inst_conf_file(argv[3], inst_path) == 0)
-          {
-            printf("Sucessfully started instance '%s'\n", argv[3]);
-            return 0;
-            TODO4: // change how the config file works
-          }
+          inst_conf cfg = {0};
 
-          else
+          if (inst_conf_file(argv[3], inst_path, &cfg) == 0) return -1;
+
+          if (strt_inst(argv[3], inst_path, &cfg) < 0)
           {
             printf("Failed to start instance '%s'\n", argv[3]);
             return -1;
           }
+
+          else printf("Sucessfully started instance '%s'\n", argv[3]);
+
+          return 0;
         }
 
         else if (strcmp(argv[2], "--stop") == 0)

@@ -327,19 +327,7 @@ pid_t launch_instance(const char *name, const char *dir, char *const argv[])
 
 
 
-int strt_inst
-(
-  const char *inst_name,
-  const char *inst_path,
-  const char *edition,
-  const char *version,
-  const char *mod,
-  char *min,
-  char *max,
-
-  char *exec,
-  char *jdk_path
-)
+int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg)
 {
   char inst_pid[1024];
   snprintf(inst_pid, sizeof(inst_pid), "%s/%s.pid", inst_path, inst_name);
@@ -354,19 +342,13 @@ int strt_inst
     return -1;
   }
 
-  if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
+  if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
   {
     struct stat st;
 
-    if (stat(jdk_path, &st) != 0)
-    {
-      printf("Specified Java version '%s' is not installed\n", jdk_path);
-      return -1;
-    }
+    char *args[] = { cfg->jva_vrs, cfg->min, cfg->max, "-jar", cfg->exec, "nogui", NULL };
 
-    char *args[] = { jdk_path, min, max, "-jar", exec, "nogui", NULL };
-
-    printf("args: '%s %s %s %s %s %s'\n", args[0], args[1], args[2], args[3], args[4], args[5]);
+    printf("Execute command: '%s %s %s %s %s %s'\n", args[0], args[1], args[2], args[3], args[4], args[5]);
 
     pid_t pid = launch_instance(inst_name, inst_path, args);
     
@@ -401,11 +383,11 @@ int strt_inst
     return (int)pid;
   }
 
-  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+  else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
   {
-    char *args[] = { exec, NULL };
+    char *args[] = { cfg->exec, NULL };
 
-    printf("%s\n", args[0]);
+    printf("Execute command: '%s'\n", args[0]);
 
     pid_t pid = launch_instance(inst_name, inst_path, args);
     
@@ -444,7 +426,7 @@ int strt_inst
 
   else
   {
-    printf("Unknown edition: '%s' must be Java or Bedrock\n", edition);
+    printf("Unknown edition: '%s' must be Java or Bedrock\n", cfg->edit);
     return -1;
   }
 

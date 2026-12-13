@@ -4,9 +4,6 @@
 
 #include "../daemoncraft.h"
 
-#include <stdio.h>
-#include <string.h>
-
 typedef struct
 {
   int major;
@@ -98,9 +95,9 @@ int write_conf
 
   else printf("[*] Created instance folder\n");
 
-  char inst_conf[1024];
-  snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_root, inst_name);
-  FILE *fp = fopen(inst_conf, "w");
+  char inst_conf_path[1024];
+  snprintf(inst_conf_path, sizeof(inst_conf_path), "%s/%s.conf", inst_root, inst_name);
+  FILE *fp = fopen(inst_conf_path, "w");
 
   if (fp == NULL)
   {
@@ -217,6 +214,8 @@ int write_conf
 
   printf("[*] Downloading server...\n");
 
+  inst_conf cfg = {0};
+
   if (dwnld_server(inst_name, inst_root, edition, version) != 0)
   {
     printf("[*] Failed to download server\n");
@@ -245,7 +244,9 @@ int write_conf
           printf("Created EULA\n");
         }
 
-        if (strt_inst(inst_name, inst_root, edition, version, mod, xms, xmx, "server.jar", jdk_path) < 0)
+        if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
+
+        if (strt_inst(inst_name, inst_root, &cfg) < 0)
         {
           printf("Failed to start instance '%s'", inst_name);
           return -1;
@@ -265,7 +266,7 @@ int write_conf
       if (strcmp(bypass, "-y") == 0)
       {
         printf("Running bypass...\n");
-        if (strt_inst(inst_name, inst_root, edition, version, NULL, NULL, NULL, "./bedrock_server", NULL) < 0)
+        if (strt_inst(inst_name, inst_root, &cfg) < 0)
         {
           printf("Failed to start instance '%s'\n", inst_name);
           return -1;
@@ -318,7 +319,7 @@ int write_conf
           printf("Created EULA\n");
         }
 
-        if (strt_inst(inst_name, inst_root, edition, version, mod, xms, xmx, "server.jar", jdk_path) < 0)
+        if (strt_inst(inst_name, inst_root, &cfg) < 0)
         {
           printf("Failed to start instance '%s'", inst_name);
           return -1;
@@ -329,7 +330,7 @@ int write_conf
 
       else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
       {
-        if (strt_inst(inst_name, inst_root, edition, version, NULL, NULL, NULL, "./bedrock_server", NULL) < 0)
+        if (strt_inst(inst_name, inst_root, &cfg) < 0)
         {
           printf("Failed to start instance '%s'\n", inst_name);
           return -1;

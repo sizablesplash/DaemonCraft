@@ -4,13 +4,32 @@
 
 #include <stdio.h>
 
+typedef struct
+{
+  char name[1024];
+
+  char edit[64];
+  char ver[1024];
+  char mod[128];
+  char min[64];
+  char max[64];
+
+  char mod_vers[512];
+  char mod_installer[512];
+
+  char exec[512];
+  char jva_vrs[512];
+  char nogui[256];
+
+} inst_conf;
+
 // Probably should re-write/scrap this
 void cli(void);
 
 int crt_inst(const char *inst_name, const char *inst_root);
 int rm_inst(const char *inst_name);
 int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version);
-int inst_conf_file(const char *inst_name, const char *inst_path);
+int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg);
 
 int write_conf
 (
@@ -25,19 +44,7 @@ int write_conf
   int argc
 );
 
-int strt_inst
-(
-  const char *inst_name,
-  const char *inst_path,
-  const char *edition,
-  const char *version,
-  const char *mod,
-  char *min,
-  char *max,
-
-  char *exec,
-  char *jdk_path
-);
+int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg);
 
 int resume_inst(const char *inst_name, const char *inst_path);
 int stop_inst(const char *inst_name, const char *inst_path);

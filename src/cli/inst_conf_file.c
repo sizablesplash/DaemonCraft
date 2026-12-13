@@ -107,15 +107,131 @@ int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_c
   return 0;
 }
 
-int read_conf(const char *inst_path, const char *inst_name, inst_conf *cfg)
+int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 {
-  char inst_conf[1024];
-  snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_path, inst_name);
-  FILE *fp = fopen(inst_conf, "r");
+  struct stat st;
 
+  if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") ==0)
+  {
+    char *check1, *check2;
+
+    if (strncmp(cfg->min, "-Xms", 4) != 0)
+    {
+      printf
+      (
+        "Needed parameters: '-Xms'\n"
+        "Currently: '%s'\n",
+        cfg->min
+      );
+
+      return -1;
+    }
+
+    if (strncmp(cfg->max, "-Xmx", 4) != 0)
+    {
+      printf
+      (
+        "Needed parameters: '-Xmx'\n"
+        "Currently: '%s'\n",
+        cfg->max
+      );
+
+      return -1;
+    }
+
+    if (strncmp(cfg->min, "-Xms", 4) == 0) check1 = cfg->min + 4;
+    else check1 = cfg->min;
+
+    if (strncmp(cfg->max, "-Xmx", 4) == 0) check2 = cfg->max + 4;
+    else check2 = cfg->max;
+
+    int min = atoi(check1);
+    int max = atoi(check2);
+
+    if (min > max)
+    {
+      printf
+      (
+        "Maximum memory heap cannot be smaller than the minimum\n"
+        "Minimum: '%d'\n"
+        "Maximum: '%d'\n",
+        min, max
+      );
+
+      return -1;
+    }
+
+    else if (min == max)
+    {
+      printf
+      (
+        "Maximum and minimum memory heap cannot be the same\n"
+        "Minimum: '%d'\n"
+        "Maximum: '%d'\n",
+        min, max
+      );
+
+      return -1;
+    }
+
+    if
+    (
+      strcmp(cfg->mod, "vanilla") != 0 &&
+      strcmp(cfg->mod, "fabric") != 0 &&
+      strcmp(cfg->mod, "forge") != 0 &&
+      strcmp(cfg->mod, "neoforge") != 0 &&
+      strcmp(cfg->mod, "quilt") != 0 &&
+      strcmp(cfg->mod, "paper") != 0 &&
+      strcmp(cfg->mod, "spigot") != 0
+    )
+    {
+      if (cfg->mod[0] == '\0')
+      {
+        snprintf(cfg->mod, sizeof(cfg->mod), "vanilla");
+      }
+
+      else
+      {
+        printf("Unkown mod loader: '%s' must be Fabric, Forge, NeoForge, Quilt, Paper, or Spigot\n", cfg->mod);
+        return -1;
+      }
+    }
+
+    if (stat(cfg->jva_vrs, &st) != 0)
+    {
+      printf("Specific Java version not found on system: '%s'\n", cfg->jva_vrs);
+      return -1;
+    }
+  }
+
+  else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
+  {
+    printf("Currently no known potential faults Bedrock specific\n");
+  }
+
+  else
+  {
+    printf("Unkown edition: '%s'\n", cfg->edit);
+    return -1;
+  }
+
+  char exec_test[1024];
+  snprintf(exec_test, sizeof(exec_test), "%s/%s", inst_path, cfg->exec);
+
+  if (stat(exec_test, &st) != 0)
+  {
+    printf("Exec: '%s' does not exist\n", cfg->exec);
+    return -1;
+  }
+
+  return 0;
+}
+
+int read_conf(const char *inst_path, const char *inst_name, const char *inst_conf_path, FILE *fp, inst_conf *cfg)
+{
   if (!fp)
   {
-    printf("Failed to open instance config at '%s'\n", inst_conf);
+    printf("Failed to open instance config at '%s'\n", inst_conf_path);
     return -1;
   }
 
@@ -307,57 +423,30 @@ int read_conf(const char *inst_path, const char *inst_name, inst_conf *cfg)
   return 0;
 }
 
-int inst_conf_file(const char *inst_name, const char *inst_path)
+int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg)
 {
-  inst_conf cfg = {0};
+  char inst_conf[1024];
+  snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_path, inst_name);
+  FILE *fp = fopen(inst_conf, "r");
 
-  if (read_conf(inst_path, inst_name, &cfg) != 0)
+  if (read_conf(inst_path, inst_name, inst_conf, fp, cfg) != 0)
   {
-    printf("Error with config\n");
+//    printf("Error with config\n");
     return -1;
   }
 
-  else printf("Sucessfully read config\n");
-
-  if (strcmp(cfg.edit, "java") == 0 || strcmp(cfg.edit, "Java") == 0)
+  if (test_conf(inst_name, inst_path, cfg) != 0)
   {
-    char *check1, *check2;
+    printf("Testing '%s' failed\n", inst_conf);
+  }
+  else printf("Testing '%s' success\n", inst_conf);
 
-    if (strncmp(cfg.min, "-Xms", 4) == 0) check1 = cfg.min + 4;
-    else check1 = cfg.min;
 
-    if (strncmp(cfg.max, "-Xmx", 4) == 0) check2 = cfg.max + 4;
-    else check2 = cfg.max;
 
-    if (strcmp(check1, check2) > 0)
+  if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
+  {
+    if (strcmp(cfg->mod, "vanilla") == 0 || strcmp(cfg->mod, "Vanilla") == 0)
     {
-      printf
-      (
-        "Maximum memory heap cannot be smaller than the minimum\n"
-        "Minimum: '%s'\n"
-        "Maximum: '%s'\n",
-        cfg.min, cfg.max
-      );
-
-      return -1;
-    }
-
-    else if (strcmp(check1, check2) == 0)
-    {
-      printf
-      (
-        "Maximum and minimum memory heap cannot be the same\n"
-        "Minimum: '%s'\n"
-        "Maximum: '%s'\n",
-        check1, check2
-      );
-
-      return -1;
-    }
-
-    if (strcmp(cfg.mod, "") == 0 || strcmp(cfg.mod, NULL) == 0) snprintf(cfg.mod, sizeof(cfg.mod), "vanilla");
-
-    if (strcmp(cfg.mod, "vanilla") == 0 || strcmp(cfg.mod, "Vanilla") == 0)
       printf("Config read:\n\n"
 
         "  Edition: '%s'\n"
@@ -369,11 +458,13 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
         "  JDK version: '%s'\n"
         
         "\n",
-        cfg.edit, cfg.ver, cfg.min, cfg.max,
-        cfg.exec, cfg.jva_vrs
+        cfg->edit, cfg->ver, cfg->min, cfg->max,
+        cfg->exec, cfg->jva_vrs
       );
+    }
 
     else
+    {
       printf("Config read:\n\n"
 
         "  Edition: '%s'\n"
@@ -388,20 +479,13 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
         "  \n"
         
         "\n",
-        cfg.edit, cfg.ver, cfg.min, cfg.max, cfg.mod,
-        cfg.exec, cfg.jva_vrs
+        cfg->edit, cfg->ver, cfg->min, cfg->max, cfg->mod,
+        cfg->exec, cfg->jva_vrs
       );
-
-    if (strt_inst(inst_name, inst_path, cfg.edit, cfg.ver, cfg.mod, cfg.min, cfg.max, cfg.exec, cfg.jva_vrs) < 0)
-    {
-      printf("Failed to start instance '%s'\n", inst_name);
-      return -1;
     }
-
-    else printf("Sucessfully started '%s'\n", inst_name);
   }
 
-  else if (strcmp(cfg.edit, "bedrock") == 0 || strcmp(cfg.edit, "Bedrock") == 0)
+  else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
   {
     printf("Config read:\n\n"
 
@@ -409,21 +493,13 @@ int inst_conf_file(const char *inst_name, const char *inst_path)
       "  Version: '%s'\n"
       "  Startup: '%s'\n"
       "\n",
-      cfg.edit, cfg.ver, cfg.exec
+      cfg->edit, cfg->ver, cfg->exec
     );
-
-    if (strt_inst(inst_name, inst_path, cfg.edit, cfg.ver, NULL, NULL, NULL, cfg.exec, NULL) < 0)
-    {
-      printf("Failed to start instance '%s'\n", inst_name);
-      return -1;
-    }
-
-    else printf("Sucessfully started instance '%s'\n", inst_name);
   }
 
   else
   {
-    printf("Unkown edition: '%s'\n", cfg.edit);
+    printf("Unkown edition: '%s'\n", cfg->edit);
     return -1;
   }
 
