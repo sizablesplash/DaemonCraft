@@ -332,14 +332,19 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg)
   char inst_pid[1024];
   snprintf(inst_pid, sizeof(inst_pid), "%s/%s.pid", inst_path, inst_name);
 
-  FILE *test = fopen(inst_pid, "r");
+  char pid_char[64];
+  int pid_val = '\0';
+  FILE *fp = fopen(inst_pid, "r");
 
-  if (test)
+  if (pid_file(inst_path, inst_name, fp, pid_char, sizeof(pid_char)) == 0)
   {
-    fclose(test);
+    pid_val = atoi(pid_char);
 
-    printf("Instance '%s' is already running\n", inst_name);
-    return -1;
+    if (kill((pid_t)pid_val, 0) == 0 || errno == EPERM)
+    {
+      printf("Instance '%s' is already running. PID: '%d'\n", inst_name, pid_val);
+      return -1;
+    }
   }
 
   if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)

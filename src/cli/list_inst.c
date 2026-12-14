@@ -49,11 +49,6 @@ void list_insts(void)
       }
     }
 
-    else
-    {
-      //
-    }
-
     printf("  %-20s status: %-8s", entry->d_name, status);
 
     if (strcmp(status, "\033[32mActive\033[0m") == 0) printf(" PID: '%d'\n", pid_val);
