@@ -16,7 +16,7 @@ sudo apt install daemoncraft -y
 ```
 I don't really recommend you install via this as I'm not great with repositories.
 
-Second: download the deb package. Either via GitHub or https://repo.sizablesplash.com/daemoncraft/ you can download it, and install.
+Second: download the deb package. Either via GitHub or https://repo.sizablesplash.com/daemoncraft/pool/main/ you can download it, and install.
 
 # Using DaemonCraft
 I'm still working on features, and my target is release 1.0 to have a complete CLI. As of right now, there is no Daemon system (the name is a lie!), and no web. The build for the web server exists in the code, but is buggy at best. Accessible via sudo daemoncraft -s.
