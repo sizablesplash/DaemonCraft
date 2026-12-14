@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) SizableSplash 2026
+ */
+
 #include "../daemoncraft.h"
 
 static int parse_cli_line(char *line, char *argv[], int max_args)
