@@ -20,7 +20,7 @@ void list_insts(void)
   {
     if (entry->d_name[0] == '.') continue;
     
-    if (strcmp(entry->d_name, "index.php") == 0) continue;
+    if (strcmp(entry->d_name, "index.php") == 0 || strcmp(entry->d_name, "index.html") == 0) continue;
 
     char inst_path[2048];
     char pid_path[2048];
