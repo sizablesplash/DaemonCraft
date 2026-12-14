@@ -27,8 +27,8 @@ typedef struct
 void cli(void);
 
 int crt_inst(const char *inst_name, const char *inst_root);
-int rm_inst(const char *inst_name);
-int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version);
+int rm_inst(const char *inst_name, const char *inst_path);
+int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version, const char *mod);
 int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg);
 
 int write_conf
@@ -36,8 +36,8 @@ int write_conf
   const char *inst_root,
   const char *inst_name,
   const char *edition,
-  const char *version,
-  const char *mod,
+  char *version,
+  char *mod,
   char *min,
   char *max,
   const char *bypass,

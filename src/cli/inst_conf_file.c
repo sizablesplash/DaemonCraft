@@ -263,13 +263,13 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
     {
       if (cfg->mod[0] == '\0')
       {
+        printf("WARNING: Mod loader not specified, assuming Vanilla\n");
         snprintf(cfg->mod, sizeof(cfg->mod), "vanilla");
       }
 
       else
       {
-        printf("Unkown mod loader: '%s' must be Fabric, Forge, NeoForge, Quilt, Paper, or Spigot\n", cfg->mod);
-        status = -1;
+        printf("WARNING: Unkown mod loader: '%s'\n", cfg->mod);
       }
     }
 
@@ -288,7 +288,9 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
   else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
   {
-    printf("Currently no known potential faults Bedrock specific\n");
+    printf("WARNING: Currently no known potential faults Bedrock specific\n");
+
+    TODO: // update check
   }
 
   else

@@ -4,8 +4,27 @@
 
 #include "../daemoncraft.h"
 
-int rm_inst(const char *inst_path)
+int rm_inst(const char *inst_name, const char *inst_path)
 {
+  char pid_char[64];
+  char pid_path[1024];
+  int pid_val = '\0';
+
+  snprintf(pid_path, sizeof(pid_path), "%s/%s.pid", inst_path, inst_name);
+
+  FILE *fp = fopen(pid_path, "r");
+
+  if (pid_file(inst_path, inst_name, fp, pid_char, sizeof(pid_char)) == 0)
+  {
+    pid_val = atoi(pid_char);
+
+    if (kill((pid_t)pid_val, 0) == 0 || errno == EPERM)
+    {
+      printf("Instance '%s' is currently running. PID: '%d'\n", inst_name, pid_val);
+      return -1;
+    }
+  }
+
   DIR *dir = opendir(inst_path);
   
   if (!dir) 
@@ -37,7 +56,7 @@ int rm_inst(const char *inst_path)
     {
       if (S_ISDIR(statbuf.st_mode)) 
       {
-        status = rm_inst(full_path);
+        status = rm_inst(NULL, full_path);
       }
 
       else

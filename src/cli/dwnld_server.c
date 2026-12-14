@@ -355,16 +355,55 @@ int extract_zip(const char *zip_path, const char *dest_dir)
   return 0;
 }
 
-int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version)
+int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version, const char *mod)
 {
   int rc = 1;
   size_t mlen = 0, vlen = 0, jlen = 0;
   unsigned char *manifest = NULL, *vjson = NULL, *jar = NULL;
   char *version_url = NULL, *server_url = NULL;
 
+  char json_url[4096];
+
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
-    manifest = https_get(JAVA_URL, &mlen);
+    if (strcmp(mod, "vanilla") != 0 && strcmp(mod, "Vanilla") != 0 && mod[0] != '\0')
+    {
+      if
+      (
+        strcmp(mod, "vanilla") != 0 &&
+        strcmp(mod, "fabric") != 0 &&
+        strcmp(mod, "forge") != 0 &&
+        strcmp(mod, "neoforge") != 0 &&
+        strcmp(mod, "quilt") != 0 &&
+        strcmp(mod, "paper") != 0 &&
+        strcmp(mod, "spigot") != 0
+      )
+      {
+        printf("Unkown mod loader: '%s'\n", mod);
+        return -1;
+      }
+
+      else
+      {
+        printf("Mod loader: '%s'\n", mod);
+
+        printf("\nNot setup yet\n");
+        return -1;
+      }
+    }
+
+    else if (strcmp(mod, "vanilla") == 0 || strcmp(mod, "Vanilla") == 0 || mod[0] == '\0')
+    {
+      snprintf(json_url, sizeof(json_url), "%s", JAVA_URL);
+    }
+
+    else
+    {
+      printf("Some error occured\n");
+      return -1;
+    }
+
+    manifest = https_get(json_url, &mlen);
     
     if (!manifest)
     {
@@ -418,7 +457,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
     rc = 0;
   }
 
-  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Java") == 0)
+  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
   {
     const char *type =
     (

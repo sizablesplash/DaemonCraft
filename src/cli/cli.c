@@ -358,7 +358,7 @@ void cli(void)
 
       if (argc >= 3 && strcmp(argv[2], "-y") == 0)
       {
-        if (rm_inst(inst_path) != 0)
+        if (rm_inst(argv[1], inst_path) != 0)
         {
           printf("Failed to delete instance '%s'\n", argv[1]);
           continue;
@@ -375,7 +375,7 @@ void cli(void)
 
       if (c == 'y' || c == 'Y')
       {
-        if (rm_inst(inst_path) != 0)
+        if (rm_inst(argv[1], inst_path) != 0)
         {
           printf("Failed to delete instance '%s'\n", argv[3]);
           continue;

@@ -77,8 +77,8 @@ int write_conf
   const char *inst_root,
   const char *inst_name,
   const char *edition,
-  const char *version,
-  const char *mod,
+  char *version,
+  char *mod,
   char *min,
   char *max,
   const char *bypass,
@@ -139,7 +139,6 @@ int write_conf
         "  exec %s;\n"
         "  jdk_vers \"%s\";\n"
         "  cli nogui;\n"
-        "  }\n"
         "}\n",
 
         inst_name, edition, version, xms, xmx, exec, jdk_path
@@ -190,8 +189,8 @@ int write_conf
 
   else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
   {
-    TODO4: // change this
     exec = "./bedrock_server";
+    mod = NULL;
 
     fprintf(fp,
       "server {\n"
@@ -216,7 +215,7 @@ int write_conf
 
   inst_conf cfg = {0};
 
-  if (dwnld_server(inst_name, inst_root, edition, version) != 0)
+  if (dwnld_server(inst_name, inst_root, edition, version, mod) != 0)
   {
     printf("[*] Failed to download server\n");
     return -1;

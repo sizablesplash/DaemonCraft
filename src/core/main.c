@@ -31,6 +31,7 @@ int main(int argc, char *argv[])
     else if (strcmp(argv[1], "-s") == 0)
     {
       printf("Daemon system and SpyderFly not ready yet\n");
+      ngx_dmncrft_branch(argc, argv);
       return -1;
     }
 
@@ -331,7 +332,7 @@ int main(int argc, char *argv[])
 
           if (argc >= 5 && strcmp(argv[4], "-y") == 0)
           {
-            if (rm_inst(inst_path) != 0)
+            if (rm_inst(argv[3], inst_path) != 0)
             {
               printf("Failed to delete instance '%s'\n", argv[3]);
               return -1;
@@ -348,7 +349,7 @@ int main(int argc, char *argv[])
 
           if (c == 'y' || c == 'Y')
           {
-            if (rm_inst(inst_path) != 0)
+            if (rm_inst(argv[3], inst_path) != 0)
             {
               printf("Failed to delete instance '%s'\n", argv[3]);
               return -1;
