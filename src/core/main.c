@@ -438,9 +438,8 @@ int main(int argc, char *argv[])
 
         else if (strcmp(argv[2], "--list") == 0)
         {
-          printf("Not setup yet\n");
-          return -1;
-          TODO5: // fix the listing instances
+          list_insts();
+          return 0;
         }
 
         else

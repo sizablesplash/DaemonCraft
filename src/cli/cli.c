@@ -463,9 +463,8 @@ void cli(void)
     
     else if (strcmp(argv[0], "list") == 0)
     {
-      printf("Not setup yet\n");
+      list_insts();
       continue;
-      TODO5: // fix the listing instances
     }
 
     else

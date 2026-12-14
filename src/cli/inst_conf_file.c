@@ -74,7 +74,7 @@ int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_c
 {
   if (!fp)
   {
-    printf("PID file does not exist. Instance may not be running.\n");
+//    printf("PID file does not exist. Instance may not be running.\n");
     return -1;
   }
 
@@ -86,8 +86,6 @@ int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_c
     {
       if (token_reader(fp, token, sizeof(token)))
       {
-//        pid_char = token;
-//        printf("PID token: '%s'\nPID char: '%s'\n", token, pid_char);
         snprintf(pid_char, buf, "%s", token);
       }
 

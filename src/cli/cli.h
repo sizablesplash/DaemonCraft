@@ -50,6 +50,4 @@ void list_conf(inst_conf *cfg);
 int resume_inst(const char *inst_name, const char *inst_path);
 int stop_inst(const char *inst_name, const char *inst_path);
 int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_char, size_t buf);
-
-/* Misc feats */
-int list_insts(void);
+void list_insts(void);

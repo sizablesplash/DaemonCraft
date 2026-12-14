@@ -123,10 +123,8 @@ int placeholder(int argc, char *argv[])
 
         else if (strcmp(argv[2], "--list") == 0)
         {
-          if (list_insts() != 0) return -1;
-
-          else return 0;
-          TODO2: // doesn't work
+          list_insts();
+          return 0;
         }
 
         else if (strcmp(argv[2], "--create") == 0)
