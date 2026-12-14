@@ -3,18 +3,13 @@
 old-code/
 old-code/build/
 test-code/
+objs/
 
 # instance testing
 src/web/daemoncraft/instances/example/*
 src/web/daemoncraft/instances/test/
 
-
-# DaemonCraft comes bundled with the LTS versions of Termium
-daemoncraft-pkg/usr/lib/daemoncraft/java-versions/*
 daemoncraft-pkg/usr/sbin/daemoncraft
 
 # explained in the README compiling section
 vendor/
-
-# an experiment to try and strip down NGINX for SpyderFly
-src/web/nginx/
