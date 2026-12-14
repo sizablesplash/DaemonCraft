@@ -55,8 +55,8 @@ int main(int argc, char *argv[])
 
             "  '-h'                Lists this helper\n"
             "  '-t'                Tests all instance configs\n"
-            "  '-t [inst_name]'    Tests a specific instance config\n"
-            "  '-T'                Lists config details with test\n"
+            "  '-t'                Tests a specific instance config; add instance name at the end to test a specific config\n"
+            "  '-T'                Lists config details with test; add instance name at the end to test a specific config\n"
 
             "\n"
 
