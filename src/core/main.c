@@ -30,8 +30,8 @@ int main(int argc, char *argv[])
 
     else if (strcmp(argv[1], "-s") == 0)
     {
-      printf("Daemon system and SpyderFly not ready yet\n");
-      ngx_dmncrft_branch(argc, argv);
+      printf("Daemon system and SpyderFly/NGINX not ready yet\n");
+      // ngx_dmncrft_branch(argc, argv);
       return -1;
     }
 

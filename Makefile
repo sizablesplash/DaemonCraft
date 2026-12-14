@@ -1,7 +1,6 @@
 CC         ?= gcc
 CFLAGS     := -O2 -Wall -Wextra -Wno-unused-parameter -Wpointer-arith -pipe -g
 
-# Paths
 NGX_DIR    := src/web/nginx
 NGX_OBJS   := $(NGX_DIR)/objs
 LIBZIP_DIR := vendor/libzip-1.11.4
@@ -10,7 +9,6 @@ OBJS_DIR   := objs
 BIN_OUT    := $(OBJS_DIR)/daemoncraft
 SYS_BIN    := /usr/sbin/daemoncraft
 
-# Include paths (DaemonCraft + vendor libzip + stripped NGINX headers)
 INCS := \
 	-Isrc \
 	-I$(LIBZIP_DIR)/lib \
@@ -24,11 +22,9 @@ INCS := \
 	-I$(NGX_DIR)/src/http/modules \
 	-I$(NGX_OBJS)
 
-# DaemonCraft sources (excluding the NGINX subtree so its C files aren't compiled twice)
 DC_SRCS := $(shell find src -path "$(NGX_DIR)" -prune -o -name "*.c" -print)
 DC_OBJS := $(patsubst %.c,$(OBJS_DIR)/%.o,$(DC_SRCS))
 
-# Stripped NGINX object files (built by NGINX's own Makefile inside $(NGX_DIR))
 NGX_LINK_OBJS := \
 	$(NGX_OBJS)/src/core/nginx.o \
 	$(NGX_OBJS)/src/core/ngx_log.o \
@@ -169,27 +165,24 @@ LIBS := \
 
 all: $(BIN_OUT)
 
-# Compile the stripped NGINX .o files inside $(NGX_DIR)
 nginx:
 	$(MAKE) -C $(NGX_DIR) $(patsubst $(NGX_DIR)/%,%,$(NGX_LINK_OBJS))
 
-# Compile each DaemonCraft .c file into objs/
 $(OBJS_DIR)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCS) -c $< -o $@
 
-# Default build: output binary at objs/daemoncraft
 $(BIN_OUT): nginx $(DC_OBJS)
 	@mkdir -p $(dir $@)
 	$(CC) $(DC_OBJS) $(NGX_LINK_OBJS) $(LIBS) -o $@
 
-# Build directly to /usr/sbin/daemoncraft instead of objs/daemoncraft
 test: nginx $(DC_OBJS)
 	rm -f $(SYS_BIN)
 	$(CC) $(DC_OBJS) $(NGX_LINK_OBJS) $(LIBS) -o $(SYS_BIN)
 	chmod 755 $(SYS_BIN)
 
-# Copy built objs/daemoncraft to /usr/sbin/daemoncraft
+release: 
+
 install: $(BIN_OUT)
 	rm -f $(SYS_BIN)
 	cp $(BIN_OUT) $(SYS_BIN)

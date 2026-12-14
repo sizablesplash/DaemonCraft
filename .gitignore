@@ -5,6 +5,9 @@ old-code/build/
 test-code/
 objs/
 
+# testing
+src/web/nginx/
+
 # instance testing
 src/web/daemoncraft/instances/example/*
 src/web/daemoncraft/instances/test/
