@@ -1,5 +1,4 @@
 #include "../daemoncraft.h"
-#include <sys/stat.h>
 
 int main(int argc, char *argv[])
 {
@@ -54,8 +53,7 @@ int main(int argc, char *argv[])
             "DaemonCraft CLI manager helper:\n\n"
 
             "  '-h'                Lists this helper\n"
-            "  '-t'                Tests all instance configs\n"
-            "  '-t'                Tests a specific instance config; add instance name at the end to test a specific config\n"
+            "  '-t'                Tests all configs; add instance name at the end to test a specific config\n"
             "  '-T'                Lists config details with test; add instance name at the end to test a specific config\n"
 
             "\n"
@@ -63,7 +61,7 @@ int main(int argc, char *argv[])
             "  '--start [inst_name]'    Starts an instance\n"
             "  '--stop [inst_name]'     Stops an active instance\n"
             "  '--resume [inst_name]'   Allows you to resume the active console of an instance\n"
-            "  '--create [inst_name]'   Walks you through creating an instance\n"
+            "  '--create [inst_name]'   Walks you through creating an instance. Run '--create -h' for help\n"
             "  '--delete [inst_name]'   Deletes an instance\n"
 
             "\n"
