@@ -465,6 +465,14 @@ int read_conf(const char *inst_path, const char *inst_name, const char *inst_con
         }
       }
 
+      else if (strcmp(token, "on_boot") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(cfg->on_boot, sizeof(cfg->on_boot), "%s", token);
+        }
+      }
+
       else if (strcmp(token, "cli") == 0)
       {
         if (token_reader(fp, token, sizeof(token)))

@@ -12,3 +12,4 @@
 #define BDS_URL "https://net-secondary.web.minecraft-services.net/api/v1.0/download/links"
 
 void wrte_log(const char *format, ...);
+int dmncrf_daemon(void);

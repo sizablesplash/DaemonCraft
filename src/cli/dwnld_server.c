@@ -387,7 +387,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
       {
         printf("Mod loader: '%s'\n", mod);
 
-        printf("\nNot setup yet\n");
+        printf("\nNot setup yet\n\n");
         return -1;
       }
     }

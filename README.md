@@ -88,7 +88,7 @@ DaemonCraft also has a feature for a web server that is a stripped down version 
 
 # License
 
-I chose the BSD License for DaemonCraft because of the web server. DaemonCraft's web server is a direct branch of SpyderFly. SpyderFly uses the BSD License because even though at the time of me updating this, SpyderFly does not contain NGINX code right now, it might eventually. NGINX uses the BSD License, so for redundancy, SpyderFly and DaemonCraft both use the same license.
+I chose the BSD License for DaemonCraft because of the web server. DaemonCraft's web server is a direct modified version of NGINX. NGINX uses the BSD License. There's also an option for SpyderFly and even though as of right now, SpyderFly does not contain NGINX source code, it may down the road. For redundancy, the BSD-2-Clause license.
 
 
 project started: 9/30/26

@@ -21,6 +21,8 @@ typedef struct
   char jva_vrs[512];
   char nogui[256];
 
+  char on_boot[64];
+
 } inst_conf;
 
 // Probably should re-write/scrap this

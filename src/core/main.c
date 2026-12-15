@@ -8,7 +8,7 @@ int main(int argc, char *argv[])
 {
   if (geteuid() != 0)
   {
-    printf("DaemonCraft requires sudo/root permissions\n");
+    printf("%s requires sudo/root permissions\n", argv[0]);
     return -1;
   }
 
@@ -32,6 +32,11 @@ int main(int argc, char *argv[])
     {
       if (argc >= 4 && strcmp(argv[2], "--daemon") == 0)
       {
+        if (dmncrf_daemon() != 0)
+        {
+          printf("Failed to start Daemon\n");
+        }
+
         if (strcmp(argv[3], "--nginx") == 0)
         {
           if (ngx_dmncrft_branch(1, argv) != 0)
@@ -41,7 +46,7 @@ int main(int argc, char *argv[])
           }
         }
 
-        else if (strcmp(argv[2], "--spyderfly") == 0)
+        else if (strcmp(argv[3], "--spyderfly") == 0)
         {
           if (spydrfly() != 0)
           {
@@ -52,19 +57,28 @@ int main(int argc, char *argv[])
         
         else
         {
-          printf("Unkown argument: '%s'\n", argv[2]);
+          printf("Unkown argument: '%s'\n", argv[3]);
           return -1;
         }
       }
 
       else if (argc == 3 && strcmp(argv[2], "--daemon") == 0)
       {
-        printf("Not setup yet\n");
-        return -1;
+        if (dmncrf_daemon() != 0)
+        {
+          printf("Failed to start Daemon\n");
+          return -1;
+        }
       }
 
       else if (argc >= 3 && strcmp(argv[2], "--nginx") == 0)
       {
+        if (argc >= 4 && strcmp(argv[3], "-v") == 0)
+        {
+          printf("NGINX DameonCraft branch version: %s\n", NGINX_VERSION);
+          return 0;
+        }
+
         if (ngx_dmncrft_branch(1, argv) != 0)
         {
           printf("Failed to start NGINX DaemonCraft branch\n");
@@ -74,6 +88,12 @@ int main(int argc, char *argv[])
 
       else if (argc >= 3 && strcmp(argv[2], "--spyderfly") == 0)
       {
+        if (argc >= 4 && strcmp(argv[3], "-v") == 0)
+        {
+          printf("SpyderFly DaemonCraft branch version: %s", SPYDRFLY_VERSION);
+          return 0;
+        }
+
         if (spydrfly() != 0)
         {
           printf("Failed to start SpyderFly DameonCraft branch\n");
