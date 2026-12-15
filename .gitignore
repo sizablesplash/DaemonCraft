@@ -12,6 +12,8 @@ src/web/nginx/
 src/web/daemoncraft/instances/example/*
 src/web/daemoncraft/instances/test/
 
+Makefile
+
 daemoncraft-pkg/usr/sbin/daemoncraft
 
 # explained in the README compiling section

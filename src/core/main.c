@@ -22,7 +22,7 @@ int main(int argc, char *argv[])
 
         "  '-h'    Lists help guide\n"
         "  '-m'    The CLI manager and its sub-commands\n"
-        "  '-s'    Intended for the Daemon system and web server SpyderFly\n"
+        "  '-s'    Intended for the Daemon system and web server NGINX\n"
       );
 
       return 0;
@@ -30,9 +30,81 @@ int main(int argc, char *argv[])
 
     else if (strcmp(argv[1], "-s") == 0)
     {
-      printf("Daemon system and SpyderFly/NGINX not ready yet\n");
-      // ngx_dmncrft_branch(argc, argv);
-      return -1;
+      if (argc >= 4 && strcmp(argv[2], "--daemon") == 0)
+      {
+        if (strcmp(argv[3], "--nginx") == 0)
+        {
+          if (ngx_dmncrft_branch(1, argv) != 0)
+          {
+            printf("Failed to start NGINX DaemonCraft branch\n");
+            return -1;
+          }
+        }
+
+        else if (strcmp(argv[2], "--spyderfly") == 0)
+        {
+          if (spydrfly() != 0)
+          {
+            printf("Failed to start DaemonCraft SpyderFly branch\n");
+            return -1;
+          }
+        }
+        
+        else
+        {
+          printf("Unkown argument: '%s'\n", argv[2]);
+          return -1;
+        }
+      }
+
+      else if (argc == 3 && strcmp(argv[2], "--daemon") == 0)
+      {
+        printf("Not setup yet\n");
+        return -1;
+      }
+
+      else if (argc >= 3 && strcmp(argv[2], "--nginx") == 0)
+      {
+        if (ngx_dmncrft_branch(1, argv) != 0)
+        {
+          printf("Failed to start NGINX DaemonCraft branch\n");
+          return -1;
+        }
+      }
+
+      else if (argc >= 3 && strcmp(argv[2], "--spyderfly") == 0)
+      {
+        if (spydrfly() != 0)
+        {
+          printf("Failed to start SpyderFly DameonCraft branch\n");
+          return -1;
+        }
+      }
+
+      else if (argc >= 3 && strcmp(argv[2], "-h") == 0)
+      {
+        printf
+        (
+          "DaemonCraft Daemon System:\n\n"
+
+          "  '--nginx'        Starts the DaemonCraft NGINX branch\n"
+          "  '--spyderfly'    Starts the DaemonCraft SpyderFly branch\n"
+          "  '--daemon'       Main daemon intended for startup\n"
+        );
+      }
+
+      else if (argc >= 3)
+      {
+        printf("Unkown argument: '%s'\n", argv[2]);
+        return -1;
+      }
+
+      else
+      {
+        printf("DaemonCraft Daemon system. Run 'sudo %s %s -h'\n", argv[0], argv[1]);
+      }
+
+      return 0;
     }
 
     else if (strcmp(argv[1], "-m") == 0)

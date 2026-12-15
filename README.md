@@ -83,6 +83,9 @@ gcc -O2 -Wall \
   -o daemoncraft
 ```
 
+12/14/26
+DaemonCraft also has a feature for a web server that is a stripped down version of NGINX. It's off GitHub for now, but may be used and integrated in the releases eventually. For now, just remove line 17 in `src/web/web.h` that has the NGINX header, and remove line 34 in `src/core/main.c` where it has the NGINX web server start.
+
 # License
 
 I chose the BSD License for DaemonCraft because of the web server. DaemonCraft's web server is a direct branch of SpyderFly. SpyderFly uses the BSD License because even though at the time of me updating this, SpyderFly does not contain NGINX code right now, it might eventually. NGINX uses the BSD License, so for redundancy, SpyderFly and DaemonCraft both use the same license.
