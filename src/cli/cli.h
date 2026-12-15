@@ -17,6 +17,8 @@ typedef struct
   char mod_vers[512];
   char mod_installer[512];
 
+  char bds_vers[128];
+
   char exec[512];
   char jva_vrs[512];
   char nogui[256];
@@ -30,8 +32,12 @@ void cli(void);
 
 int crt_inst(const char *inst_name, const char *inst_root);
 int rm_inst(const char *inst_name, const char *inst_path);
-int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version, const char *mod);
+int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version, const char *mod, char *bds_vers, size_t buf);
+extern char *find_bedrock_url(const char *json, const char *type, char *bds_vers, size_t vers_cap);
+extern unsigned char *https_get(const char *url, size_t *out_len);
 int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg);
+int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg);
+void test_all_conf(const char *arg);
 
 int write_conf
 (

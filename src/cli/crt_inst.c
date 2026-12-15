@@ -97,13 +97,6 @@ int write_conf
 
   char inst_conf_path[1024];
   snprintf(inst_conf_path, sizeof(inst_conf_path), "%s/%s.conf", inst_root, inst_name);
-  FILE *fp = fopen(inst_conf_path, "w");
-
-  if (fp == NULL)
-  {
-    printf("Failed to create config file\n");
-    return -1;
-  }
 
   char *exec;
   char xms[512], xmx[512];
@@ -116,6 +109,22 @@ int write_conf
 
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
+    if (dwnld_server(inst_name, inst_root, edition, version, mod, NULL, sizeof(NULL)) != 0)
+    {
+      printf("[*] Failed to download server\n");
+      return -1;
+    }
+
+    else printf("[*] Downloaded server\n");
+
+    FILE *fp = fopen(inst_conf_path, "w");
+
+    if (fp == NULL)
+    {
+      printf("Failed to create config file\n");
+      return -1;
+    }
+
     snprintf(xms, sizeof(xms), "-Xms%sM", min);
     snprintf(xmx, sizeof(xmx), "-Xmx%sM", max);
     exec = "server.jar";
@@ -191,12 +200,30 @@ int write_conf
   {
     exec = "./bedrock_server";
     mod = NULL;
+    char bds_vers[128]; // bug here. Example: config shows '1.26.71' while url is '1.26.71.1'. It downloads fine, the testing config and URL shows the '1.26.71.1' but something get's lost in the config
+
+    if (dwnld_server(inst_name, inst_root, edition, version, mod, bds_vers, sizeof(bds_vers)) != 0)
+    {
+      printf("[*] Failed to download server\n");
+      return -1;
+    }
+
+    else printf("[*] Downloaded server\n");    
+
+    FILE *fp = fopen(inst_conf_path, "w");
+
+    if (fp == NULL)
+    {
+      printf("Failed to create config file\n");
+      return -1;
+    }
 
     fprintf(fp,
       "server {\n"
       "  name %s;\n"
       "  edition %s;\n"
       "  version %s;\n"
+      "  bds_vers %s;\n"
 
       "\n"
       "  exec %s;\n"
@@ -204,7 +231,7 @@ int write_conf
       "\n"
 
       "}\n",
-      inst_name, edition, version, exec
+      inst_name, edition, version, bds_vers, exec
     );
 
     fclose(fp);
@@ -214,14 +241,6 @@ int write_conf
   printf("[*] Downloading server...\n");
 
   inst_conf cfg = {0};
-
-  if (dwnld_server(inst_name, inst_root, edition, version, mod) != 0)
-  {
-    printf("[*] Failed to download server\n");
-    return -1;
-  }
-
-  else printf("[*] Downloaded server\n");
 
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
@@ -374,9 +393,46 @@ int crt_inst(const char *inst_name, const char *inst_root)
       fgets(version, sizeof(version), stdin);
       version[strcspn(version, "\r\n")] = '\0';
 
-      printf("Enter mod loader (or enter vanilla for vanilla): ");
-      fgets(mod, sizeof(mod), stdin);
-      mod[strcspn(mod, "\r\n")] = '\0';  TODO: // do this
+      do
+      {
+        printf("Enter mod loader (or enter vanilla for vanilla): ");
+        fgets(mod, sizeof(mod), stdin);
+        mod[strcspn(mod, "\r\n")] = '\0';  TODO: // add mod support
+
+        if (strcmp(mod, "list") == 0)
+        {
+          printf
+          (
+            "Supported mod loaders:\n\n"
+
+            "fabric\n"
+            "forge\n"
+            "neoforge\n"
+            "quilt\n"
+            "paper\n"
+            "spigot\n"
+          );
+          
+          continue;
+        }
+
+        else if
+        (
+          strcmp(mod, "vanilla") != 0 &&
+          strcmp(mod, "fabric") != 0 &&
+          strcmp(mod, "forge") != 0 &&
+          strcmp(mod, "neoforge") != 0 &&
+          strcmp(mod, "quilt") != 0 &&
+          strcmp(mod, "paper") != 0 &&
+          strcmp(mod, "spigot") != 0
+        )
+        {
+          printf("Unkown mod loader: '%s'\n", mod);
+          continue;
+        }
+
+        break;
+      } while (!valid);
 
       do
       {
@@ -448,9 +504,7 @@ int crt_inst(const char *inst_name, const char *inst_root)
         break;
       }
 
-      char *bypass = "-n";
-      int argc = 0;
-      if (write_conf(inst_root, inst_name, edition, version, mod, min, max, bypass, argc) != 0)
+      if (write_conf(inst_root, inst_name, "bedrock", version, NULL, NULL, NULL, NULL, 6) != 0)
       {
         return -1;
       }

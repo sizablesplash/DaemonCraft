@@ -155,9 +155,10 @@ void list_conf(inst_conf *cfg)
 
       "  Edition: '%s'\n"
       "  Version: '%s'\n"
+      "  BDS version: '%s'\n"
       "  Startup: '%s'\n"
       "\n",
-      cfg->edit, cfg->ver, cfg->exec
+      cfg->edit, cfg->ver, cfg->bds_vers, cfg->exec
     );
   }
 
@@ -288,9 +289,32 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
   else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
   {
-    printf("WARNING: Currently no known potential faults Bedrock specific\n");
+//    printf("WARNING: Currently no known potential faults Bedrock specific\n");
 
-    TODO: // update check
+    char check_vers[128];
+
+    const char *type =
+    (
+      strcmp(cfg->ver, "preview") == 0
+    )? "serverBedrockPreviewLinux": "serverBedrockLinux";
+
+    size_t llen = 0;
+    unsigned char *links = https_get(BDS_URL, &llen);
+    if (links)
+    {
+      char *server_url = find_bedrock_url((char *)links, type, check_vers, sizeof(check_vers));
+      
+      if (server_url)
+      {
+        printf
+        (
+          "Config shows: '%s %s'\n"
+          "URL shows: '%s'\n",
+          cfg->ver, cfg->bds_vers,
+          check_vers
+        );
+      }
+    }
   }
 
   else
@@ -304,11 +328,53 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
   if (stat(exec_test, &st) != 0)
   {
-    printf("Exec: '%s' does not exist\n", cfg->exec);
+    printf("Exec: '%s' does not exist\n", exec_test);
     status = -1;
   }
 
   return status;
+}
+
+void test_all_conf(const char *arg)
+{
+  DIR *dir = opendir(INSTNCES);
+  if (dir == NULL)
+  {
+    printf("Failed to open instance directory\n");
+    return;
+  }
+
+  struct dirent *entry;
+
+  while ((entry = readdir(dir)) != NULL) 
+  {
+    if (entry->d_name[0] == '.') continue;
+    
+    if (strcmp(entry->d_name, "index.php") == 0 || strcmp(entry->d_name, "index.html") == 0) continue;
+
+    char inst_path[2048];
+    char inst_name[1024];
+    char pid_path[2048];
+    struct stat st;
+
+    snprintf(inst_name, sizeof(inst_name), "%s", entry->d_name);
+    snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, inst_name);
+
+    if (stat(inst_path, &st) != 0 || !S_ISDIR(st.st_mode))
+    {
+      continue;
+    }
+
+    inst_conf cfg = {0};
+
+    if (inst_conf_file(inst_name, inst_path, &cfg) != 0) continue;
+
+    if (strcmp(arg, "-T") == 0 || strcmp(arg, "TEST") == 0) list_conf(&cfg);
+  }
+
+  closedir(dir);
+
+  return;
 }
 
 int read_conf(const char *inst_path, const char *inst_name, const char *inst_conf_path, FILE *fp, inst_conf *cfg)
@@ -386,6 +452,14 @@ int read_conf(const char *inst_path, const char *inst_name, const char *inst_con
           printf("Config does not contain version\n");
           fclose(fp);
           return -1;
+        }
+      }
+
+      else if (strcmp(token, "bds_vers") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(cfg->bds_vers, sizeof(cfg->bds_vers), "%s", token);
         }
       }
 

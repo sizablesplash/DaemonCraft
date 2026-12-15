@@ -29,7 +29,7 @@ static int split_url(const char *url, char **host, char **path)
   return (*host && *path) ? 0 : -1;
 }
 
-static unsigned char *https_get(const char *url, size_t *out_len)
+unsigned char *https_get(const char *url, size_t *out_len)
 {
   char *host = NULL, *path = NULL;
   SSL_CTX *ctx = NULL;
@@ -39,7 +39,7 @@ static unsigned char *https_get(const char *url, size_t *out_len)
 
   if (split_url(url, &host, &path) != 0)
   {
-    fprintf(stderr, "bad url: %s\n", url);
+    printf("bad url: %s\n", url);
     goto done;
   }
 
@@ -104,7 +104,7 @@ static unsigned char *https_get(const char *url, size_t *out_len)
 
   if (!buf || len == 0)
   {
-    fprintf(stderr, "empty response\n");
+    printf("empty response\n");
     goto done;
   }
   
@@ -114,9 +114,9 @@ static unsigned char *https_get(const char *url, size_t *out_len)
 
   if (!eol || !memmem(buf, (size_t)(eol - (char *)buf), " 200", 4))
   {
-    fprintf
+    printf
     (
-      stderr, "HTTP error: %.*s\n",
+      "HTTP error: %.*s\n",
       eol ? (int)(eol - (char *)buf) : 40, buf
     );
 
@@ -127,7 +127,7 @@ static unsigned char *https_get(const char *url, size_t *out_len)
 
   if (!hdr_end)
   {
-    fprintf(stderr, "malformed response\n");
+    printf("malformed response\n");
     goto done;
   }
 
@@ -228,37 +228,68 @@ static int save_file(const char *name, const unsigned char *data, size_t len)
   return w == len ? 0 : -1;
 }
 
-static char *find_bedrock_url(const char *json, const char *type)
+char *extract_bedrock_version_from_url(const char *url)
+{
+  const char *prefix = "bedrock-server-";
+  const char *start = url ? strstr(url, prefix) : NULL;
+
+  if (!start) return NULL;
+
+  start += strlen(prefix);
+
+  const char *end = strstr(start, ".zip");
+
+  if (!end || end <= start) return NULL;
+
+  return strndup(start, (size_t)(end - start));
+}
+
+char *find_bedrock_url(const char *json, const char *type, char *bds_vers, size_t vers_cap)
 {
   const char *p = json;
-  
+
   for (;;)
   {
     const char *v = find_key(p, "downloadType");
-    
+
     if (!v) return NULL;
-    
+
     if (*v == '"')
     {
       size_t tl = strlen(type);
-      
+
       if (strncmp(v + 1, type, tl) == 0 && v[1 + tl] == '"')
       {
         const char *open = v;
-      
+
         while (open > json && *open != '{') open--;
-      
+
         const char *close = strchr(v, '}');
-      
+
         if (!close) return NULL;
-      
+
         char *obj = strndup(open, (size_t)(close - open + 1));
         char *url = extract_string(obj, "downloadUrl");
         free(obj);
+
+        if (url && bds_vers && vers_cap > 0)
+        {
+          char *ver = extract_bedrock_version_from_url(url);
+          if (ver)
+          {
+            snprintf(bds_vers, vers_cap, "%s", ver);
+            free(ver);
+          }
+          else
+          {
+            bds_vers[0] = '\0';
+          }
+        }
+
         return url;
       }
     }
-    
+
     p = v;
   }
 }
@@ -294,7 +325,7 @@ int extract_zip(const char *zip_path, const char *dest_dir)
   {
     zip_error_t ziperror;
     zip_error_init_with_code(&ziperror, err);
-    fprintf(stderr, "Failed to open zip '%s': %s\n", zip_path, zip_error_strerror(&ziperror));
+    printf("Failed to open zip '%s': %s\n", zip_path, zip_error_strerror(&ziperror));
     zip_error_fini(&ziperror);
     return -1;
   }
@@ -309,7 +340,7 @@ int extract_zip(const char *zip_path, const char *dest_dir)
 
     if (strstr(sb.name, "..") != NULL)
     {
-      fprintf(stderr, "Skipping unsafe path: %s\n", sb.name);
+      printf("Skipping unsafe path: %s\n", sb.name);
       continue;
     }
 
@@ -330,7 +361,7 @@ int extract_zip(const char *zip_path, const char *dest_dir)
 
     if (!zf)
     {
-      fprintf(stderr, "Failed to open entry %s\n", sb.name);
+      printf("Failed to open entry %s\n", sb.name);
       continue;
     }
 
@@ -355,7 +386,7 @@ int extract_zip(const char *zip_path, const char *dest_dir)
   return 0;
 }
 
-int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version, const char *mod)
+int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version, const char *mod, char *bds_vers, size_t buf)
 {
   int rc = 1;
   size_t mlen = 0, vlen = 0, jlen = 0;
@@ -399,15 +430,15 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
     else
     {
-      printf("Some error occured\n");
-      return -1;
+      printf("Some error happened, assuming to be vanilla\n");
+      snprintf(json_url, sizeof(json_url), "%s", JAVA_URL);
     }
 
     manifest = https_get(json_url, &mlen);
     
     if (!manifest)
     {
-      fprintf(stderr, "failed to fetch manifest\n");
+      printf("failed to fetch manifest\n");
       goto out;
     }
 
@@ -415,16 +446,17 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
     
     if (!version_url)
     {
-      fprintf(stderr, "version '%s' not found in manifest\n", version);
+      printf("version '%s' not found in manifest\n", version);
       goto out;
     }
 
     printf("\nversion is %s url is %s\n", version, version_url);
 
     vjson = https_get(version_url, &vlen);
+
     if (!vjson)
     {
-      fprintf(stderr, "failed to fetch version json\n");
+      printf("failed to fetch version json\n");
       goto out;
     }
 
@@ -434,7 +466,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
     
     if (!server_url)
     {
-      fprintf(stderr, "no server download for this version\n");
+      printf("no server download for this version\n");
       goto out;
     }
     
@@ -444,7 +476,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
     if (!jar)
     {
-      fprintf(stderr, "failed to download jar\n");
+      printf("failed to download jar\n");
       goto out;
     }
 
@@ -461,7 +493,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
   {
     const char *type =
     (
-      strcasecmp(version, "preview") == 0
+      strcmp(version, "preview") == 0
     )? "serverBedrockPreviewLinux": "serverBedrockLinux";
 
     size_t llen = 0;
@@ -469,16 +501,16 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
     if (!links)
     {
-      fprintf(stderr, "failed to fetch bedrock download list\n");
+      printf("failed to fetch bedrock download list\n");
       goto out;
     }
 
-    server_url = find_bedrock_url((char *)links, type);
+    server_url = find_bedrock_url((char *)links, type, bds_vers, sizeof(bds_vers));
     free(links);
 
     if (!server_url)
     {
-      fprintf(stderr, "no download of type '%s' found\n", type);
+      printf("no download of type '%s' found\n", type);
       goto out;
     }
 
@@ -488,7 +520,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
     if (!jar)
     {
-      fprintf(stderr, "failed to download bedrock zip\n");
+      printf("failed to download bedrock zip\n");
       goto out;
     }
 

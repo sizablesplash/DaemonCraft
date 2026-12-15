@@ -169,9 +169,8 @@ int main(int argc, char *argv[])
         {
           if (argc <= 3)
           {
-            printf("Not setup yet\n");
-            return -1;
-            TODO6: // add this
+            test_all_conf(argv[2]);
+            return 0;
           }
 
           char inst_path[1024];
@@ -193,9 +192,8 @@ int main(int argc, char *argv[])
         {
           if (argc <= 3)
           {
-            printf("Not setup yet\n");
-            return -1;
-            TODO7: // add this & print each config too
+            test_all_conf(argv[2]);
+            return 0;
           }
 
           char inst_path[1024];

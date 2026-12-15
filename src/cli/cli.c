@@ -104,9 +104,8 @@ void cli(void)
     {
       if (argc == 1)
       {
-        printf("Not setup yet\n");
+        test_all_conf(argv[2]);
         continue;
-        TODO6: // add this
       }
 
       char inst_path[1024];
@@ -127,9 +126,8 @@ void cli(void)
     {
       if (argc == 1)
       {
-        printf("Not setup yet\n");
+        test_all_conf(argv[2]);
         continue;
-        TODO7: // add this & print each config too
       }
 
       char inst_path[1024];
