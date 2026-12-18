@@ -280,12 +280,6 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
       status = -1;
     }
 
-    if (cfg->exec[0] == '\0')
-    {
-      printf("Exec not found\n");
-      status = -1;
-    }
-
     if (cfg->jva_vrs[0] != '\0' && stat(cfg->jva_vrs, &st) != 0)
     {
       printf("Specific Java version not found on system: '%s'\n", cfg->jva_vrs);
@@ -313,6 +307,7 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
       
       if (server_url)
       {
+        /*
         printf
         (
           "Config shows: '%s %s'\n"
@@ -320,6 +315,31 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
           cfg->ver, cfg->bds_vers,
           check_vers
         );
+        */
+
+        if (strcmp(cfg->bds_vers, check_vers) < 0)
+        {
+          printf
+          (
+            "WARNING: Server needs to be updated\n\n"
+
+            "Current server version: '%s'\n"
+            "Latest BDS version: '%s'\n",
+            cfg->ver, check_vers
+          );
+        }
+
+        else if (strcmp(cfg->bds_vers, check_vers) > 0)
+        {
+          printf
+          (
+            "WARNING: Current BDS version is newer than latest BDS version:\n\n"
+
+            "Current BDS version: '%s'\n"
+            "Latest BDS version: '%s'\n",
+            cfg->bds_vers, check_vers
+          );
+        }
       }
     }
   }
@@ -330,10 +350,16 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
     status = -1;
   }
 
+  if (cfg->exec[0] == '\0')
+  {
+    printf("Exec not found\n");
+    status = -1;
+  }
+
   char exec_test[1024];
   snprintf(exec_test, sizeof(exec_test), "%s/%s", inst_path, cfg->exec);
 
-  if (stat(exec_test, &st) != 0)
+  if (cfg->exec[0] != '\0' && stat(exec_test, &st) != 0)
   {
     printf("Exec: '%s' does not exist\n", exec_test);
     status = -1;
