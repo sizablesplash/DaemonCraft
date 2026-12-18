@@ -200,7 +200,7 @@ int write_conf
   {
     exec = "./bedrock_server";
     mod = NULL;
-    char bds_vers[128]; // bug here. Example: config shows '1.26.71' while url is '1.26.71.1'. It downloads fine, the testing config and URL shows the '1.26.71.1' but something get's lost in the config
+    char bds_vers[128] = {0};
 
     if (dwnld_server(inst_name, inst_root, edition, version, mod, bds_vers, sizeof(bds_vers)) != 0)
     {
@@ -244,59 +244,53 @@ int write_conf
 
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
-    if (argc >= 10)
+    if (argc >= 10 && strcmp(bypass, "-y") == 0)
     {
-      if (strcmp(bypass, "-y") == 0)
+      printf("By entering the bypass, you automatically agree to the End User License Agreement from Microsoft\n");
+      char eula[1024];
+      snprintf(eula, sizeof(eula), "%s/eula.txt", inst_root);
+      FILE *fp = fopen(eula, "w");
+      
+      if (!fp) printf("Failed to create EULA\n");
+
+      else
       {
-        printf("By entering the bypass, you automatically agree to the End User License Agreement from Microsoft\n");
-        char eula[1024];
-        snprintf(eula, sizeof(eula), "%s/eula.txt", inst_root);
-        FILE *fp = fopen(eula, "w");
-        
-        if (!fp) printf("Failed to create EULA\n");
-
-        else
-        {
-          fprintf(fp, "eula=true\n");
-          fclose(fp);
-          printf("Created EULA\n");
-        }
-
-        if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
-
-        if (strt_inst(inst_name, inst_root, &cfg) < 0)
-        {
-          printf("Failed to start instance '%s'", inst_name);
-          return -1;
-        }
-
-        else printf("Sucessfully started instance '%s'\n", inst_name);
-
-        return 0;
+        fprintf(fp, "eula=true\n");
+        fclose(fp);
+        printf("Created EULA\n");
       }
+
+      if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
+
+      if (strt_inst(inst_name, inst_root, &cfg) < 0)
+      {
+        printf("Failed to start instance '%s'\n", inst_name);
+        return -1;
+      }
+
+      else printf("Sucessfully started instance '%s'\n", inst_name);
+
+      return 0;
     }
   }
 
   else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
   {
-    if (argc >= 7)
+    if (argc >= 7 && strcmp(bypass, "-y") == 0)
     {
-      if (strcmp(bypass, "-y") == 0)
+      printf("Running bypass...\n");
+
+      if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
+
+      if (strt_inst(inst_name, inst_root, &cfg) < 0)
       {
-        printf("Running bypass...\n");
-
-        if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
-
-        if (strt_inst(inst_name, inst_root, &cfg) < 0)
-        {
-          printf("Failed to start instance '%s'\n", inst_name);
-          return -1;
-        }
-
-        else printf("Sucessfully started instance '%s'\n", inst_name);
-
-        return 0;
+        printf("Failed to start instance '%s'\n", inst_name);
+        return -1;
       }
+
+      else printf("Sucessfully started instance '%s'\n", inst_name);
+
+      return 0;
     }
   }
 

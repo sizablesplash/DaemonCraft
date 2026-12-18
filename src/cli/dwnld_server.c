@@ -386,6 +386,446 @@ int extract_zip(const char *zip_path, const char *dest_dir)
   return 0;
 }
 
+static int valid_ver(const char *v)
+{
+  if (!v || !*v) return 0;
+
+  for (; *v; v++)
+  {
+    if (!isalnum((unsigned char)*v) && *v != '.' && *v != '-' && *v != '_')
+    {
+      return 0;
+    }
+  }
+
+  return 1;
+}
+
+static int run_cmd(const char *dir, char *const argv[])
+{
+  pid_t pid = fork();
+
+  if (pid < 0)
+  {
+    perror("fork");
+    return -1;
+  }
+
+  if (pid == 0)
+  {
+    if (chdir(dir) != 0)
+    {
+      perror("chdir");
+      _exit(126);
+    }
+
+    execvp(argv[0], argv);
+    perror(argv[0]);
+    _exit(127);
+  }
+
+  int st;
+
+  if (waitpid(pid, &st, 0) < 0)
+  {
+    perror("waitpid");
+    return -1;
+  }
+
+  return (WIFEXITED(st) && WEXITSTATUS(st) == 0) ? 0 : -1;
+}
+
+static int fetch_to(const char *url, const char *path)
+{
+  size_t len = 0;
+  unsigned char *data = https_get(url, &len);
+
+  if (!data) return -1;
+
+  int rc = save_file(path, data, len);
+  free(data);
+  return rc;
+}
+
+static char *xml_tag(const char *xml, const char *tag)
+{
+  char open[64], close[64];
+  snprintf(open, sizeof open, "<%s>", tag);
+  snprintf(close, sizeof close, "</%s>", tag);
+
+  const char *s = strstr(xml, open);
+
+  if (!s) return NULL;
+
+  s += strlen(open);
+  const char *e = strstr(s, close);
+
+  if (!e) return NULL;
+
+  return strndup(s, (size_t)(e - s));
+}
+
+static char *xml_last_version(const char *xml, const char *prefix)
+{
+  char *best = NULL;
+  size_t plen = strlen(prefix);
+  const char *p = xml;
+
+  while ((p = strstr(p, "<version>")) != NULL)
+  {
+    p += strlen("<version>");
+
+    if (strncmp(p, prefix, plen) == 0)
+    {
+      const char *e = strstr(p, "</version>");
+
+      if (!e) break;
+
+      free(best);
+      best = strndup(p, (size_t)(e - p));
+    }
+  }
+
+  return best;
+}
+
+static char *first_stable_version(const char *json)
+{
+  const char *p = json;
+
+  while ((p = strchr(p, '{')) != NULL)
+  {
+    const char *end = strchr(p, '}');
+
+    if (!end) return NULL;
+
+    char *obj = strndup(p, (size_t)(end - p + 1));
+    const char *st = find_key(obj, "stable");
+    char *ver = (st && strncmp(st, "true", 4) == 0) ? extract_string(obj, "version") : NULL;
+    free(obj);
+
+    if (ver) return ver;
+
+    p = end + 1;
+  }
+
+  return NULL;
+}
+
+static int get_installer(const char *root, const char *url, char *path, size_t pathsz)
+{
+  snprintf(path, pathsz, "%s/installer.jar", root);
+  printf("downloading installer: %s\n", url);
+  return fetch_to(url, path);
+}
+
+static int install_fabric(const char *root, const char *mc)
+{
+  int rc = -1;
+  char *loader = NULL, *installer = NULL;
+  unsigned char *lj = NULL, *ij = NULL;
+  size_t n = 0;
+
+  lj = https_get(FABRIC_META "/versions/loader", &n);
+  ij = https_get(FABRIC_META "/versions/installer", &n);
+
+  if (!lj || !ij)
+  {
+    fprintf(stderr, "failed to fetch Fabric version lists\n");
+    goto out;
+  }
+
+  loader = first_stable_version((char *)lj);
+  installer = first_stable_version((char *)ij);
+
+  if (!loader || !installer)
+  {
+    fprintf(stderr, "no stable Fabric loader/installer found\n");
+    goto out;
+  }
+
+  char url[512], path[1024];
+  snprintf(url, sizeof url, FABRIC_META "/versions/loader/%s/%s/%s/server/jar", mc, loader, installer);
+  snprintf(path, sizeof path, "%s/fabric-server-launch.jar", root);
+
+  printf("fabric loader %s, installer %s\n", loader, installer);
+
+  if (fetch_to(url, path) != 0)
+  {
+    fprintf(stderr, "Fabric download failed (does %s exist for Fabric?)\n", mc);
+    goto out;
+  }
+
+  printf("saved %s\n", path);
+  rc = 0;
+
+out:
+  free(lj);
+  free(ij);
+  free(loader);
+  free(installer);
+  return rc;
+}
+
+static int install_paper(const char *root, const char *mc)
+{
+  int rc = -1;
+  char url[512], path[1024];
+  char *jar_url = NULL;
+  unsigned char *body = NULL;
+  size_t n = 0;
+
+  snprintf(url, sizeof url, PAPER_FILL "/%s/builds/latest", mc);
+  body = https_get(url, &n);
+
+  if (!body)
+  {
+    fprintf(stderr, "failed to query Paper for %s\n", mc);
+    goto out;
+  }
+
+  const char *ch = find_key((char *)body, "channel");
+
+  if (!ch || strncmp(ch, "\"STABLE\"", 8) != 0) printf("warning: latest Paper build for %s is not on the STABLE channel\n", mc);
+
+  const char *dl = find_key((char *)body, "server:default");
+
+  if (dl) jar_url = extract_string(dl, "url");
+
+  if (!jar_url)
+  {
+    fprintf(stderr, "no server download in Paper response\n");
+    goto out;
+  }
+
+  snprintf(path, sizeof path, "%s/server.jar", root);
+  printf("paper url is %s\n", jar_url);
+
+  if (fetch_to(jar_url, path) != 0) goto out;
+
+  printf("saved %s\n", path);
+  rc = 0;
+
+out:
+  free(body);
+  free(jar_url);
+  return rc;
+}
+
+static int install_forge(const char *root, const char *mc)
+{
+  int rc = -1;
+  char key[128], url[512], path[1024];
+  char *forge = NULL;
+  unsigned char *promos = NULL;
+  size_t n = 0;
+
+  promos = https_get(FORGE_PROMOS, &n);
+
+  if (!promos)
+  {
+    fprintf(stderr, "failed to fetch Forge promotions\n");
+    goto out;
+  }
+
+  snprintf(key, sizeof key, "%s-recommended", mc);
+  forge = extract_string((char *)promos, key);
+
+  if (!forge)
+  {
+    snprintf(key, sizeof key, "%s-latest", mc);
+    forge = extract_string((char *)promos, key);
+  }
+
+  if (!forge)
+  {
+    fprintf(stderr, "no Forge build listed for Minecraft %s\n", mc);
+    goto out;
+  }
+
+  printf("forge build %s-%s\n", mc, forge);
+
+  snprintf(url, sizeof url, FORGE_MAVEN "/%s-%s/forge-%s-%s-installer.jar", mc, forge, mc, forge);
+
+  if (get_installer(root, url, path, sizeof path) != 0) goto out;
+
+  char *argv[] = { "java", "-jar", "installer.jar", "--installServer", NULL };
+
+  if (run_cmd(root, argv) != 0)
+  {
+    fprintf(stderr, "Forge installer failed\n");
+    goto out;
+  }
+
+  unlink(path);
+  rc = 0;
+
+out:
+  free(promos);
+  free(forge);
+  return rc;
+}
+
+static int install_neoforge(const char *root, const char *mc)
+{
+  int rc = -1;
+  char prefix[64], url[512], path[1024];
+  char *neo = NULL;
+  unsigned char *meta = NULL;
+  size_t n = 0;
+
+  const char *s = (strncmp(mc, "1.", 2) == 0) ? mc + 2 : mc;
+
+  if (strchr(s, '.')) snprintf(prefix, sizeof prefix, "%s.", s);
+
+  else snprintf(prefix, sizeof prefix, "%s.0.", s);
+
+  meta = https_get(NEO_META, &n);
+
+  if (!meta)
+  {
+    fprintf(stderr, "failed to fetch NeoForge metadata\n");
+    goto out;
+  }
+
+  neo = xml_last_version((char *)meta, prefix);
+
+  if (!neo)
+  {
+    fprintf(stderr, "no NeoForge build found for Minecraft %s (prefix %s)\n", mc, prefix);
+    goto out;
+  }
+
+  printf("neoforge build %s\n", neo);
+
+  snprintf(url, sizeof url, NEO_MAVEN "/%s/neoforge-%s-installer.jar", neo, neo);
+
+  if (get_installer(root, url, path, sizeof path) != 0) goto out;
+
+  char *argv[] = { "java", "-jar", "installer.jar", "--installServer", NULL };
+
+  if (run_cmd(root, argv) != 0)
+  {
+    fprintf(stderr, "NeoForge installer failed\n");
+    goto out;
+  }
+
+  unlink(path);
+  rc = 0;
+
+out:
+  free(meta);
+  free(neo);
+  return rc;
+}
+
+static int install_quilt(const char *root, const char *mc)
+{
+  int rc = -1;
+  char url[512], path[1024];
+  char *inst = NULL;
+  unsigned char *meta = NULL;
+  size_t n = 0;
+
+  meta = https_get(QUILT_META, &n);
+
+  if (!meta)
+  {
+    fprintf(stderr, "failed to fetch Quilt metadata\n");
+    goto out;
+  }
+
+  inst = xml_tag((char *)meta, "release");
+
+  if (!inst)
+  {
+    fprintf(stderr, "no Quilt installer release found\n");
+    goto out;
+  }
+
+  printf("quilt installer %s\n", inst);
+
+  snprintf(url, sizeof url, QUILT_MAVEN "/%s/quilt-installer-%s.jar", inst, inst);
+
+  if (get_installer(root, url, path, sizeof path) != 0) goto out;
+
+  char *argv[] =
+  {
+    "java", "-jar", "installer.jar", "install", "server", (char *)mc,
+    "--download-server", "--install-dir=.", NULL
+  };
+
+  if (run_cmd(root, argv) != 0)
+  {
+    fprintf(stderr, "Quilt installer failed\n");
+    goto out;
+  }
+
+  unlink(path);
+  rc = 0;
+
+out:
+  free(meta);
+  free(inst);
+  return rc;
+}
+
+static int install_spigot(const char *root, const char *mc)
+{
+  char path[1024];
+  char *git[] ={ "git", "--version", NULL };
+
+  if (run_cmd(root, git) != 0)
+  {
+    fprintf(stderr, "Spigot needs git installed (BuildTools uses it)\n");
+    return -1;
+  }
+
+  snprintf(path, sizeof path, "%s/BuildTools.jar", root);
+  printf("downloading BuildTools: %s\n", SPIGOT_BT_URL);
+
+  if (fetch_to(SPIGOT_BT_URL, path) != 0) return -1;
+
+  printf("building Spigot %s with BuildTools; this can take several minutes...\n", mc);
+
+  char *argv[] = { "java", "-jar", "BuildTools.jar", "--rev", (char *)mc, NULL };
+
+  if (run_cmd(root, argv) != 0)
+  {
+    fprintf(stderr, "BuildTools failed\n");
+    return -1;
+  }
+
+  return 0;
+}
+
+int install_modloader(const char *root, const char *mod, const char *mc)
+{
+  if (!valid_ver(mc))
+  {
+    fprintf(stderr, "invalid Minecraft version '%s'\n", mc ? mc : "");
+    return -1;
+  }
+
+  if (strcasecmp(mod, "fabric") == 0) return install_fabric(root, mc);
+
+  else if (strcasecmp(mod, "paper") == 0) return install_paper(root, mc);
+
+  else if (strcasecmp(mod, "forge") == 0) return install_forge(root, mc);
+
+  else if (strcasecmp(mod, "neoforge") == 0) return install_neoforge(root, mc);
+
+  else if (strcasecmp(mod, "quilt") == 0) return install_quilt(root, mc);
+
+  else if (strcasecmp(mod, "spigot") == 0) return install_spigot(root, mc);
+
+  else
+  {
+    fprintf(stderr, "Unknown mod loader: '%s'\n", mod);
+    return -1;
+  }
+}
+
 int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version, const char *mod, char *bds_vers, size_t buf)
 {
   int rc = 1;
@@ -397,30 +837,10 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {
-    if (strcmp(mod, "vanilla") != 0 && strcmp(mod, "Vanilla") != 0 && mod[0] != '\0')
+    if (mod[0] != '\0' && strcasecmp(mod, "vanilla") != 0)
     {
-      if
-      (
-        strcmp(mod, "vanilla") != 0 &&
-        strcmp(mod, "fabric") != 0 &&
-        strcmp(mod, "forge") != 0 &&
-        strcmp(mod, "neoforge") != 0 &&
-        strcmp(mod, "quilt") != 0 &&
-        strcmp(mod, "paper") != 0 &&
-        strcmp(mod, "spigot") != 0
-      )
-      {
-        printf("Unkown mod loader: '%s'\n", mod);
-        return -1;
-      }
-
-      else
-      {
-        printf("Mod loader: '%s'\n", mod);
-
-        printf("\nNot setup yet\n\n");
-        return -1;
-      }
+      printf("Mod loader: '%s'\n", mod);
+      return install_modloader(inst_root, mod, version) == 0 ? 0 : -1;
     }
 
     else if (strcmp(mod, "vanilla") == 0 || strcmp(mod, "Vanilla") == 0 || mod[0] == '\0')
@@ -505,7 +925,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
       goto out;
     }
 
-    server_url = find_bedrock_url((char *)links, type, bds_vers, sizeof(bds_vers));
+    server_url = find_bedrock_url((char *)links, type, bds_vers, buf);
     free(links);
 
     if (!server_url)

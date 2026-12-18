@@ -280,6 +280,12 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
       status = -1;
     }
 
+    if (cfg->exec[0] == '\0')
+    {
+      printf("Exec not found\n");
+      status = -1;
+    }
+
     if (cfg->jva_vrs[0] != '\0' && stat(cfg->jva_vrs, &st) != 0)
     {
       printf("Specific Java version not found on system: '%s'\n", cfg->jva_vrs);
@@ -300,6 +306,7 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     size_t llen = 0;
     unsigned char *links = https_get(BDS_URL, &llen);
+
     if (links)
     {
       char *server_url = find_bedrock_url((char *)links, type, check_vers, sizeof(check_vers));
@@ -346,7 +353,7 @@ void test_all_conf(const char *arg)
 
   struct dirent *entry;
 
-  while ((entry = readdir(dir)) != NULL) 
+  while ((entry = readdir(dir)) != NULL)
   {
     if (entry->d_name[0] == '.') continue;
     

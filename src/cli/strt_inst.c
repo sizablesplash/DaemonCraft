@@ -349,8 +349,6 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
   if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
   {
-    struct stat st;
-
     char *args[] = { cfg->jva_vrs, cfg->min, cfg->max, "-jar", cfg->exec, "nogui", NULL };
 
     printf("Execute command: '%s %s %s %s %s %s'\n", args[0], args[1], args[2], args[3], args[4], args[5]);
