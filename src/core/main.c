@@ -288,6 +288,30 @@ int main(int argc, char *argv[])
 
                 return -1;
               }
+              
+              if (argc <= 9 && strcmp(argv[6], "vanilla") != 0 && strcmp(argv[6], "Vanilla") != 0)
+              {
+                printf("Mod loader: '%s' Needs loader version & installer version\n", argv[6]);
+//                return -1;
+              }
+
+              else if (argc >= 11 && strcmp(argv[6], "vanilla") != 0 && strcmp(argv[6], "Vanilla") != 0)
+              {
+                /*
+                if (argc >= 12 && strcmp(argv[11], "-y") == 0)
+                {
+                  if (write_conf(inst_path, argv[3], "java", argv[5], argv[6], argv[7], argv[8], argv[9], argc) != 0)
+                  {
+                    printf("Failed to create instance '%s'\n", argv[3]);
+                    return -1;
+                  }
+
+                  else printf("Sucessfully created instance '%s'\n", argv[3]);
+
+                  return 0;
+                }
+                */
+              }
 
               if (argc >= 10 && strcmp(argv[9], "-y") == 0)
               {
@@ -302,21 +326,41 @@ int main(int argc, char *argv[])
                 return 0;
               }
 
-              printf
-              (
-                "Config read:\n\n"
+              if (strcmp(argv[6], "vanilla") == 0 || strcmp(argv[6], "Vanilla") == 0)
+              {
+                printf
+                (
+                  "Config read:\n\n"
 
-                "  Name: '%s'\n"
-                "  Edition: 'java'\n"
-                "  Version: '%s'\n"
-                "  mod loader: '%s'\n"
-                "  Minimum ram: '%s'\n"
-                "  Maximum ram: '%s'\n"
+                  "  Name: '%s'\n"
+                  "  Edition: 'java'\n"
+                  "  Version: '%s'\n"
+                  "  mod loader: '%s'\n"
+                  "  Minimum ram: '%s'\n"
+                  "  Maximum ram: '%s'\n",
+                  argv[3], argv[5], argv[6], argv[7], argv[8]
+                );
+              }
 
-                "\nPress enter if this looks correct or enter 'q' to exit: ",
-                argv[3], argv[5], argv[6], argv[7], argv[8]
-              );
+              else
+              {
+                printf
+                (
+                  "Config read:\n\n"
 
+                  "  Name: '%s'\n"
+                  "  Edition: 'java'\n"
+                  "  Version: '%s'\n"
+                  "  mod loader: '%s'\n"
+                  "  loader version: ''\n"
+                  "  loader installer: ''\n"
+                  "  Minimum ram: '%s'\n"
+                  "  Maximum ram: '%s'\n",
+                  argv[3], argv[5], argv[6], argv[7], argv[8]
+                );
+              }
+
+              printf("\nPress enter if this looks correct or enter 'q' to exit: ");
               char c;
               scanf("%c", &c);
 

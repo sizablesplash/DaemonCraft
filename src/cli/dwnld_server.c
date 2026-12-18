@@ -531,7 +531,7 @@ static int install_fabric(const char *root, const char *mc)
 
   if (!lj || !ij)
   {
-    fprintf(stderr, "failed to fetch Fabric version lists\n");
+    printf("failed to fetch Fabric version lists\n");
     goto out;
   }
 
@@ -540,7 +540,7 @@ static int install_fabric(const char *root, const char *mc)
 
   if (!loader || !installer)
   {
-    fprintf(stderr, "no stable Fabric loader/installer found\n");
+    printf("no stable Fabric loader/installer found\n");
     goto out;
   }
 
@@ -552,7 +552,7 @@ static int install_fabric(const char *root, const char *mc)
 
   if (fetch_to(url, path) != 0)
   {
-    fprintf(stderr, "Fabric download failed (does %s exist for Fabric?)\n", mc);
+    printf("Fabric download failed (does %s exist for Fabric?)\n", mc);
     goto out;
   }
 
@@ -580,7 +580,7 @@ static int install_paper(const char *root, const char *mc)
 
   if (!body)
   {
-    fprintf(stderr, "failed to query Paper for %s\n", mc);
+    printf("failed to query Paper for %s\n", mc);
     goto out;
   }
 
@@ -594,7 +594,7 @@ static int install_paper(const char *root, const char *mc)
 
   if (!jar_url)
   {
-    fprintf(stderr, "no server download in Paper response\n");
+    printf("no server download in Paper response\n");
     goto out;
   }
 
@@ -624,7 +624,7 @@ static int install_forge(const char *root, const char *mc)
 
   if (!promos)
   {
-    fprintf(stderr, "failed to fetch Forge promotions\n");
+    printf("failed to fetch Forge promotions\n");
     goto out;
   }
 
@@ -639,7 +639,7 @@ static int install_forge(const char *root, const char *mc)
 
   if (!forge)
   {
-    fprintf(stderr, "no Forge build listed for Minecraft %s\n", mc);
+    printf("no Forge build listed for Minecraft %s\n", mc);
     goto out;
   }
 
@@ -684,7 +684,7 @@ static int install_neoforge(const char *root, const char *mc)
 
   if (!meta)
   {
-    fprintf(stderr, "failed to fetch NeoForge metadata\n");
+    printf("failed to fetch NeoForge metadata\n");
     goto out;
   }
 
@@ -692,7 +692,7 @@ static int install_neoforge(const char *root, const char *mc)
 
   if (!neo)
   {
-    fprintf(stderr, "no NeoForge build found for Minecraft %s (prefix %s)\n", mc, prefix);
+    printf("no NeoForge build found for Minecraft %s (prefix %s)\n", mc, prefix);
     goto out;
   }
 
@@ -706,7 +706,7 @@ static int install_neoforge(const char *root, const char *mc)
 
   if (run_cmd(root, argv) != 0)
   {
-    fprintf(stderr, "NeoForge installer failed\n");
+    printf("NeoForge installer failed\n");
     goto out;
   }
 
@@ -731,7 +731,7 @@ static int install_quilt(const char *root, const char *mc)
 
   if (!meta)
   {
-    fprintf(stderr, "failed to fetch Quilt metadata\n");
+    printf( "failed to fetch Quilt metadata\n");
     goto out;
   }
 
@@ -739,7 +739,7 @@ static int install_quilt(const char *root, const char *mc)
 
   if (!inst)
   {
-    fprintf(stderr, "no Quilt installer release found\n");
+    printf("no Quilt installer release found\n");
     goto out;
   }
 
@@ -757,7 +757,7 @@ static int install_quilt(const char *root, const char *mc)
 
   if (run_cmd(root, argv) != 0)
   {
-    fprintf(stderr, "Quilt installer failed\n");
+    printf("Quilt installer failed\n");
     goto out;
   }
 
@@ -777,7 +777,7 @@ static int install_spigot(const char *root, const char *mc)
 
   if (run_cmd(root, git) != 0)
   {
-    fprintf(stderr, "Spigot needs git installed (BuildTools uses it)\n");
+    printf( "Spigot needs git installed (BuildTools uses it)\n");
     return -1;
   }
 
@@ -792,7 +792,7 @@ static int install_spigot(const char *root, const char *mc)
 
   if (run_cmd(root, argv) != 0)
   {
-    fprintf(stderr, "BuildTools failed\n");
+    printf("BuildTools failed\n");
     return -1;
   }
 
@@ -803,7 +803,7 @@ int install_modloader(const char *root, const char *mod, const char *mc)
 {
   if (!valid_ver(mc))
   {
-    fprintf(stderr, "invalid Minecraft version '%s'\n", mc ? mc : "");
+    printf( "invalid Minecraft version '%s'\n", mc ? mc : "");
     return -1;
   }
 
@@ -821,7 +821,7 @@ int install_modloader(const char *root, const char *mod, const char *mc)
 
   else
   {
-    fprintf(stderr, "Unknown mod loader: '%s'\n", mod);
+    printf("Unknown mod loader: '%s'\n", mod);
     return -1;
   }
 }

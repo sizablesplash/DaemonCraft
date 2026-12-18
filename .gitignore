@@ -13,6 +13,7 @@ src/web/daemoncraft/instances/example/*
 src/web/daemoncraft/instances/test/
 
 Makefile
+*.log
 
 daemoncraft-pkg/usr/sbin/daemoncraft
 
