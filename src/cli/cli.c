@@ -95,6 +95,7 @@ void cli(void)
         "  'create [inst_name]'   Walks you through creating an instance. Run '--create -h' for help\n"
         "  'delete [inst_name]'   Deletes an instance\n"
         "  'update [inst_name]'   Updates an instance\n"
+        "  'config [inst_name]'   Change an instance config easily\n"
 
         "\n"
       );
@@ -220,7 +221,6 @@ void cli(void)
             );
 
             continue;
-            TODO2:  // add something that can properly do it
           }
 
           if (argc >= 8 && strcmp(argv[7], "-y") == 0)
@@ -283,7 +283,6 @@ void cli(void)
             );
 
             continue;
-            TODO3:  // add something that can properly do it
           }
 
           if (argc >= 5 && strcmp(argv[4], "-y") == 0)
@@ -487,6 +486,25 @@ void cli(void)
       }
 
       if (update_inst(argv[1], inst_path) != 0) continue;
+
+      else continue;
+    }
+
+    else if (strcmp(argv[0], "config") == 0)
+    {
+      if (argc <= 2)
+      {
+        printf("Instance name not specified\n");
+        continue;
+      }
+
+      if (stat(inst_path, &st) != 0)
+      {
+        printf("Instance '%s' does not exist\n", argv[1]);
+        continue;
+      }
+
+      if (edit_conf(argv[1], inst_path) != 0) continue;
 
       else continue;
     }

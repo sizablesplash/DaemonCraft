@@ -162,6 +162,7 @@ int main(int argc, char *argv[])
             "  '--create [inst_name]'   Walks you through creating an instance. Run '--create -h' for help\n"
             "  '--delete [inst_name]'   Deletes an instance\n"
             "  '--update [inst_name]'   Updates an instance\n"
+            "  '--config [inst_name]'   Easily change a config option with an instance\n"
 
             "\n"
           );
@@ -286,7 +287,6 @@ int main(int argc, char *argv[])
                 );
 
                 return -1;
-                TODO2:  // add something that can properly do it
               }
 
               if (argc >= 10 && strcmp(argv[9], "-y") == 0)
@@ -349,7 +349,6 @@ int main(int argc, char *argv[])
                 );
 
                 return -1;
-                TODO3:  // add something that can properly do it
               }
 
               if (argc >= 7 && strcmp(argv[6], "-y") == 0)
@@ -558,9 +557,28 @@ int main(int argc, char *argv[])
           else return 0;
         }
 
+        else if (strcmp(argv[2], "--config") == 0)
+        {
+          if (argc <= 3)
+          {
+            printf("Instance name not specified\n");
+            return -1;
+          }
+
+          if (stat(inst_path, &st) != 0)
+          {
+            printf("Instance '%s' does not exist\n", argv[3]);
+            return -1;
+          }
+
+          if (edit_conf(argv[3], inst_path) != 0) return -1;
+
+          else return 0;
+        }
+
         else
         {
-          printf("Unknown directive '%s %s %s'\n", argv[0], argv[1], argv[2]);
+          printf("Unknown directive '%s'\n", argv[2]);
           return -1;
         }
       }
@@ -568,7 +586,7 @@ int main(int argc, char *argv[])
 
     else
     {
-      printf("Unknown directive: '%s %s'\n", argv[0], argv[1]);
+      printf("Unknown directive: '%s'\n", argv[1]);
       return -1;
     }
   }
