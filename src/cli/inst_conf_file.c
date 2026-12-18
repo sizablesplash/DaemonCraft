@@ -168,6 +168,37 @@ void list_conf(inst_conf *cfg)
   }
 }
 
+void bds_vers_check(char *check_vers, size_t buf, inst_conf *cfg)
+{
+  const char *type =
+  (
+    strcmp(cfg->ver, "preview") == 0
+  )? "serverBedrockPreviewLinux": "serverBedrockLinux";
+
+  size_t llen = 0;
+  unsigned char *links = https_get(BDS_URL, &llen);
+
+  if (links)
+  {
+    char *server_url = find_bedrock_url((char *)links, type, check_vers, buf);
+    
+    if (server_url)
+    {
+      /*
+      printf
+      (
+        "Config shows: '%s %s'\n"
+        "URL shows: '%s'\n",
+        cfg->ver, cfg->bds_vers,
+        check_vers
+      );
+      */
+
+      printf("\n");
+    }
+  }
+}
+
 int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 {
   struct stat st;
@@ -289,58 +320,32 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
   else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
   {
-//    printf("WARNING: Currently no known potential faults Bedrock specific\n");
-
     char check_vers[128];
+    
+    bds_vers_check(check_vers, sizeof(check_vers), cfg);
 
-    const char *type =
-    (
-      strcmp(cfg->ver, "preview") == 0
-    )? "serverBedrockPreviewLinux": "serverBedrockLinux";
-
-    size_t llen = 0;
-    unsigned char *links = https_get(BDS_URL, &llen);
-
-    if (links)
+    if (strcmp(cfg->bds_vers, check_vers) < 0)
     {
-      char *server_url = find_bedrock_url((char *)links, type, check_vers, sizeof(check_vers));
-      
-      if (server_url)
-      {
-        /*
-        printf
-        (
-          "Config shows: '%s %s'\n"
-          "URL shows: '%s'\n",
-          cfg->ver, cfg->bds_vers,
-          check_vers
-        );
-        */
+      printf
+      (
+        "WARNING: Server needs to be updated\n\n"
 
-        if (strcmp(cfg->bds_vers, check_vers) < 0)
-        {
-          printf
-          (
-            "WARNING: Server needs to be updated\n\n"
+        "Current server version: '%s'\n"
+        "Latest BDS version: '%s'\n",
+        cfg->ver, check_vers
+      );
+    }
 
-            "Current server version: '%s'\n"
-            "Latest BDS version: '%s'\n",
-            cfg->ver, check_vers
-          );
-        }
+    else if (strcmp(cfg->bds_vers, check_vers) > 0)
+    {
+      printf
+      (
+        "WARNING: Current BDS version is newer than latest BDS version:\n\n"
 
-        else if (strcmp(cfg->bds_vers, check_vers) > 0)
-        {
-          printf
-          (
-            "WARNING: Current BDS version is newer than latest BDS version:\n\n"
-
-            "Current BDS version: '%s'\n"
-            "Latest BDS version: '%s'\n",
-            cfg->bds_vers, check_vers
-          );
-        }
-      }
+        "Current BDS version: '%s'\n"
+        "Latest BDS version: '%s'\n",
+        cfg->bds_vers, check_vers
+      );
     }
   }
 

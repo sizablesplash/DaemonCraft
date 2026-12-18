@@ -155,11 +155,13 @@ int main(int argc, char *argv[])
 
             "\n"
 
+            "  '--list'                 Lists instances and their status\n"
             "  '--start [inst_name]'    Starts an instance\n"
             "  '--stop [inst_name]'     Stops an active instance\n"
             "  '--resume [inst_name]'   Allows you to resume the active console of an instance\n"
             "  '--create [inst_name]'   Walks you through creating an instance. Run '--create -h' for help\n"
             "  '--delete [inst_name]'   Deletes an instance\n"
+            "  '--update [inst_name]'   Updates an instance\n"
 
             "\n"
           );
@@ -228,7 +230,7 @@ int main(int argc, char *argv[])
             (
               "DaemonCraft instance creator helper:\n\n"
 
-              "  Creating a Java instance: 'sudo %s %s %s [instance name] java [version number] [mod loader (or 'vanilla' for a vanilla server)] [minimum ram] [maximum ram]'\n"
+              "  Creating a Java instance: 'sudo %s %s %s [instance name] java [version number] [mod loader (or 'vanilla' for a vanilla server)] [minimum ram (MB)] [maximum ram (MB)]'\n"
               
               "\n"
               
@@ -279,7 +281,7 @@ int main(int argc, char *argv[])
                 printf
                 (
                   "Missing or invalid directives\n"
-                  "What you entered: 'sudo %s %s %s %s %s'\n",
+                  "Example command: 'sudo %s %s %s %s %s 26.4 vanilla 2000 4000'\n",
                   argv[0], argv[1], argv[2], argv[3], argv[4]
                 );
 
@@ -342,7 +344,7 @@ int main(int argc, char *argv[])
                 printf
                 (
                   "Missing or invalid directives\n"
-                  "What you entered: 'sudo %s %s %s %s %s'\n",
+                  "Example command: 'sudo %s %s %s %s %s latest'\n",
                   argv[0], argv[1], argv[2], argv[3], argv[4]
                 );
 
@@ -535,6 +537,25 @@ int main(int argc, char *argv[])
         {
           list_insts();
           return 0;
+        }
+
+        else if (strcmp(argv[2], "--update") == 0)
+        {
+          if (argc == 3)
+          {
+            printf("Instance name not specified\n");
+            return -1;
+          }
+
+          if (stat(inst_path, &st) != 0)
+          {
+            printf("Instance '%s' does not exist\n", argv[3]);
+            return -1;
+          }
+
+          if (update_inst(argv[3], inst_path) != 0) return -1;
+
+          else return 0;
         }
 
         else

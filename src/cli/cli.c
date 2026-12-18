@@ -88,11 +88,13 @@ void cli(void)
 
         "\n"
 
+        "  'list'                 Lists instances and their status\n"
         "  'start [inst_name]'    Starts an instance\n"
         "  'stop [inst_name]'     Stops an active instance\n"
         "  'resume [inst_name]'   Allows you to resume the active console of an instance\n"
-        "  'create [inst_name]'   Walks you through creating an instance. Run 'create -h' for help.\n"
+        "  'create [inst_name]'   Walks you through creating an instance. Run '--create -h' for help\n"
         "  'delete [inst_name]'   Deletes an instance\n"
+        "  'update [inst_name]'   Updates an instance\n"
 
         "\n"
       );
@@ -213,7 +215,7 @@ void cli(void)
             printf
             (
               "Missing or invalid directives\n"
-              "What you entered: '%s %s %s'\n",
+              "Example command: '%s %s %s 26.4 vanilla 2000 4000'\n",
               argv[0], argv[1], argv[2]
             );
 
@@ -276,8 +278,8 @@ void cli(void)
             printf
             (
               "Missing or invalid directives\n"
-              "What you entered: 'sudo %s %s'\n",
-              argv[0], argv[1]
+              "Example command: '%s %s %s latest'\n",
+              argv[0], argv[1], argv[2]
             );
 
             continue;
@@ -304,6 +306,7 @@ void cli(void)
             "  Name: '%s'\n"
             "  Edition: 'bedrock'\n"
             "  Version: '%s'\n"
+
             "\nPress enter if this looks correct or enter 'q' to exit: ",
             argv[1], argv[3]
           );
@@ -467,6 +470,25 @@ void cli(void)
     {
       list_insts();
       continue;
+    }
+
+    else if (strcmp(argv[0], "update") == 0)
+    {
+      if (argc == 1)
+      {
+        printf("Instance name not specified\n");
+        continue;
+      }
+
+      if (stat(inst_path, &st) != 0)
+      {
+        printf("Instance '%s' does not exist\n", argv[1]);
+        continue;
+      }
+
+      if (update_inst(argv[1], inst_path) != 0) continue;
+
+      else continue;
     }
 
     else

@@ -1,0 +1,44 @@
+#include <stdio.h>
+
+typedef struct
+{
+  char name[1024];
+
+  char edit[64];
+  char ver[1024];
+  char mod[128];
+  char min[64];
+  char max[64];
+
+  char mod_vers[512];
+  char mod_installer[512];
+
+  char bds_vers[128];
+
+  char exec[512];
+  char jva_vrs[512];
+  char nogui[256];
+
+  char on_boot[64];
+
+} inst_conf;
+
+int write_conf
+(
+  const char *inst_root,
+  const char *inst_name,
+  const char *edition,
+  char *version,
+  char *mod,
+  char *min,
+  char *max,
+  const char *bypass,
+  int argc
+);
+int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg);
+void list_conf(inst_conf *cfg);
+int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg);
+int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg);
+void bds_vers_check(char *check_vers, size_t buf, inst_conf *cfg);
+int update_inst(const char *inst_name, const char *inst_path);
+void test_all_conf(const char *arg);
