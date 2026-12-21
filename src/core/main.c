@@ -609,13 +609,13 @@ int main(int argc, char *argv[])
             return -1;
           }
 
-          if (stat(inst_path, &st) != 0)
+          if (strcmp(argv[3], "-h") != 0 && stat(inst_path, &st) != 0)
           {
             printf("Instance '%s' does not exist\n", argv[3]);
             return -1;
           }
 
-          if (edit_conf(argv[3], inst_path) != 0) return -1;
+          if (edit_conf(argv[3], inst_path, argv, argc) != 0) return -1;
 
           else return 0;
         }

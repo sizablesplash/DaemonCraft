@@ -84,11 +84,11 @@ int dmncrf_daemon(void)
   }
 
   closedir(dir);
-
+/*
   while(1)
   {
     TODO: // put smth here for the API
   }
-
+*/
   return 0;
 }

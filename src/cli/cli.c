@@ -504,7 +504,7 @@ void cli(void)
         continue;
       }
 
-      if (edit_conf(argv[1], inst_path) != 0) continue;
+      if (edit_conf(argv[1], inst_path, argv, argc) != 0) continue;
 
       else continue;
     }

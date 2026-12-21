@@ -29,7 +29,7 @@ static int split_url(const char *url, char **host, char **path)
   return (*host && *path) ? 0 : -1;
 }
 
-unsigned char *https_get(const char *url, size_t *out_len)
+static unsigned char *https_get_once(const char *url, size_t *out_len, char *loc, size_t locsz)
 {
   char *host = NULL, *path = NULL;
   SSL_CTX *ctx = NULL;
@@ -111,6 +111,31 @@ unsigned char *https_get(const char *url, size_t *out_len)
   buf[len] = '\0';
 
   char *eol = strstr((char *)buf, "\r\n");
+  int code = 0;
+
+  if (eol) sscanf((char *)buf, "HTTP/%*s %d", &code);
+
+  if (code >= 300 && code < 400 && loc)
+  {
+    char *l = strcasestr((char *)buf, "\r\nLocation:");
+
+    if (l)
+    {
+      l += strlen("\r\nLocation:");
+
+      while (*l == ' ') l++;
+
+      size_t k = strcspn(l, "\r\n");
+
+      if (k < locsz)
+      {
+        memcpy(loc, l, k);
+        loc[k] = '\0';
+      }
+    }
+
+    goto done;
+  }
 
   if (!eol || !memmem(buf, (size_t)(eol - (char *)buf), " 200", 4))
   {
@@ -150,6 +175,41 @@ done:
   BIO_free_all(bio);
   SSL_CTX_free(ctx);
   return body;
+}
+
+unsigned char *https_get(const char *url, size_t *out_len)
+{
+  char cur[2048], loc[2048];
+  snprintf(cur, sizeof cur, "%s", url);
+
+  for (int hop = 0; hop < 5; hop++)
+  {
+    loc[0] = '\0';
+    unsigned char *r = https_get_once(cur, out_len, loc, sizeof loc);
+
+    if (r || !loc[0]) return r;
+
+    if (loc[0] == '/')
+    {
+      char *h = NULL, *p = NULL;
+
+      if (split_url(cur, &h, &p) != 0)
+      {
+        free(h);
+        free(p);
+        return NULL;
+      }
+
+      snprintf(cur, sizeof cur, "https://%s%s", h, loc);
+      free(h);
+      free(p);
+    }
+
+    else snprintf(cur, sizeof cur, "%s", loc);
+  }
+
+  printf("too many redirects\n");
+  return NULL;
 }
 
 static const char *skip_ws(const char *p)
@@ -653,7 +713,16 @@ static int install_forge(const char *root, const char *mc)
 
   if (run_cmd(root, argv) != 0)
   {
-    fprintf(stderr, "Forge installer failed\n");
+    printf("Forge installer failed\n");
+    goto out;
+  }
+
+  char libs[1024];
+  snprintf(libs, sizeof libs, "%s/libraries", root);
+
+  if (access(libs, F_OK) != 0)
+  {
+    printf("Forge installer produced no libraries folder\n");
     goto out;
   }
 
@@ -668,6 +737,9 @@ out:
 
 static int install_neoforge(const char *root, const char *mc)
 {
+  printf("Not supported yet due to bugs\n");
+  return -1;
+
   int rc = -1;
   char prefix[64], url[512], path[1024];
   char *neo = NULL;
@@ -710,6 +782,15 @@ static int install_neoforge(const char *root, const char *mc)
     goto out;
   }
 
+  char libs[1024];
+  snprintf(libs, sizeof libs, "%s/libraries", root);
+
+  if (access(libs, F_OK) != 0)
+  {
+    printf("NeoForge installer produced no libraries folder\n");
+    goto out;
+  }
+
   unlink(path);
   rc = 0;
 
@@ -717,10 +798,17 @@ out:
   free(meta);
   free(neo);
   return rc;
+
+
+
+  TODO: // fix
 }
 
 static int install_quilt(const char *root, const char *mc)
 {
+  printf("Not supported yet due to bugs\n");
+  return -1;
+
   int rc = -1;
   char url[512], path[1024];
   char *inst = NULL;
@@ -761,6 +849,15 @@ static int install_quilt(const char *root, const char *mc)
     goto out;
   }
 
+  char launch[1024];
+  snprintf(launch, sizeof launch, "%s/quilt-server-launch.jar", root);
+
+  if (access(launch, F_OK) != 0)
+  {
+    printf("Quilt installer produced no launch jar (is %s supported by Quilt yet?)\n", mc);
+    goto out;
+  }
+
   unlink(path);
   rc = 0;
 
@@ -768,10 +865,16 @@ out:
   free(meta);
   free(inst);
   return rc;
+
+
+  TODO: // fix
 }
 
 static int install_spigot(const char *root, const char *mc)
 {
+  printf("Not supported yet due to bugs\n");
+  return -1;
+
   char path[1024];
   char *git[] ={ "git", "--version", NULL };
 
@@ -797,6 +900,9 @@ static int install_spigot(const char *root, const char *mc)
   }
 
   return 0;
+
+
+  TODO: // fix
 }
 
 int install_modloader(const char *root, const char *mod, const char *mc)
