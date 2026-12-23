@@ -19,8 +19,8 @@ echo ""
 echo "HEY DUMMY! DID YOU CHANGE THE LOCATIONS IN THE MAIN HEADER?!?!?!?!?!"
 echo ""
 
-echo "dpkg-deb --build daemoncraft-pkg daemoncraft_0.1.3_amd64.deb"
-echo "mv daemoncraft_0.1.3_amd64.deb /var/www/repos/daemoncraft/pool/main/"
+echo "dpkg-deb --build daemoncraft-pkg daemoncraft_0.2.0_amd64.deb"
+echo "mv daemoncraft_0.2.0_amd64.deb /var/www/repos/daemoncraft/pool/main/"
 
 echo "bash /var/www/repos/update-all.sh"
 echo ""

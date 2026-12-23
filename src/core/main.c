@@ -560,6 +560,8 @@ int main(int argc, char *argv[])
       }
     }
 
+    else if (strcmp(argv[1], "-v") == 0) printf("DaemonCraft version: v%s\n", DMNCRFT_VERS);
+
     else
     {
       printf("Unknown directive: '%s'\n", argv[1]);
