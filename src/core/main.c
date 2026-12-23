@@ -30,101 +30,9 @@ int main(int argc, char *argv[])
 
     else if (strcmp(argv[1], "-s") == 0)
     {
-      if (argc >= 4 && strcmp(argv[2], "--daemon") == 0)
-      {
-        if (dmncrf_daemon() != 0)
-        {
-          printf("Failed to start Daemon\n");
-        }
+      if (dmncrf_daemon(argc, argv) != 0) return -1;
 
-        if (strcmp(argv[3], "--nginx") == 0)
-        {
-          if (ngx_dmncrft_branch(1, argv) != 0)
-          {
-            printf("Failed to start NGINX DaemonCraft branch\n");
-            return -1;
-          }
-        }
-
-        else if (strcmp(argv[3], "--spyderfly") == 0)
-        {
-          if (spydrfly() != 0)
-          {
-            printf("Failed to start DaemonCraft SpyderFly branch\n");
-            return -1;
-          }
-        }
-        
-        else
-        {
-          printf("Unkown argument: '%s'\n", argv[3]);
-          return -1;
-        }
-      }
-
-      else if (argc == 3 && strcmp(argv[2], "--daemon") == 0)
-      {
-        if (dmncrf_daemon() != 0)
-        {
-          printf("Failed to start Daemon\n");
-          return -1;
-        }
-      }
-
-      else if (argc >= 3 && strcmp(argv[2], "--nginx") == 0)
-      {
-        if (argc >= 4 && strcmp(argv[3], "-v") == 0)
-        {
-          printf("NGINX DameonCraft branch version: %s\n", NGINX_VERSION);
-          return 0;
-        }
-
-        if (ngx_dmncrft_branch(1, argv) != 0)
-        {
-          printf("Failed to start NGINX DaemonCraft branch\n");
-          return -1;
-        }
-      }
-
-      else if (argc >= 3 && strcmp(argv[2], "--spyderfly") == 0)
-      {
-        if (argc >= 4 && strcmp(argv[3], "-v") == 0)
-        {
-          printf("SpyderFly DaemonCraft branch version: %s\n", SPYDRFLY_VERSION);
-          return 0;
-        }
-
-        if (spydrfly() != 0)
-        {
-          printf("Failed to start SpyderFly DameonCraft branch\n");
-          return -1;
-        }
-      }
-
-      else if (argc >= 3 && strcmp(argv[2], "-h") == 0)
-      {
-        printf
-        (
-          "DaemonCraft Daemon System:\n\n"
-
-          "  '--nginx'        Starts the DaemonCraft NGINX branch\n"
-          "  '--spyderfly'    Starts the DaemonCraft SpyderFly branch\n"
-          "  '--daemon'       Main daemon intended for startup\n"
-        );
-      }
-
-      else if (argc >= 3)
-      {
-        printf("Unkown argument: '%s'\n", argv[2]);
-        return -1;
-      }
-
-      else
-      {
-        printf("DaemonCraft Daemon system. Run 'sudo %s %s -h'\n", argv[0], argv[1]);
-      }
-
-      return 0;
+      else return 0;
     }
 
     else if (strcmp(argv[1], "-m") == 0)
@@ -518,13 +426,27 @@ int main(int argc, char *argv[])
 
           if (inst_conf_file(argv[3], inst_path, &cfg) != 0) return -1;
 
-          if (strt_inst(argv[3], inst_path, &cfg) < 0)
+          if (argc >= 5)
           {
-            printf("Failed to start instance '%s'\n", argv[3]);
-            return -1;
+            if (strt_inst(argv[3], inst_path, &cfg, argv[4]) < 0)
+            {
+              printf("Failed to start instance '%s'\n", argv[3]);
+              return -1;
+            }
+
+            else printf("Sucessfully started instance '%s'\n", argv[3]);
           }
 
-          else printf("Sucessfully started instance '%s'\n", argv[3]);
+          else
+          {
+            if (strt_inst(argv[3], inst_path, &cfg, "placeholder") < 0)
+            {
+              printf("Failed to start instance '%s'\n", argv[3]);
+              return -1;
+            }
+
+            else printf("Sucessfully started instance '%s'\n", argv[3]);
+          }
 
           return 0;
         }

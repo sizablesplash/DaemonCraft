@@ -408,13 +408,27 @@ void cli(void)
 
       if (inst_conf_file(argv[1], inst_path, &cfg) != 0) continue;
 
-      if (strt_inst(argv[1], inst_path, &cfg) < 0)
+      if (argc >= 3)
       {
-        printf("Failed to start instance '%s'\n", argv[1]);
-        continue;
+        if (strt_inst(argv[1], inst_path, &cfg, argv[2]) < 0)
+        {
+          printf("Failed to start instance '%s'\n", argv[1]);
+          continue;
+        }
+
+        else printf("Sucessfully started instance '%s'\n", argv[1]);
       }
 
-      else printf("Sucessfully started instance '%s'\n", argv[1]);
+      else
+      {
+        if (strt_inst(argv[1], inst_path, &cfg, "placeholder") < 0)
+        {
+          printf("Failed to start instance '%s'\n", argv[1]);
+          continue;
+        }
+
+        else printf("Sucessfully started instance '%s'\n", argv[1]);
+      }
 
       continue;
     }

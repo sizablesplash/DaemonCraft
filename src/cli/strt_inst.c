@@ -327,7 +327,7 @@ pid_t launch_instance(const char *name, const char *dir, char *const argv[])
 
 
 
-int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg)
+int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, const char *console)
 {
   char inst_pid[1024];
   snprintf(inst_pid, sizeof(inst_pid), "%s/%s.pid", inst_path, inst_name);
@@ -374,11 +374,20 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg)
       fclose(fp);
     }
 
-    char c;
-//    printf("Would you like to enter the instance console? y/n: ");
-//    scanf("%c", &c);
+    if (strcmp(console, "-y") == 0)
+    {
+      if (resume_inst(inst_name, inst_path) != 0) return -1;
 
-    if (c == 'y' || c == 'Y')
+      else return (int)pid;
+    }
+
+    else if (strcmp(console, "-n") == 0) return (int)pid;
+
+    char c[10];
+    printf("Would you like to enter the instance console? y/n: ");
+    fgets(c, sizeof(c), stdin);
+
+    if ((strcmp(c, "y") || strcmp(c, "Y")) == 0)
     {
       if (resume_inst(inst_name, inst_path) != 0) return -1;
     }
@@ -415,11 +424,20 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg)
       fclose(fp);
     }
 
-    char c;
-//    printf("Would you like to enter the instance console? y/n: ");
-//    scanf("%c", &c);
+    if (strcmp(console, "-y") == 0)
+    {
+      if (resume_inst(inst_name, inst_path) != 0) return -1;
 
-    if (c == 'y' || c == 'Y')
+      else return (int)pid;
+    }
+
+    else if (strcmp(console, "-n") == 0) return (int)pid;
+
+    char c[10];
+    printf("Would you like to enter the instance console? y/n: ");
+    fgets(c, sizeof(c), stdin);
+
+    if ((strcmp(c, "y") || strcmp(c, "Y")) == 0)
     {
       if (resume_inst(inst_name, inst_path) != 0) return -1;
     }

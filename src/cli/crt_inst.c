@@ -262,7 +262,7 @@ int write_conf
 
       if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
 
-      if (strt_inst(inst_name, inst_root, &cfg) < 0)
+      if (strt_inst(inst_name, inst_root, &cfg, "placeholder") < 0)
       {
         printf("Failed to start instance '%s'\n", inst_name);
         return -1;
@@ -282,7 +282,7 @@ int write_conf
 
       if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
 
-      if (strt_inst(inst_name, inst_root, &cfg) < 0)
+      if (strt_inst(inst_name, inst_root, &cfg, "placeholder") < 0)
       {
         printf("Failed to start instance '%s'\n", inst_name);
         return -1;
@@ -336,7 +336,7 @@ int write_conf
 
         if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
 
-        if (strt_inst(inst_name, inst_root, &cfg) < 0)
+        if (strt_inst(inst_name, inst_root, &cfg, "placeholder") < 0)
         {
           printf("Failed to start instance '%s'", inst_name);
           return -1;
@@ -349,7 +349,7 @@ int write_conf
       {
         if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
 
-        if (strt_inst(inst_name, inst_root, &cfg) < 0)
+        if (strt_inst(inst_name, inst_root, &cfg, "placeholder") < 0)
         {
           printf("Failed to start instance '%s'\n", inst_name);
           return -1;

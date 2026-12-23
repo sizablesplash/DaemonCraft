@@ -35,7 +35,7 @@ int write_conf
   const char *bypass,
   int argc
 );
-int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg);
+int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, const char *console);
 void list_conf(inst_conf *cfg);
 int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg);
 int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg);

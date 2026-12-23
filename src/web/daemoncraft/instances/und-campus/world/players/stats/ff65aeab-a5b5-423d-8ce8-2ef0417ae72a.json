@@ -1,0 +1,27 @@
+{
+  "stats": {
+    "minecraft:custom": {
+      "minecraft:sprint_one_cm": 24,
+      "minecraft:time_since_rest": 26065,
+      "minecraft:walk_one_cm": 4907,
+      "minecraft:total_world_time": 26065,
+      "minecraft:leave_game": 15,
+      "minecraft:fly_one_cm": 36763,
+      "minecraft:crouch_one_cm": 8,
+      "minecraft:sneak_time": 26,
+      "minecraft:play_time": 26065,
+      "minecraft:jump": 10,
+      "minecraft:time_since_death": 26065
+    },
+    "minecraft:used": {
+      "minecraft:smooth_sandstone": 4,
+      "minecraft:oak_sign": 6,
+      "minecraft:bricks": 4,
+      "minecraft:glass_pane": 16,
+      "minecraft:smooth_sandstone_stairs": 12,
+      "minecraft:map": 1,
+      "minecraft:iron_door": 6
+    }
+  },
+  "DataVersion": 4903
+}
