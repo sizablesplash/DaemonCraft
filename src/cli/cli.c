@@ -53,6 +53,7 @@ void cli(void)
     char cmd[1024];
     char *argv[32];
     printf("\033[96m>>> \033[0m");
+
     if (fgets(cmd, sizeof(cmd), stdin) == NULL)
     {
       printf("\n\nExiting now...\n\n");
@@ -423,6 +424,15 @@ void cli(void)
       if (argc == 1)
       {
         printf("Instance name not specified\n");
+        continue;
+      }
+
+      if (strcmp(argv[1], "--all") == 0)
+      {
+        printf("Stopping all instances...\n");
+
+        stop_all();
+
         continue;
       }
 

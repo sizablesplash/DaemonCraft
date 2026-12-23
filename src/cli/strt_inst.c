@@ -375,8 +375,8 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg)
     }
 
     char c;
-    printf("Would you like to enter the instance console? y/n: ");
-    scanf("%c", &c);
+//    printf("Would you like to enter the instance console? y/n: ");
+//    scanf("%c", &c);
 
     if (c == 'y' || c == 'Y')
     {
@@ -416,8 +416,8 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg)
     }
 
     char c;
-    printf("Would you like to enter the instance console? y/n: ");
-    scanf("%c", &c);
+//    printf("Would you like to enter the instance console? y/n: ");
+//    scanf("%c", &c);
 
     if (c == 'y' || c == 'Y')
     {
@@ -433,5 +433,5 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg)
     return -1;
   }
 
-  return 0;
+  return -1;
 }

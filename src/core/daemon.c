@@ -29,6 +29,8 @@ int dmncrf_daemon(void)
     snprintf(inst_name, sizeof(inst_name), "%s", entry->d_name);
     snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, inst_name);
 
+    printf("Instance '%s'\n", inst_name);
+
     if (stat(inst_path, &st) != 0 || !S_ISDIR(st.st_mode))
     {
       continue;
@@ -48,6 +50,7 @@ int dmncrf_daemon(void)
 
       if (kill((pid_t)pid_val, 0) == 0 || errno == EPERM)
       {
+        printf("Instance '%s' is currently active\n", inst_name);
         continue;
       }
 
@@ -57,8 +60,17 @@ int dmncrf_daemon(void)
 
         if (strcmp(cfg.on_boot, "start") == 0)
         {
-          if (strt_inst(inst_name, inst_path, &cfg) != 0) continue;
+          if (strt_inst(inst_name, inst_path, &cfg) != 0) 
+          {
+            printf("Failed to start instance '%s'\n", inst_name);
+          }
+
+          else printf("Sucessfully started instance '%s'\n", inst_name);
+
+          continue;
         }
+
+        else printf("Instance '%s' is not to be started\n", inst_name);
       }
     }
 
@@ -73,8 +85,11 @@ int dmncrf_daemon(void)
         if (strt_inst(inst_name, inst_path, &cfg) != 0)
         {
           printf("Failed to start instance '%s'\n", inst_name);
-          continue;
         }
+
+        else printf("Sucessfully started instance '%s'\n", inst_name);
+
+        continue;
       }
 
       else printf("Instance '%s' is not to be started\n", inst_name);
@@ -84,11 +99,7 @@ int dmncrf_daemon(void)
   }
 
   closedir(dir);
-/*
-  while(1)
-  {
-    TODO: // put smth here for the API
-  }
-*/
+
+
   return 0;
 }

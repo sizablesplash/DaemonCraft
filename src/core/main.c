@@ -90,7 +90,7 @@ int main(int argc, char *argv[])
       {
         if (argc >= 4 && strcmp(argv[3], "-v") == 0)
         {
-          printf("SpyderFly DaemonCraft branch version: %s", SPYDRFLY_VERSION);
+          printf("SpyderFly DaemonCraft branch version: %s\n", SPYDRFLY_VERSION);
           return 0;
         }
 
@@ -537,6 +537,15 @@ int main(int argc, char *argv[])
             return -1;
           }
 
+          if (strcmp(argv[3], "--all") == 0)
+          {
+            printf("Stopping all instances...\n");
+
+            stop_all();
+
+            return 0;
+          }
+
           if (stat(inst_path, &st) != 0)
           {
             printf("Instance '%s' does not exist\n", argv[3]);
@@ -550,6 +559,7 @@ int main(int argc, char *argv[])
           }
 
           else printf("Sucessfully stopped instance '%s'\n", argv[3]);
+
           return 0;
         }
 

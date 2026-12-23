@@ -1,7 +1,11 @@
 # DaemonCraft
 
-DaemonCraft is a Minecraft server manager I started when I had issues with SpyderFly. At this rate, DaemonCraft will release first. Early release of DaemonCraft will probably not even have a built in web server unless I cut down either NGINX or some other web server or finally figure out SpyderFly, who knows.
-If DaemonCraft launches with no web server, what does that mean? Well, essentially a LEMP stack for DaemonCraft, just a lot simpiler than something like Nextcloud. When I say "LEMP stack" that's just as a way to describe it. Early DaemonCraft releases will definitely not use SQL, but later releases have the chance.
+DaemonCraft is a Minecraft server manager developed by Sizable Splash (me). As of right now with pre-releases, there is no GUI. When I feel the main CLI is setup and a back end API is configured, then a GUI will begin. Until then, it's strictly a CLI.
+As of the time of me updating this (12/21/26), DaemonCraft has three pre-releases under its belt. The GUI has not been officially integrated. The web server is there, but that's it. For the web server, as of right now, there are two versions: SpyderFly, and NGINX.
+
+# Web Server
+
+DaemonCraft's web has NGINX and SpyderFly. As of right now, SpyderFly is not even close to ready for a release, nor is it usable for DaemonCraft, but the code is in DaemonCraft. The other is NGINX. The NGINX branch has not been added to a release yet as it's something I started after v0.1.1. The NGINX branch is a slightly modified version of NGINX I do not yet have on the GitHub. You will not find it on this repository, and that is because I'd like to change some things before I add it.
 
 # Install
 
@@ -14,7 +18,7 @@ echo "deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/sizablesplash.gpg] https:
 sudo apt update
 sudo apt install daemoncraft -y
 ```
-I don't really recommend you install via this as I'm not great with repositories.
+I do not recommend you install this way as of now. Until v1.0 comes out, everything is subject to change and updates can break that. So, just download the deb package.
 
 Second: download the deb package. Either via GitHub or https://repo.sizablesplash.com/daemoncraft/pool/main/ you can download it, and install.
 
