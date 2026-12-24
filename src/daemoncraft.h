@@ -9,6 +9,7 @@
 #include "lib/lib.h"
 
 #define DMNCRFT_VERS "0.2.0"
+#define LATEST_JVA_VERS "26.4"
 
 /*
  * 1.16.5 and below: Java 8

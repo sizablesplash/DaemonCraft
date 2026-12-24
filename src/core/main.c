@@ -190,8 +190,9 @@ int main(int argc, char *argv[])
                 printf
                 (
                   "Missing or invalid directives\n"
-                  "Example command: 'sudo %s %s %s %s %s 26.4 vanilla 2000 4000'\n",
-                  argv[0], argv[1], argv[2], argv[3], argv[4]
+                  "Example command: 'sudo %s %s %s %s %s %s vanilla 2000 4000'\n",
+                  argv[0], argv[1], argv[2], argv[3], argv[4],
+                  LATEST_JVA_VERS
                 );
 
                 return -1;

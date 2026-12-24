@@ -383,7 +383,7 @@ int crt_inst(const char *inst_name, const char *inst_root)
 
     if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
     {
-      printf("Enter Java version (ex: 26.3): ");
+      printf("Enter Java version (ex: %s): ", LATEST_JVA_VERS);
       fgets(version, sizeof(version), stdin);
       version[strcspn(version, "\r\n")] = '\0';
 
