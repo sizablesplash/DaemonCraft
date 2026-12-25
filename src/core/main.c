@@ -466,6 +466,15 @@ int main(int argc, char *argv[])
             return -1;
           }
 
+          if (strcmp(argv[3], "--all") == 0)
+          {
+            printf("Starting all instances...\n");
+
+            start_all();
+
+            return 0;
+          }
+
           if (stat(inst_path, &st) != 0)
           {
             printf("instance '%s' does not exist\n", argv[3]);

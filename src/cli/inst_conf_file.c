@@ -686,46 +686,12 @@ int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg)
     return -1;
   }
 
-  if (strcmp(cfg->daemondeck, "yes") == 0)
-  {
-    if (cfg->web_server[0] == '\0')
-    {
-      printf("No web server specified\n");
-      return -1;
-    }
-
-    else if (strcmp(cfg->web_server, "mongoose") == 0)
-    {
-      if (mongoose() != 0) return -1;
-
-      else return 0;
-    }
-
-    else if (strcmp(cfg->web_server, "spyderfly") == 0)
-    {
-      if (spydrfly() != 0)
-      {
-        printf("Failed to start SpyderFly\n");
-        return -1;
-      }
-
-      else return 0;
-    }
-
-    else
-    {
-      printf("Unknown web server: '%s'\n", cfg->web_server);
-      return -1;
-    }
-
-    return 0;
-  }
-
   if (test_conf(inst_name, inst_path, cfg) != 0)
   {
     printf("Testing '%s' failed\n", inst_conf);
     return -1;
   }
+
   else printf("Testing '%s' success\n", inst_conf);
 
   return 0;

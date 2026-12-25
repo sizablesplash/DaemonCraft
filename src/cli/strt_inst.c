@@ -329,6 +329,41 @@ pid_t launch_instance(const char *name, const char *dir, char *const argv[])
 
 int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, const char *console)
 {
+  if (strcmp(cfg->daemondeck, "yes") == 0)
+  {
+    if (cfg->web_server[0] == '\0')
+    {
+      printf("No web server specified\n");
+      return -1;
+    }
+
+    else if (strcmp(cfg->web_server, "mongoose") == 0)
+    {
+      if (mongoose() != 0) return -1;
+
+      else return 0;
+    }
+
+    else if (strcmp(cfg->web_server, "spyderfly") == 0)
+    {
+      if (spydrfly() != 0)
+      {
+        printf("Failed to start SpyderFly\n");
+        return -1;
+      }
+
+      else return 0;
+    }
+
+    else
+    {
+      printf("Unknown web server: '%s'\n", cfg->web_server);
+      return -1;
+    }
+
+    return 0;
+  }
+
   char inst_pid[1024];
   snprintf(inst_pid, sizeof(inst_pid), "%s/%s.pid", inst_path, inst_name);
 
@@ -452,4 +487,81 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, cons
   }
 
   return -1;
+}
+
+void start_all(void)
+{
+  DIR *dir = opendir(INSTNCES);
+  if (dir == NULL)
+  {
+    printf("Failed to open instance directory\n");
+    return;
+  }
+
+  struct dirent *entry;
+
+  while ((entry = readdir(dir)) != NULL) 
+  {
+    if (entry->d_name[0] == '.') continue;
+    
+    if (strcmp(entry->d_name, "index.php") == 0 || strcmp(entry->d_name, "index.html") == 0) continue;
+
+    char inst_name[1024], inst_path[1024];
+    char pid_path[2048];
+    struct stat st;
+
+    snprintf(inst_name, sizeof(inst_name), "%s", entry->d_name);
+    snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, inst_name);
+    if (stat(inst_path, &st) != 0 || !S_ISDIR(st.st_mode))
+    {
+      continue;
+    }
+
+    snprintf(pid_path, sizeof(pid_path), "%s/%s.pid", inst_path, inst_name);
+
+    char pid_char[64];
+    int pid_val = '\0';
+    FILE *fp = fopen(pid_path, "r");
+
+    if (pid_file(inst_path, inst_name, fp, pid_char, sizeof(pid_char)) == 0)
+    {
+      pid_val = atoi(pid_char);
+
+      if (kill((pid_t)pid_val, 0) == 0 || errno == EPERM)
+      {
+        printf("Instance '%s' is currently active\n", inst_name);
+      }
+
+      else
+      {
+        inst_conf cfg = {0};
+        if (inst_conf_file(inst_name, inst_path, &cfg) != 0) continue;
+
+        else
+        {
+          if (strt_inst(inst_name, inst_path, &cfg, "-n") != 0) continue;
+
+          else printf("Sucessfully started instance '%s'\n", inst_name);
+        }
+      }
+    }
+
+    else
+    {
+      inst_conf cfg = {0};
+      if (inst_conf_file(inst_name, inst_path, &cfg) != 0) continue;
+
+      else
+      {
+        if (strt_inst(inst_name, inst_path, &cfg, "-n") != 0) continue;
+
+        else printf("Sucessfully started instance '%s'\n", inst_name);
+      }
+    }
+  }
+
+  closedir(dir);
+  printf("\nAll instances stopped\n\n");
+
+  return;
 }

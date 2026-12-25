@@ -417,6 +417,15 @@ void cli(void)
         continue;
       }
 
+      if (strcmp(argv[1], "--all") == 0)
+      {
+        printf("Starting all instances...\n");
+
+        start_all();
+
+        continue;
+      }
+
       if (stat(inst_path, &st) != 0)
       {
         printf("instance '%s' does not exist\n", argv[1]);
