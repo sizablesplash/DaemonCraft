@@ -1,5 +1,6 @@
 /*
  * Mongoose Embedded Web Server
+ *
  * Copyright (C) 2004-2013 Sergey Lyubka
  * Copyright (C) 2013-2025 Cesanta Software Limited
  */

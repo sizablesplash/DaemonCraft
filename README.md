@@ -1,11 +1,11 @@
 # DaemonCraft
 
 DaemonCraft is a Minecraft server manager developed by Sizable Splash (me). As of right now with pre-releases, there is no GUI. When I feel the main CLI is setup and a back end API is configured, then a GUI will begin. Until then, it's strictly a CLI.
-As of the time of me updating this (12/21/26), DaemonCraft has three pre-releases under its belt. The GUI has not been officially integrated. The web server is there, but that's it. For the web server, as of right now, there are two versions: SpyderFly, and NGINX.
+As of the time of me updating this (12/25/26), DaemonCraft has three pre-releases under its belt. The GUI has not been officially integrated. The web server is there, but that's it. For the web server, as of right now, there are two versions: SpyderFly, and Mongoose.
 
 # Web Server
 
-DaemonCraft's web has NGINX and SpyderFly. As of right now, SpyderFly is not even close to ready for a release, nor is it usable for DaemonCraft, but the code is in DaemonCraft. The other is NGINX. The NGINX branch has not been added to a release yet as it's something I started after v0.1.1. The NGINX branch is a slightly modified version of NGINX I do not yet have on the GitHub. You will not find it on this repository, and that is because I'd like to change some things before I add it.
+DaemonCraft's web has Mongoose and SpyderFly. Mongoose is a ready to ship easy integrated web server. Subject to change.
 
 # Install
 
@@ -87,13 +87,12 @@ gcc -O2 -Wall \
   -o daemoncraft
 ```
 
-12/14/26
-DaemonCraft also has a feature for a web server that is a stripped down version of NGINX. It's off GitHub for now, but may be used and integrated in the releases eventually. For now, just remove line 17 in `src/web/web.h` that has the NGINX header, and remove line 34 in `src/core/main.c` where it has the NGINX web server start.
-
 # License
+## GPL v2
 
-I chose the BSD License for DaemonCraft because of the web server. DaemonCraft's web server is a direct modified version of NGINX. NGINX uses the BSD License. There's also an option for SpyderFly and even though as of right now, SpyderFly does not contain NGINX source code, it may down the road. For redundancy, the BSD-2-Clause license.
-
+I chose the GPL out of force. The web server for DaemonCraft as of right now uses Mongoose.
+https://github.com/cesanta/mongoose/tree/master
+Mongoose uses the GPL, and the GPL is strict with its modification and distribution. Eventually, it's likely the web server will change to the BSD license. That will only happen when the web server changes to something else.
 
 project started: 9/30/26
 Pre-release date: 12/8/26
