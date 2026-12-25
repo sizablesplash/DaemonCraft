@@ -29,8 +29,6 @@
   #define CONF_FILE "/home/daemoncraft/config/daemoncraft.conf"
 
   #define LOGS_FOL "/home/daemoncraft/logs"
-  #define MAIN_LOGS "/home/daemoncraft/logs/daemoncraft"
-  #define INSTNCES_LOGS "/home/daemoncraft/logs/instances"
 */
 
 /**/
@@ -43,8 +41,6 @@
   #define CONF_FILE "src/web/daemoncraft/config/daemoncraft.conf"
 
   #define LOGS_FOL "src/web/daemoncraft/logs"
-  #define MAIN_LOGS "src/web/daemoncraft/logs/daemoncraft"
-  #define INSTNCES_LOGS "src/web/daemoncraft/logs/instances"
 //
 
 

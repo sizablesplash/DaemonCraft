@@ -357,6 +357,22 @@ void cli(void)
         continue;
       }
 
+      int e;
+      while ((e = getchar()) != '\n' && e != EOF);
+
+      if (strcmp(argv[1], "DaemonDeck") == 0)
+      {
+        printf("WARNING!!!! Are you sure you want to delete DaemonDeck? y/n: ");
+        char c;
+        scanf("%c", &c);
+
+        if (c == 'n' || c == 'N')
+        {
+          printf("Not deleting %s...\n", argv[1]);
+          continue;
+        }
+      }
+
       if (argc >= 3 && strcmp(argv[2], "-y") == 0)
       {
         if (rm_inst(argv[1], inst_path) != 0)
@@ -371,6 +387,9 @@ void cli(void)
       }
 
       printf("Are you sure you want to delete instance '%s'? y/n: ", argv[3]);
+
+      while ((e = getchar()) != '\n' && e != EOF);
+
       char c;
       scanf("%c", &c);
 

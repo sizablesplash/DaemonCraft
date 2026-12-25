@@ -30,9 +30,27 @@ int main(int argc, char *argv[])
 
     else if (strcmp(argv[1], "-s") == 0)
     {
-      if (dmncrf_daemon(argc, argv) != 0) return -1;
+      if (argc == 2)
+      {
+        if (dmncrf_daemon() != 0) return -1;
 
-      else return 0;
+        else return 0;
+      }
+
+      else if (strcmp(argv[2], "--mongoose") == 0)
+      {
+        if (mongoose() != 0) return -1;
+
+        else return 0;
+      }
+
+      else
+      {
+        printf("Unkown directive: '%s'\n", argv[2]);
+        return -1;
+      }
+
+      return 0;
     }
 
     else if (strcmp(argv[1], "-m") == 0)
@@ -374,6 +392,22 @@ int main(int argc, char *argv[])
             return -1;
           }
 
+          int e;
+          while ((e = getchar()) != '\n' && e != EOF);
+
+          if (strcmp(argv[3], "DaemonDeck") == 0)
+          {
+            printf("WARNING!!!! Are you sure you want to delete DaemonDeck? y/n: ");
+            char c;
+            scanf("%c", &c);
+
+            if (c == 'n' || c == 'N')
+            {
+              printf("Not deleting %s...\n", argv[3]);
+              return 0;
+            }
+          }
+
           if (argc >= 5 && strcmp(argv[4], "-y") == 0)
           {
             if (rm_inst(argv[3], inst_path) != 0)
@@ -386,6 +420,8 @@ int main(int argc, char *argv[])
 
             return 0;
           }
+
+          while ((e = getchar()) != '\n' && e != EOF);
 
           printf("Are you sure you want to delete instance '%s'? y/n: ", argv[3]);
           char c;

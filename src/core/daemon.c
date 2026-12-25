@@ -4,7 +4,7 @@
 
 #include "../daemoncraft.h"
 
-int dmncrf_daemon(int argc, char *argv[])
+int dmncrf_daemon(void)
 {
   DIR *dir = opendir(INSTNCES);
   if (!dir)
@@ -100,69 +100,6 @@ int dmncrf_daemon(int argc, char *argv[])
     }
 
     closedir(dir);
-  }
-
-
-  if (argc == 3 && strcmp(argv[2], "--daemon") == 0)
-  {
-    if (dmncrf_daemon(argc, argv) != 0)
-    {
-      printf("Failed to start Daemon\n");
-      return -1;
-    }
-  }
-
-  else if (argc >= 3 && strcmp(argv[2], "--nginx") == 0)
-  {
-    if (argc >= 4 && strcmp(argv[3], "-v") == 0)
-    {
-      printf("NGINX DameonCraft branch version: %s\n", NGINX_VERSION);
-      return 0;
-    }
-
-    if (ngx_dmncrft_branch(1, argv) != 0)
-    {
-      printf("Failed to start NGINX DaemonCraft branch\n");
-      return -1;
-    }
-  }
-
-  else if (argc >= 3 && strcmp(argv[2], "--spyderfly") == 0)
-  {
-    if (argc >= 4 && strcmp(argv[3], "-v") == 0)
-    {
-      printf("SpyderFly DaemonCraft branch version: %s\n", SPYDRFLY_VERSION);
-      return 0;
-    }
-
-    if (spydrfly() != 0)
-    {
-      printf("Failed to start SpyderFly DameonCraft branch\n");
-      return -1;
-    }
-  }
-
-  else if (argc >= 3 && strcmp(argv[2], "-h") == 0)
-  {
-    printf
-    (
-      "DaemonCraft Daemon System:\n\n"
-
-      "  '--nginx'        Starts the DaemonCraft NGINX branch\n"
-      "  '--spyderfly'    Starts the DaemonCraft SpyderFly branch\n"
-      "  '--daemon'       Main daemon intended for startup\n"
-    );
-  }
-
-  else if (argc >= 3)
-  {
-    printf("Unkown argument: '%s'\n", argv[2]);
-    return -1;
-  }
-
-  else
-  {
-    return 0;
   }
 
   return 0;

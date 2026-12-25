@@ -316,6 +316,21 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
       printf("Specific Java version not found on system: '%s'\n", cfg->jva_vrs);
       status = -1;
     }
+
+    if (cfg->exec[0] == '\0')
+    {
+      printf("Exec not found\n");
+      status = -1;
+    }
+
+    char exec_test[1024];
+    snprintf(exec_test, sizeof(exec_test), "%s/%s", inst_path, cfg->exec);
+
+    if (cfg->exec[0] != '\0' && stat(exec_test, &st) != 0)
+    {
+      printf("Exec: '%s' does not exist\n", exec_test);
+      status = -1;
+    }
   }
 
   else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
@@ -347,26 +362,37 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
         cfg->bds_vers, check_vers
       );
     }
+
+    if (cfg->exec[0] == '\0')
+    {
+      printf("Exec not found\n");
+      status = -1;
+    }
+
+    char exec_test[1024];
+    snprintf(exec_test, sizeof(exec_test), "%s/%s", inst_path, cfg->exec);
+
+    if (cfg->exec[0] != '\0' && stat(exec_test, &st) != 0)
+    {
+      printf("Exec: '%s' does not exist\n", exec_test);
+      status = -1;
+    }
+  }
+
+  else if (strcmp(cfg->daemondeck, "yes") == 0)
+  {
+    printf("Do something\n");
+  }
+
+  else if (cfg->edit[0] == '\0')
+  {
+    printf("Edition isn't specified\n");
+    status = -1;
   }
 
   else
   {
     printf("Unkown edition: '%s'\n", cfg->edit);
-    status = -1;
-  }
-
-  if (cfg->exec[0] == '\0')
-  {
-    printf("Exec not found\n");
-    status = -1;
-  }
-
-  char exec_test[1024];
-  snprintf(exec_test, sizeof(exec_test), "%s/%s", inst_path, cfg->exec);
-
-  if (cfg->exec[0] != '\0' && stat(exec_test, &st) != 0)
-  {
-    printf("Exec: '%s' does not exist\n", exec_test);
     status = -1;
   }
 
@@ -455,7 +481,28 @@ int read_conf(const char *inst_path, const char *inst_name, const char *inst_con
 
       int directive_handeled = 1;
 
-      if (strcmp(token, "name") == 0)
+      if (strcmp(token, "daemondeck") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(cfg->daemondeck, sizeof(cfg->daemondeck), "%s", token);
+
+          if (strcmp(cfg->daemondeck, "yes") == 0)
+          {
+            printf("DaemonDeck found\n");
+          }
+        }
+      }
+
+      else if (strcmp(token, "web_server") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(cfg->web_server, sizeof(cfg->web_server), "%s", token);
+        }
+      }
+
+      else if (strcmp(token, "name") == 0)
       {
         if (token_reader(fp, token, sizeof(token)))
         {
@@ -637,6 +684,50 @@ int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg)
   {
 //    printf("Error with config\n");
     return -1;
+  }
+
+  if (strcmp(cfg->daemondeck, "yes") == 0)
+  {
+    if (cfg->web_server[0] == '\0')
+    {
+      printf("No web server specified\n");
+      return -1;
+    }
+
+    else if (strcmp(cfg->web_server, "nginx") == 0)
+    {
+      printf("This fails to work\n");
+      return -1;
+
+
+      if (ngx_dmncrft_branch() != 0)
+      {
+        printf("Failed to start DaemonCraft NGINX branch\n");
+        return -1;
+      }
+
+      else return 0;
+      TODO: // fix this
+    }
+
+    else if (strcmp(cfg->web_server, "spyderfly") == 0)
+    {
+      if (spydrfly() != 0)
+      {
+        printf("Failed to start SpyderFly\n");
+        return -1;
+      }
+
+      else return 0;
+    }
+
+    else
+    {
+      printf("Unknown web server: '%s'\n", cfg->web_server);
+      return -1;
+    }
+
+    return 0;
   }
 
   if (test_conf(inst_name, inst_path, cfg) != 0)

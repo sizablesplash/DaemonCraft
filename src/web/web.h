@@ -5,15 +5,11 @@
 #include "spyderfly/spydrfly.h"
 
 
-
-
-
 /*
- * NGINX copyright Igor Sysoev & NGINX Inc. 
- *
- *
- * Purely testing right now
+ * Mongoose
+ * https://github.com/cesanta/mongoose/tree/master
  */
-#include "nginx/src/core/nginx.h"
+#include "mongoose/mongoose.h"
 
 int spydrfly(void);
+int mongoose(void);

@@ -11,4 +11,4 @@
 #include "../cli/cli.h"
 
 void wrte_log(const char *format, ...);
-int dmncrf_daemon(int argc, char *argv[]);
+int dmncrf_daemon(void);

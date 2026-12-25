@@ -7,8 +7,6 @@
 #include "dwnld_server.h"
 #include "inst_conf_file.h"
 
-#define SVR_PPTY "server.properties"
-
 void cli(void);
 void list_insts(void);
 int crt_inst(const char *inst_name, const char *inst_root);

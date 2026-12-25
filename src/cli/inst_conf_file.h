@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) SizableSplash 2026
+ */
+
 #include <stdio.h>
 
 typedef struct
@@ -20,6 +24,8 @@ typedef struct
   char nogui[256];
 
   char on_boot[64];
+  char daemondeck[128];
+  char web_server[128];
 
 } inst_conf;
 

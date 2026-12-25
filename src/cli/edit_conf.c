@@ -1,3 +1,7 @@
+/*
+ * Copyright (C) SizableSplash 2026
+ */
+
 #include "../daemoncraft.h"
 
 char *jva_ppty[] =
@@ -489,8 +493,31 @@ int edit_conf(const char *inst_name, const char *inst_path, char *argv[], int ar
     (
       "DaemonCraft config manager:\n\n"
 
-      "Um... what was I gonna put here? idk...\n\n"
+      "  '--list [setting]'    List what a current value of a setting is\n"
+      "  '--edit [seting]'     Edit a specific config type\n"
     );
+  }
+
+  char inst_prop[1024], inst_conf[1024];
+  snprintf(inst_prop, sizeof(inst_prop), "%s/server.properties", inst_path);
+  snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_path, inst_name);
+
+  if (strcmp(argv[4], "--list") == 0)
+  {
+    if (argc <= 5)
+    {
+      printf("Setting not specified\n");
+      return -1;
+    }
+  }
+
+  else if (strcmp(argv[4], "--edit") == 0)
+  {
+    if (argc <= 5)
+    {
+      printf("Setting not specified\n");
+      return -1;
+    }
   }
 
   else

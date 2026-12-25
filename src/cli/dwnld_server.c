@@ -1152,6 +1152,12 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
     return 0;
   }
 
+  else if (edition[0] == '\0')
+  {
+    printf("Edition not specified\n");
+    return -1;
+  }
+
   else
   {
     printf("ERROR. Edition: '%s' not valid. Must be Java or Bedrock\n", edition);
