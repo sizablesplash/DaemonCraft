@@ -694,20 +694,11 @@ int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg)
       return -1;
     }
 
-    else if (strcmp(cfg->web_server, "nginx") == 0)
+    else if (strcmp(cfg->web_server, "mongoose") == 0)
     {
-      printf("This fails to work\n");
-      return -1;
-
-
-      if (ngx_dmncrft_branch() != 0)
-      {
-        printf("Failed to start DaemonCraft NGINX branch\n");
-        return -1;
-      }
+      if (mongoose() != 0) return -1;
 
       else return 0;
-      TODO: // fix this
     }
 
     else if (strcmp(cfg->web_server, "spyderfly") == 0)

@@ -22,7 +22,7 @@ int mongoose(void)
 {
   struct mg_mgr mgr;  // Declare event manager
   mg_mgr_init(&mgr);  // Initialise event manager
-  mg_http_listen(&mgr, "http://0.0.0.0:8000", ev_handler, NULL);  // Setup listener
+  if (mg_http_listen(&mgr, "http://0.0.0.0:8000", ev_handler, NULL) == NULL) return -1; // Return on NULL added by Sizable Splash
 
   for (;;)
   {          // Run an infinite event loop

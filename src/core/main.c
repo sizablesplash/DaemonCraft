@@ -30,24 +30,37 @@ int main(int argc, char *argv[])
 
     else if (strcmp(argv[1], "-s") == 0)
     {
-      if (argc == 2)
+      if (argc >= 3 && strcmp(argv[2], "-h") == 0)
       {
-        if (dmncrf_daemon() != 0) return -1;
+        printf
+        (
+          "DaemonCraft web server helper:\n\n"
 
-        else return 0;
+          "  '--mongoose'      Mongoose web server\n"
+          "  '--mongoose -v'   Mongoose version\n"
+
+          "\n"
+        );
+
+        return 0;
       }
 
-      else if (strcmp(argv[2], "--mongoose") == 0)
-      {
-        if (mongoose() != 0) return -1;
+      if (dmncrf_daemon() != 0) return -1;
 
-        else return 0;
-      }
-
-      else
+      if (argc >= 3)
       {
-        printf("Unkown directive: '%s'\n", argv[2]);
-        return -1;
+        if (strcmp(argv[2], "--mongoose") == 0)
+        {
+          if (mongoose() != 0) return -1;
+
+          else return 0;
+        }
+
+        else
+        {
+          printf("Unkown directive: '%s'\n", argv[2]);
+          return -1;
+        }
       }
 
       return 0;

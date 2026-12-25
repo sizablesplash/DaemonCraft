@@ -8374,8 +8374,7 @@ size_t mg_mqtt_next_prop(struct mg_mqtt_message *msg, struct mg_mqtt_prop *prop,
   
   if (msg->props_start > msg->dgram.len ||
     msg->props_size > msg->dgram.len - msg->props_start ||
-    ofs >= msg->props_size)
-  return 0;
+    ofs >= msg->props_size) return 0;
 
   memset(prop, 0, sizeof(struct mg_mqtt_prop));
   prop->id = i[0];

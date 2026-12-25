@@ -30,8 +30,6 @@ int dmncrf_daemon(void)
       snprintf(inst_name, sizeof(inst_name), "%s", entry->d_name);
       snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, inst_name);
 
-      printf("Instance '%s'\n", inst_name);
-
       if (stat(inst_path, &st) != 0 || !S_ISDIR(st.st_mode))
       {
         continue;
@@ -96,7 +94,7 @@ int dmncrf_daemon(void)
         else printf("Instance '%s' is not to be started\n", inst_name);
       }
 
-      sleep(2);
+      sleep(1);
     }
 
     closedir(dir);
