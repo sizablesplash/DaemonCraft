@@ -23,7 +23,7 @@ I do not recommend you install this way as of now. Until v1.0 comes out, everyth
 Second: download the deb package. Either via GitHub or https://repo.sizablesplash.com/daemoncraft/pool/main/ you can download it, and install.
 
 # Using DaemonCraft
-I'm still working on features, and my target is release 1.0 to have a complete CLI. As of right now, there is no Daemon system (the name is a lie!), and no web. The build for the web server exists in the code, but is buggy at best. Accessible via sudo daemoncraft -s.
+I'm still working on features, and my target is release 1.0 to have a complete CLI. As of right now, there is no GUI. The web server and Daemon is accessable via `sudo daemoncraft -s`
 
 DaemonCraft as of right now is a purely CLI interface. You can create an instance, stop an instance, and resume an instance's console. Pick your edition, version, and ram allocation for Java. The prompts will ask you for a mod loader, but no matter what you put, as of right now, it is a vanilla only manager. Thank you for supporting DaemonCraft early on.
 
