@@ -674,6 +674,156 @@ int read_conf(const char *inst_path, const char *inst_name, const char *inst_con
   return 0;
 }
 
+char
+  dmncrft_root[1024],
+  instances[1024],
+  logs[1024],
+  config_dir[1024],
+  run_dir[1024],
+  os_type[1024],
+  jva_path[1024],
+  jva_path_end[1024];
+
+int main_conf_file(void)
+{
+  FILE *fp = fopen(CONF_FILE, "r");
+
+  if (!fp)
+  {
+    printf("Failed to open config file: '%s'\n", CONF_FILE);
+    return -1;
+  }
+
+  char token[512];
+  int inside_block = 0;
+
+  while(token_reader(fp, token, sizeof(token)))
+  {
+    if (strcmp(token, "daemoncraft") == 0)
+    {
+      if (token_reader(fp, token, sizeof(token)) && strcmp(token, "{") == 0)
+      {
+        inside_block = 1;
+      }
+
+      else
+      {
+        printf("Syntax error: Expected '{' after server\n");
+        fclose(fp);
+        return -1;
+      }
+    }
+
+    else if (inside_block)
+    {
+      if (strcmp(token, "}") == 0)
+      {
+        inside_block = 0;
+        break;
+      }
+
+      int directive_handeled = 1;
+
+      if (strcmp(token, "dmncrft_root") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          size_t len = strlen(token);
+          if (len > 1 && token[len - 1] == '/') token[len - 1] = '\0';
+          snprintf(dmncrft_root, sizeof(dmncrft_root), "%s", token);
+        }
+      }
+
+      else if (strcmp(token, "instances") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          size_t len = strlen(token);
+          if (len > 1 && token[len - 1] == '/') token[len - 1] = '\0';
+          if (dmncrft_root[0] != '\0') snprintf(instances, sizeof(instances), "%s/%s", dmncrft_root, token);
+        }
+      }
+
+      else if (strcmp(token, "logs") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          size_t len = strlen(token);
+          if (len > 1 && token[len - 1] == '/') token[len - 1] = '\0';
+          if (dmncrft_root[0] != '\0') snprintf(logs, sizeof(logs), "%s/%s", dmncrft_root, token);
+        }
+      }
+
+      else if (strcmp(token, "run_dir") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          size_t len = strlen(token);
+          if (len > 1 && token[len - 1] == '/') token[len - 1] = '\0';
+          snprintf(run_dir, sizeof(run_dir), "%s", token);
+        }
+      }
+
+      else if (strcmp(token, "os_type") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(os_type, sizeof(os_type), "%s", token);
+        }
+      }
+
+      else if (strcmp(token, "jva_path") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          size_t len = strlen(token);
+          if (len > 1 && token[len - 1] == '/') token[len - 1] = '\0';
+          snprintf(jva_path, sizeof(jva_path), "%s", token);
+        }
+      }
+
+      else if (strcmp(token, "jva_path_end") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(jva_path_end, sizeof(jva_path_end), "%s", token);
+        }
+      }
+
+      else
+      {
+        directive_handeled = 0;
+        char skip_token[256];
+
+        while (token_reader(fp, skip_token, sizeof(skip_token)))
+        {
+          if (strcmp(skip_token, ";") == 0) break;
+        }
+      }
+
+      if (directive_handeled)
+      {
+        if (token_reader(fp, token, sizeof(token)) && strcmp(token, ";") != 0)
+        {
+          printf("Syntax error: missing ';' after directive\n");
+          fclose(fp);
+          return -1;
+        }
+      }
+    }
+
+    else
+    {
+      printf("daemoncraft block could not be found\n");
+      fclose(fp);
+      return -1;
+    }
+  }
+
+  fclose(fp);
+  return 0;
+}
+
 int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg)
 {
   char inst_conf[1024];

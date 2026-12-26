@@ -12,6 +12,44 @@ int main(int argc, char *argv[])
     return -1;
   }
 
+  if (main_conf_file() != 0) return -1;
+
+  if
+  (
+    dmncrft_root[0] == '\0' ||
+    instances[0] == '\0' ||
+    logs[0] == '\0' ||
+    run_dir[0] == '\0' ||
+    os_type[0] == '\0' ||
+    jva_path[0] == '\0' ||
+    jva_path_end[0] == '\0'
+  )
+  {
+    printf("Missing config options:\n\n");
+
+    if (dmncrft_root[0] == '\0') printf("  dmncrft_root\n");
+    if (instances[0] == '\0') printf("  instances\n");
+    if (logs[0] == '\0') printf("  logs\n");
+    if (run_dir[0] == '\0') printf("  run_dir\n");
+    if (os_type[0] == '\0') printf("  os_type\n");
+    if (jva_path[0] == '\0') printf("  jva_path\n");
+    if (jva_path_end[0] == '\0') printf("  jva_path_end\n");
+  }
+
+  printf
+  (
+    "Config:\n\n"
+
+    "  dmncrft_root: '%s'\n"
+  "instances: '%s'\n"
+  "logs: '%s'\n"
+  "run_dir: '%s'\n"
+  "os_type: '%s'\n"
+  "jva_path: '%s'\n"
+  "jva_path_end: '%s'\n",
+  dmncrft_root, instances, logs, run_dir, os_type, jva_path, jva_path_end
+  );
+
   if (argc >= 2)
   {
     if (strcmp(argv[1], "-h") == 0)

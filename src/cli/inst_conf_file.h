@@ -29,6 +29,16 @@ typedef struct
 
 } inst_conf;
 
+extern char
+  dmncrft_root[1024],
+  instances[1024],
+  logs[1024],
+  run_dir[1024],
+  os_type[1024],
+  jva_path[1024],
+  jva_path_end[1024];
+
+int main_conf_file(void);
 int write_conf
 (
   const char *inst_root,
