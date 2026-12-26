@@ -94,7 +94,7 @@ int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_c
 
     else
     {
-      printf("PID not found\n");
+//      printf("PID not found\n");
       fclose(fp);
       return -1;
     }
@@ -682,7 +682,8 @@ char
   run_dir[1024],
   os_type[1024],
   jva_path[1024],
-  jva_path_end[1024];
+  jva_path_end[1024],
+  listen_addr[128];
 
 int main_conf_file(void)
 {
@@ -787,6 +788,14 @@ int main_conf_file(void)
         if (token_reader(fp, token, sizeof(token)))
         {
           snprintf(jva_path_end, sizeof(jva_path_end), "%s", token);
+        }
+      }
+
+      else if (strcmp(token, "listen") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(listen_addr, sizeof(listen_addr), "%s", token);
         }
       }
 

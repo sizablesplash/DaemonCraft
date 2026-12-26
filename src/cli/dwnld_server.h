@@ -14,5 +14,6 @@
 
 
 int dwnld_server(const char *inst_name, const char *inst_root, const char *edition, const char *version, const char *mod, char *bds_vers, size_t buf);
+int update_inst(const char *inst_name, const char *inst_path);;
 extern char *find_bedrock_url(const char *json, const char *type, char *bds_vers, size_t vers_cap);
 extern unsigned char *https_get(const char *url, size_t *out_len);

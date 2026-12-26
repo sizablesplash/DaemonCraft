@@ -6,7 +6,7 @@
 
 void list_insts(void)
 {
-  DIR *dir = opendir(INSTNCES);
+  DIR *dir = opendir(instances);
   if (dir == NULL)
   {
     printf("Failed to open instance directory\n");
@@ -26,7 +26,7 @@ void list_insts(void)
     char pid_path[2048];
     struct stat st;
 
-    snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, entry->d_name);
+    snprintf(inst_path, sizeof(inst_path), "%s/%s", instances, entry->d_name);
     if (stat(inst_path, &st) != 0 || !S_ISDIR(st.st_mode))
     {
       continue;

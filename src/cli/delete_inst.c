@@ -9,7 +9,7 @@ int rm_inst(const char *inst_name, const char *inst_path)
   char pid_char[64];
   char pid_path[1024];
   int pid_val = '\0';
-
+  
   snprintf(pid_path, sizeof(pid_path), "%s/%s.pid", inst_path, inst_name);
 
   FILE *fp = fopen(pid_path, "r");

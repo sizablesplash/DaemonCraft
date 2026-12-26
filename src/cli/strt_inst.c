@@ -323,25 +323,35 @@ pid_t launch_instance(const char *name, const char *dir, char *const argv[])
   return r.pid;
 }
 
-
-
-
-
-int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, const char *console)
+int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
 {
-  if (strcmp(cfg->daemondeck, "yes") == 0)
+  if (cfg->web_server[0] == '\0')
   {
-    if (cfg->web_server[0] == '\0')
+    printf("No web server specified\n");
+    return -1;
+  }
+
+  pid_t pid = fork();
+
+  if (pid < 0)
+  {
+    printf("Failed to create fork\n");
+    return -1;
+  }
+
+  else if (pid == 0)
+  {
+    if (setsid() < 0)
     {
-      printf("No web server specified\n");
+      printf("Setsid failed\n");
       return -1;
     }
 
-    else if (strcmp(cfg->web_server, "mongoose") == 0)
+    if (strcmp(cfg->web_server, "mongoose") == 0)
     {
       if (mongoose() != 0) return -1;
 
-      else return 0;
+      else exit(0);
     }
 
     else if (strcmp(cfg->web_server, "spyderfly") == 0)
@@ -352,7 +362,7 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, cons
         return -1;
       }
 
-      else return 0;
+      else exit(0);
     }
 
     else
@@ -360,8 +370,34 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, cons
       printf("Unknown web server: '%s'\n", cfg->web_server);
       return -1;
     }
+  }
 
-    return 0;
+  printf("%s started! PID: '%d'\n", inst_name, pid);
+  
+  char pid_path[1024];
+  snprintf(pid_path, sizeof(pid_path), "%s/%s.pid", inst_path, inst_name);
+  FILE *fp = fopen(pid_path, "w");
+
+  if (!fp) printf("Failed to create PID file\n");
+
+  else
+  {
+    fprintf(fp, 
+      "# this is to not be touched, removed, deleted, changed, or removed\n"
+      "pid %d\n",
+      pid
+    );
+  }
+
+  return pid;
+}
+
+int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, const char *console)
+{
+  if (strcmp(cfg->daemondeck, "yes") == 0)
+  {
+    if (strt_dmndck(inst_name, inst_path, cfg) < 0) return -1;
+    else return 0;
   }
 
   char inst_pid[1024];

@@ -36,7 +36,8 @@ extern char
   run_dir[1024],
   os_type[1024],
   jva_path[1024],
-  jva_path_end[1024];
+  jva_path_end[1024],
+  listen_addr[128];
 
 int main_conf_file(void);
 int write_conf
@@ -56,5 +57,4 @@ void list_conf(inst_conf *cfg);
 int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg);
 int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg);
 void bds_vers_check(char *check_vers, size_t buf, inst_conf *cfg);
-int update_inst(const char *inst_name, const char *inst_path);
 void test_all_conf(const char *arg);

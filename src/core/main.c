@@ -22,7 +22,8 @@ int main(int argc, char *argv[])
     run_dir[0] == '\0' ||
     os_type[0] == '\0' ||
     jva_path[0] == '\0' ||
-    jva_path_end[0] == '\0'
+    jva_path_end[0] == '\0' ||
+    listen_addr[0] == '\0'
   )
   {
     printf("Missing config options:\n\n");
@@ -34,6 +35,7 @@ int main(int argc, char *argv[])
     if (os_type[0] == '\0') printf("  os_type\n");
     if (jva_path[0] == '\0') printf("  jva_path\n");
     if (jva_path_end[0] == '\0') printf("  jva_path_end\n");
+    if (listen_addr[0] == '\0') printf("  listen\n");
   }
 
   if (argc >= 2)
@@ -429,9 +431,6 @@ int main(int argc, char *argv[])
             return -1;
           }
 
-          int e;
-          while ((e = getchar()) != '\n' && e != EOF);
-
           if (strcmp(argv[3], "DaemonDeck") == 0)
           {
             printf("WARNING!!!! Are you sure you want to delete DaemonDeck? y/n: ");
@@ -443,6 +442,16 @@ int main(int argc, char *argv[])
               printf("Not deleting %s...\n", argv[3]);
               return 0;
             }
+
+            if (rm_inst(argv[3], inst_path) != 0)
+            {
+              printf("Failed to delete instance '%s'\n", argv[3]);
+              return -1;
+            }
+
+            else printf("Sucessfully deleted instance '%s'\n", argv[3]);
+
+            return 0;
           }
 
           if (argc >= 5 && strcmp(argv[4], "-y") == 0)
@@ -457,8 +466,6 @@ int main(int argc, char *argv[])
 
             return 0;
           }
-
-          while ((e = getchar()) != '\n' && e != EOF);
 
           printf("Are you sure you want to delete instance '%s'? y/n: ", argv[3]);
           char c;
