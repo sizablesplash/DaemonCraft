@@ -105,7 +105,7 @@ int write_conf
   jdk_vers_find(version, java_vers, sizeof(java_vers));
 
   char jdk_path[1024];
-  snprintf(jdk_path, sizeof(jdk_path), "%s/%s/bin/java", JDK_VERS, java_vers);
+  snprintf(jdk_path, sizeof(jdk_path), "%s/%s/%s", jva_path, java_vers, jva_path_end);
 
   if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
   {

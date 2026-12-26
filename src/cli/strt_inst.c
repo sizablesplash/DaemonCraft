@@ -13,7 +13,7 @@ struct report
 
 static void sock_path(char *out, size_t n, const char *name)
 {
-  snprintf(out, n, RUN_DIR "/%s.sock", name);
+  snprintf(out, n, "%s/%s.sock", run_dir, name);
 }
 
 static int write_all(int fd, const char *buf, size_t len)
@@ -116,7 +116,7 @@ static void run_supervisor(const char *name, const char *dir, char *const argv[]
 {
   char spath[128], lpath[128];
   sock_path(spath, sizeof spath, name);
-  snprintf(lpath, sizeof lpath, RUN_DIR "/%s.log", name);
+  snprintf(lpath, sizeof(lpath), "%s/%s.log", run_dir, name);
 
   int in_p[2], out_p[2], err_p[2], sig_p[2];
 
@@ -272,7 +272,7 @@ static void run_supervisor(const char *name, const char *dir, char *const argv[]
 
 pid_t launch_instance(const char *name, const char *dir, char *const argv[])
 {
-  mkdir(RUN_DIR, 0700);
+  mkdir(run_dir, 0700);
 
   int rp[2];
   if (pipe2(rp, O_CLOEXEC) < 0)
@@ -491,7 +491,7 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, cons
 
 void start_all(void)
 {
-  DIR *dir = opendir(INSTNCES);
+  DIR *dir = opendir(instances);
   if (dir == NULL)
   {
     printf("Failed to open instance directory\n");
@@ -511,7 +511,7 @@ void start_all(void)
     struct stat st;
 
     snprintf(inst_name, sizeof(inst_name), "%s", entry->d_name);
-    snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, inst_name);
+    snprintf(inst_path, sizeof(inst_path), "%s/%s", instances, inst_name);
     if (stat(inst_path, &st) != 0 || !S_ISDIR(st.st_mode))
     {
       continue;

@@ -30,8 +30,8 @@
 
   #define LOGS_FOL "/home/daemoncraft/logs"
 */
-
-/**/
+#define CONF_FILE "src/web/daemoncraft/config/daemoncraft.conf"
+/*
 // for testing
   #define DMNCRFT_ROOT "src/web/daemoncraft"
   

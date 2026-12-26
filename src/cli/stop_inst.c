@@ -54,7 +54,7 @@ int stop_inst(const char *inst_name, const char *inst_path)
 
 void stop_all(void)
 {
-  DIR *dir = opendir(INSTNCES);
+  DIR *dir = opendir(instances);
   if (dir == NULL)
   {
     printf("Failed to open instance directory\n");
@@ -74,7 +74,7 @@ void stop_all(void)
     struct stat st;
 
     snprintf(inst_name, sizeof(inst_name), "%s", entry->d_name);
-    snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, inst_name);
+    snprintf(inst_path, sizeof(inst_path), "%s/%s", instances, inst_name);
     if (stat(inst_path, &st) != 0 || !S_ISDIR(st.st_mode))
     {
       continue;

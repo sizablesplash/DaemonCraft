@@ -6,7 +6,7 @@
 
 int dmncrf_daemon(void)
 {
-  DIR *dir = opendir(INSTNCES);
+  DIR *dir = opendir(instances);
   if (!dir)
   {
     printf("Failed to open instance directory\n");
@@ -28,7 +28,7 @@ int dmncrf_daemon(void)
       struct stat st;
 
       snprintf(inst_name, sizeof(inst_name), "%s", entry->d_name);
-      snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, inst_name);
+      snprintf(inst_path, sizeof(inst_path), "%s/%s", instances, inst_name);
 
       if (stat(inst_path, &st) != 0 || !S_ISDIR(st.st_mode))
       {

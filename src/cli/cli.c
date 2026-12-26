@@ -113,7 +113,7 @@ void cli(void)
       }
 
       char inst_path[1024];
-      snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, argv[1]);
+      snprintf(inst_path, sizeof(inst_path), "%s/%s", instances, argv[1]);
 
       if (stat(inst_path, &st) != 0)
       {
@@ -135,7 +135,7 @@ void cli(void)
       }
 
       char inst_path[1024];
-      snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, argv[1]);
+      snprintf(inst_path, sizeof(inst_path), "%s/%s", instances, argv[1]);
 
       if (stat(inst_path, &st) != 0)
       {
@@ -152,7 +152,7 @@ void cli(void)
     }
 
     char inst_path[1024];
-    snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, argv[1]);
+    snprintf(inst_path, sizeof(inst_path), "%s/%s", instances, argv[1]);
 
     if (strcmp(argv[0], "create") == 0)
     {

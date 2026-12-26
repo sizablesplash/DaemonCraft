@@ -36,20 +36,6 @@ int main(int argc, char *argv[])
     if (jva_path_end[0] == '\0') printf("  jva_path_end\n");
   }
 
-  printf
-  (
-    "Config:\n\n"
-
-    "  dmncrft_root: '%s'\n"
-  "instances: '%s'\n"
-  "logs: '%s'\n"
-  "run_dir: '%s'\n"
-  "os_type: '%s'\n"
-  "jva_path: '%s'\n"
-  "jva_path_end: '%s'\n",
-  dmncrft_root, instances, logs, run_dir, os_type, jva_path, jva_path_end
-  );
-
   if (argc >= 2)
   {
     if (strcmp(argv[1], "-h") == 0)
@@ -116,7 +102,7 @@ int main(int argc, char *argv[])
       {
         char inst_path[1024];
 
-        if (argc >= 4) snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, argv[3]);
+        if (argc >= 4) snprintf(inst_path, sizeof(inst_path), "%s/%s", instances, argv[3]);
 
         struct stat st;
 
@@ -154,7 +140,7 @@ int main(int argc, char *argv[])
           }
 
           char inst_path[1024];
-          snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, argv[3]);
+          snprintf(inst_path, sizeof(inst_path), "%s/%s", instances, argv[3]);
 
           struct stat st;
           if (stat(inst_path, &st) != 0)
@@ -177,7 +163,7 @@ int main(int argc, char *argv[])
           }
 
           char inst_path[1024];
-          snprintf(inst_path, sizeof(inst_path), "%s/%s", INSTNCES, argv[3]);
+          snprintf(inst_path, sizeof(inst_path), "%s/%s", instances, argv[3]);
 
           struct stat st;
           if (stat(inst_path, &st) != 0)
@@ -674,7 +660,7 @@ int main(int argc, char *argv[])
       "Copyright (C) Sizable Splash\n"
       "Version: '%s' built for %s\n"
       "Run 'sudo daemoncraft -h' to see sub-commands\n",
-      DMNCRFT_VERS, OS_TYPE
+      DMNCRFT_VERS, os_type
     );
 
     return 0;
