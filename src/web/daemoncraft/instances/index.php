@@ -8,7 +8,7 @@ if (is_dir($instances_dir))
 
   foreach ($scan as $folder)
   {
-    if ($folder === '.' || $folder === '..')
+    if ($folder === '.' || $folder === '..' || $folder === 'DaemonDeck')
     {
       continue;
     }

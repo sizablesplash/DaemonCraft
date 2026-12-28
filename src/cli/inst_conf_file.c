@@ -800,6 +800,14 @@ int main_conf_file(void)
         }
       }
 
+      else if (strcmp(token, "fpm_sock") == 0)
+      {
+        if (token_reader(fp, token, sizeof(token)))
+        {
+          snprintf(fpm_sock, sizeof(fpm_sock), "%s", token);
+        }
+      }
+
       else
       {
         directive_handeled = 0;

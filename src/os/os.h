@@ -49,7 +49,8 @@
   #define RUN_DIR "/run/daemoncraft"
 
   #define JDK_VERS "/usr/lib/daemoncraft/java-versions"
-  /* /usr/lib/daemoncraft/java-versions/%s/bin/java */
+  // /usr/lib/daemoncraft/java-versions/%s/bin/java
+*/
 
 #else
 

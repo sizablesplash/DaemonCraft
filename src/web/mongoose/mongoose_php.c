@@ -378,6 +378,37 @@ static void http_handler(struct mg_connection *c, int ev, void *ev_data)
 
 int mongoose(void)
 {
+  if (realpath(dmncrft_root,  s_root) == NULL)
+  {
+    perror(dmncrft_root);
+    return -1;
+  }
+
+  if
+  (
+    dmncrft_root[0] == '\0' ||
+    fpm_sock[0] == '\0' ||
+    listen_addr[0] == '\0'
+  )
+  {
+    printf("Missing config options:\n\n");
+
+    if (dmncrft_root[0] == '\0') printf("  dmncrft_root\n");
+    if (fpm_sock[0] == '\0') printf(  "fpm_sock\n");
+    if (listen_addr[0] == '\0') printf("  listen\n");
+    
+    printf("\n");
+    return 0;
+  }
+
+  printf
+  (
+    "Listen address: '%s'\n"
+    "Web root: '%s'\n"
+    "php sock: '%s'\n",
+    listen_addr, dmncrft_root, fpm_sock
+  );
+
   struct mg_mgr mgr;
 
   mg_mgr_init(&mgr);
