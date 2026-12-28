@@ -423,6 +423,22 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, cons
 
   if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
   {
+    char eula[1024];
+    snprintf(eula, sizeof(eula), "%s/eula.txt", inst_path);
+    struct stat st;
+
+    if (stat(eula, &st) != 0)
+    {
+      FILE *fp = fopen(eula, "w");
+
+      if (fp != NULL)
+      {
+        printf("\nBy starting the instance, you agree to the End User License Agreement (EULA) from Mojang https://www.minecraft.net/en-us/eula\n\n");
+        fprintf(fp, "eula=true\n");
+        fclose(fp);
+      }
+    }
+
     char *args[] = { cfg->jva_vrs, cfg->min, cfg->max, "-jar", cfg->exec, "nogui", NULL };
 
     printf("Execute command: '%s %s %s %s %s %s'\n", args[0], args[1], args[2], args[3], args[4], args[5]);

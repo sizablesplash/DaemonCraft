@@ -327,10 +327,11 @@ int main(int argc, char *argv[])
               }
 
               printf("\nPress enter if this looks correct or enter 'q' to exit: ");
-              char c;
-              scanf("%c", &c);
+              char c[10];
+              fgets(c, sizeof(c), stdin);
+              c[strcspn(c, "\r\n")] = '\0';
 
-              if (c == 'q' || c == 'Q')
+              if ((strcmp(c, "q") || strcmp(c, "Q") || strcmp(c, "quit") || strcmp(c, "Quit")) == 0)
               {
                 printf("Not creating instance, exiting now...\n");
                 return 0;
@@ -385,10 +386,11 @@ int main(int argc, char *argv[])
                 argv[3], argv[5]
               );
 
-              char c;
-              scanf("%c", &c);
+              char c[10];
+              fgets(c, sizeof(c), stdin);
+              c[strcspn(c, "\r\n")] = '\0';
 
-              if (c == 'q' || c == 'Q')
+              if ((strcmp(c, "q") || strcmp(c, "Q") || strcmp(c, "quit") || strcmp(c, "Quit")) == 0)
               {
                 printf("Not creating instance, exiting now...\n");
                 return 0;
@@ -434,10 +436,11 @@ int main(int argc, char *argv[])
           if (strcmp(argv[3], "DaemonDeck") == 0)
           {
             printf("WARNING!!!! Are you sure you want to delete DaemonDeck? y/n: ");
-            char c;
-            scanf("%c", &c);
+            char c[10];
+            fgets(c, sizeof(c), stdin);
+            c[strcspn(c, "\r\n")] = '\0';
 
-            if (c == 'n' || c == 'N')
+            if ((strcmp(c, "n") || strcmp(c, "n") || strcmp(c, "No") || strcmp(c, "NO")) == 0)
             {
               printf("Not deleting %s...\n", argv[3]);
               return 0;
@@ -468,10 +471,11 @@ int main(int argc, char *argv[])
           }
 
           printf("Are you sure you want to delete instance '%s'? y/n: ", argv[3]);
-          char c;
-          scanf("%c", &c);
+          char c[10];
+          fgets(c, sizeof(c), stdin);
+          c[strcspn(c, "\r\n")] = '\0';
 
-          if (c == 'y' || c == 'Y')
+          if ((strcmp(c, "y") || strcmp(c, "Y") || strcmp(c, "yes") || strcmp(c, "Yes")) == 0)
           {
             if (rm_inst(argv[3], inst_path) != 0)
             {

@@ -295,23 +295,25 @@ int write_conf
   }
 
   printf("Would you like to start the instance? (y/n): ");
-  char srt;
-  scanf("%c", &srt);
-  if (srt == 'y' || srt == 'Y')
+  char srt[10];
+  fgets(srt, sizeof(srt), stdin);
+  srt[strcspn(srt, "\r\n")] = '\0';
+
+  if ((strcmp(srt, "y") || strcmp(srt, "Y") || strcmp(srt, "yes") || strcmp(srt, "Yes")) == 0)
   {
-    if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
-    {
-      printf("By pressing enter, you agree to the Microsoft End User License Agreement (EULA)."
-        "If you do not wish to agree, please exit now by typing q or press enter to continue"
-      );
-    }
+
+    printf("By pressing enter, you agree to the Microsoft End User License Agreement (EULA)."
+      "If you do not wish to agree, please exit now by typing q or press enter to continue: "
+    );
 
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 
-    char el;
-    scanf("%c", &el);
-    if (el == 'q' || el == 'Q')
+    char el[10];
+    fgets(el, sizeof(el), stdin);
+    el[strcspn(el, "\r\n")] = '\0';
+
+    if ((strcmp(el, "q") || strcmp(el, "Q") || strcmp(el, "quit") || strcmp(el, "Quit")) == 0)
     {
       printf("EULA not signed, exiting now...\n");
       return 0;
@@ -457,11 +459,11 @@ int crt_inst(const char *inst_name, const char *inst_root)
         inst_name, edition, version, mod, min, max
       );
 
-      char ans;
+      char ans[10];
       printf("Press enter to create instance folder and config or press q to quit: ");
-      scanf("%c", &ans);
+      fgets(ans, sizeof(ans), stdin);
 
-      if (ans == 'q' || ans == 'Q')
+      if ((strcmp(ans, "q") || strcmp(ans, "Q") || strcmp(ans, "quit") || strcmp(ans, "Quit")) == 0)
       {
         printf("Not creating instance\n");
         break;
@@ -488,11 +490,11 @@ int crt_inst(const char *inst_name, const char *inst_root)
         inst_name, edition, version
       );
 
-      char ans;
+      char ans[10];
       printf("Press enter to create instance folder and config or press q to quit: ");
-      scanf("%c", &ans);
+      fgets(ans, sizeof(ans), stdin);
 
-      if (ans == 'q' || ans == 'Q')
+      if ((strcmp(ans, "q") || strcmp(ans, "Q") || strcmp(ans, "quit") || strcmp(ans, "Quit")) == 0)
       {
         printf("Not creating instance\n");
         break;
