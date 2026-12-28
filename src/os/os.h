@@ -20,37 +20,9 @@
   #include <sys/un.h>
   #include <sys/wait.h>
 
-/*
-  #define DMNCRFT_ROOT "/home/daemoncraft"
-  
-  #define INSTNCES "/home/daemoncraft/instances"
+#define CONF_FILE "/home/daemoncraft/config/daemoncraft.conf"
 
-  #define CONF_FOL "/home/daemoncraft/config"
-  #define CONF_FILE "/home/daemoncraft/config/daemoncraft.conf"
-
-  #define LOGS_FOL "/home/daemoncraft/logs"
-*/
-#define CONF_FILE "src/web/daemoncraft/config/daemoncraft.conf"
-/*
-// for testing
-  #define DMNCRFT_ROOT "src/web/daemoncraft"
-  
-  #define INSTNCES "src/web/daemoncraft/instances"
-
-  #define CONF_FOL "src/web/daemoncraft/config"
-  #define CONF_FILE "src/web/daemoncraft/config/daemoncraft.conf"
-
-  #define LOGS_FOL "src/web/daemoncraft/logs"
-//
-
-
-
-  #define OS_TYPE "Debian"
-  #define RUN_DIR "/run/daemoncraft"
-
-  #define JDK_VERS "/usr/lib/daemoncraft/java-versions"
   // /usr/lib/daemoncraft/java-versions/%s/bin/java
-*/
 
 #else
 
