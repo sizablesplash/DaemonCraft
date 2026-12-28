@@ -71,13 +71,35 @@ int main(int argc, char *argv[])
         return 0;
       }
 
-      if (dmncrf_daemon() != 0) return -1;
+      if (argc < 3)
+      {
+        if (dmncrf_daemon() != 0) return -1;
+      }
 
       if (argc >= 3)
       {
         if (strcmp(argv[2], "--mongoose") == 0)
         {
+          if (argc >= 4 && strcmp(argv[3], "-v") == 0)
+          {
+            printf("Mongoose web server version: '%s'\n", MG_VERSION);
+            return 0;
+          }
+
           if (mongoose() != 0) return -1;
+
+          else return 0;
+        }
+
+        else if (strcmp(argv[2], "--spyderfly") == 0)
+        {
+          if (argc >= 4 && strcmp(argv[3], "-v") == 0)
+          {
+            printf("SpyderFly web server version: '%s'\n", SPYDRFLY_VERSION);
+            return 0;
+          }
+
+          if (spydrfly() != 0) return -1;
 
           else return 0;
         }
