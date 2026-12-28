@@ -613,6 +613,8 @@ int main(int argc, char *argv[])
           }
 
           if (inst_status(argv[3], inst_path) != 0) return -1;
+
+          else return 0;
         }
 
         else if (strcmp(argv[2], "--list") == 0)

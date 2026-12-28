@@ -492,7 +492,6 @@ void cli(void)
       if (stop_inst(argv[1], inst_path) != 0)
       {
         printf("Failed to stop instance '%s'\n", argv[1]);
-        continue;
       }
 
       else printf("Sucessfully stopped instance '%s'\n", argv[1]);
@@ -516,10 +515,27 @@ void cli(void)
       if (resume_inst(argv[1], inst_path) != 0)
       {
         printf("Failed to resume instance '%s' instance may not be running\n", argv[1]);
+      }
+
+      continue;
+    }
+
+    else if (strcmp(argv[0], "status") == 0)
+    {
+      if (argc == 1)
+      {
+        printf("Instance name not specified\n");
         continue;
       }
 
-      else continue;
+      if (stat(inst_path, &st) != 0)
+      {
+        printf("Instance '%s' does not exist\n", argv[1]);
+        continue;
+      }
+
+      inst_status(argv[1], inst_path);
+      continue;
     }
     
     else if (strcmp(argv[0], "list") == 0)
@@ -542,9 +558,8 @@ void cli(void)
         continue;
       }
 
-      if (update_inst(argv[1], inst_path) != 0) continue;
-
-      else continue;
+      update_inst(argv[1], inst_path);
+      continue;
     }
 
     else if (strcmp(argv[0], "config") == 0)
@@ -561,9 +576,8 @@ void cli(void)
         continue;
       }
 
-      if (edit_conf(argv[1], inst_path, argv, argc) != 0) continue;
-
-      else continue;
+      edit_conf(argv[1], inst_path, argv, argc);
+      continue;
     }
 
     else

@@ -1,8 +1,6 @@
 #define _GNU_SOURCE
 #include "../../daemoncraft.h"
 
-//#define LISTEN_URL "http://0.0.0.0:2026"
-//#define FPM_SOCK "/run/php/php8.6-fpm.sock"
 #define TIMEOUT_MS 30000
 #define MAX_REPLY (8 * 1024 * 1024)
 
