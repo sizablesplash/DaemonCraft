@@ -325,6 +325,9 @@ pid_t launch_instance(const char *name, const char *dir, char *const argv[])
 
 int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
 {
+  printf("Currently not functioning, just leaving for reference\n");
+  return -1;
+
   if (cfg->web_server[0] == '\0')
   {
     printf("No web server specified\n");

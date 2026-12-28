@@ -683,7 +683,8 @@ char
   os_type[1024],
   jva_path[1024],
   jva_path_end[1024],
-  listen_addr[128];
+  listen_addr[128],
+  fpm_sock[1024];
 
 int main_conf_file(void)
 {

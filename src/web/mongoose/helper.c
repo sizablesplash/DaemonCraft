@@ -17,29 +17,3 @@ void ev_handler(struct mg_connection *c, int ev, void *ev_data)
     mg_http_serve_dir(c, hm, &opts);
   }
 }
-
-int mongoose(void)
-{
-  printf  // added by Sizable Splash
-  (
-    "\n"
-    "Listen address: %s\n"
-    "Root directory: %s\n"
-    "\n",
-    listen_addr, dmncrft_root
-  );
-
-
-  struct mg_mgr mgr;  // Declare event manager
-  mg_mgr_init(&mgr);  // Initialise event manager
-
-  if (mg_http_listen(&mgr, listen_addr, ev_handler, NULL) == NULL) return -1; // Return on NULL added by Sizable Splash
-
-  for (;;)
-  {          // Run an infinite event loop
-    mg_mgr_poll(&mgr, 1000);
-
-    TODO: // add API here for DaemonCraft
-  }
-  return 0;
-}

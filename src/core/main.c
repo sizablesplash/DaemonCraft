@@ -598,6 +598,23 @@ int main(int argc, char *argv[])
           else return 0;
         }
 
+        else if (strcmp(argv[2], "--status") == 0)
+        {
+          if (argc == 3)
+          {
+            printf("Instance name not specified\n");
+            return -1;
+          }
+
+          if (stat(inst_path, &st) != 0)
+          {
+            printf("Instance '%s' does not exist\n", argv[3]);
+            return -1;
+          }
+
+          if (inst_status(argv[3], inst_path) != 0) return -1;
+        }
+
         else if (strcmp(argv[2], "--list") == 0)
         {
           list_insts();

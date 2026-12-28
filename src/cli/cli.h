@@ -17,3 +17,4 @@ void start_all(void);
 void stop_all(void);
 int pid_file(const char *inst_path, const char *inst_name, FILE *fp, char *pid_char, size_t buf);
 int edit_conf(const char *inst_name, const char *inst_path, char *argv[], int argc);
+int inst_status(const char *inst_name, const char *inst_path);
