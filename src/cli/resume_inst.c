@@ -48,7 +48,7 @@ struct report
 
 static void sock_path(char *out, size_t n, const char *name)
 {
-  snprintf(out, n, RUN_DIR "/%s.sock", name);
+  snprintf(out, n, "%s/%s.sock", run_dir, name);
 }
 
 static int write_all(int fd, const char *buf, size_t len)
