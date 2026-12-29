@@ -32,16 +32,16 @@ int web_upstream(int sockfd)
     char target_path[512];
     if (strcmp(path, "/") == 0)
     {
-      snprintf(target_path, sizeof(target_path), "%s/index.html", DMNCRFT_ROOT);
+      snprintf(target_path, sizeof(target_path), "%s/index.html", dmncrft_root);
     }
     else
     {
-      snprintf(target_path, sizeof(target_path), "%s%s", DMNCRFT_ROOT, path);
+      snprintf(target_path, sizeof(target_path), "%s%s", dmncrft_root, path);
     }
 
     printf("Requested path: '%s' -> Mapped to: '%s'\n", path, target_path);
     struct stat st;
-    if (stat(DMNCRFT_ROOT, &st) == 0)
+    if (stat(dmncrft_root, &st) == 0)
     {
       FILE *fts = fopen(target_path, "r");
       if (fts != NULL)
@@ -59,7 +59,7 @@ int web_upstream(int sockfd)
       }
       close(clientfd);
     }
-    if (stat(DMNCRFT_ROOT, &st) != 0)
+    if (stat(dmncrft_root, &st) != 0)
     {
       write(clientfd, NOT_FOUND, strlen(NOT_FOUND));
     }

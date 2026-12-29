@@ -306,9 +306,6 @@ int write_conf
       "If you do not wish to agree, please exit now by typing q or press enter to continue: "
     );
 
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF);
-
     char el[10];
     fgets(el, sizeof(el), stdin);
     el[strcspn(el, "\r\n")] = '\0';
