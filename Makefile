@@ -17,7 +17,6 @@ DC_SRCS := $(shell find src -name '*.c' -print | sort)
 DC_OBJS := $(patsubst %.c,$(OBJS_DIR)/%.o,$(DC_SRCS))
 DC_DEPS := $(DC_OBJS:.o=.d)
 
-# Adjust if your embedded web handler (e.g. SpyderFly/Mongoose) uses different TLS/crypto libs
 LIBS := \
 	$(LIBZIP_DIR)/build/lib/libzip.a \
 	-lssl -lcrypto -lcurl -lcrypt -lz \
