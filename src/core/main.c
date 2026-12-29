@@ -356,7 +356,7 @@ int main(int argc, char *argv[])
               fgets(c, sizeof(c), stdin);
               c[strcspn(c, "\r\n")] = '\0';
 
-              if ((strcmp(c, "q") || strcmp(c, "Q") || strcmp(c, "quit") || strcmp(c, "Quit")) == 0)
+              if (strcmp(c, "q") == 0 || strcmp(c, "Q") == 0 || strcmp(c, "quit") == 0 || strcmp(c, "Quit") == 0)
               {
                 printf("Not creating instance, exiting now...\n");
                 return 0;
@@ -415,7 +415,7 @@ int main(int argc, char *argv[])
               fgets(c, sizeof(c), stdin);
               c[strcspn(c, "\r\n")] = '\0';
 
-              if ((strcmp(c, "q") || strcmp(c, "Q") || strcmp(c, "quit") || strcmp(c, "Quit")) == 0)
+              if (strcmp(c, "q") == 0 || strcmp(c, "Q") == 0 || strcmp(c, "quit") == 0 || strcmp(c, "Quit") == 0)
               {
                 printf("Not creating instance, exiting now...\n");
                 return 0;
@@ -465,7 +465,7 @@ int main(int argc, char *argv[])
             fgets(c, sizeof(c), stdin);
             c[strcspn(c, "\r\n")] = '\0';
 
-            if ((strcmp(c, "n") || strcmp(c, "n") || strcmp(c, "No") || strcmp(c, "NO")) == 0)
+            if (strcmp(c, "n") == 0 || strcmp(c, "n") == 0 || strcmp(c, "No") == 0 || strcmp(c, "NO") == 0)
             {
               printf("Not deleting %s...\n", argv[3]);
               return 0;
@@ -500,7 +500,7 @@ int main(int argc, char *argv[])
           fgets(c, sizeof(c), stdin);
           c[strcspn(c, "\r\n")] = '\0';
 
-          if ((strcmp(c, "y") || strcmp(c, "Y") || strcmp(c, "yes") || strcmp(c, "Yes")) == 0)
+          if (strcmp(c, "y") == 0 || strcmp(c, "Y") == 0 || strcmp(c, "yes") == 0 || strcmp(c, "Yes") == 0)
           {
             if (rm_inst(argv[3], inst_path) != 0)
             {
@@ -547,24 +547,12 @@ int main(int argc, char *argv[])
 
           if (argc >= 5)
           {
-            if (strt_inst(argv[3], inst_path, &cfg, argv[4]) < 0)
-            {
-              printf("Failed to start instance '%s'\n", argv[3]);
-              return -1;
-            }
-
-            else printf("Sucessfully started instance '%s'\n", argv[3]);
+            if (strt_inst(argv[3], inst_path, &cfg, argv[4]) < 0) return -1;
           }
 
           else
           {
-            if (strt_inst(argv[3], inst_path, &cfg, "placeholder") < 0)
-            {
-              printf("Failed to start instance '%s'\n", argv[3]);
-              return -1;
-            }
-
-            else printf("Sucessfully started instance '%s'\n", argv[3]);
+            if (strt_inst(argv[3], inst_path, &cfg, "placeholder") < 0) return -1;
           }
 
           return 0;
@@ -593,15 +581,9 @@ int main(int argc, char *argv[])
             return -1;
           }
 
-          if (stop_inst(argv[3], inst_path) != 0)
-          {
-            printf("Failed to stop instance '%s'\n", argv[3]);
-            return -1;
-          }
+          if (stop_inst(argv[3], inst_path) != 0) return -1;
 
-          else printf("Sucessfully stopped instance '%s'\n", argv[3]);
-
-          return 0;
+          else return 0;
         }
 
         else if (strcmp(argv[2], "--resume") == 0)
@@ -618,11 +600,7 @@ int main(int argc, char *argv[])
             return -1;
           }
 
-          if (resume_inst(argv[3], inst_path) != 0)
-          {
-            printf("Failed to resume instance '%s' instance may not be running\n", argv[3]);
-            return -1;
-          }
+          if (resume_inst(argv[3], inst_path) != 0) return -1;
 
           else return 0;
         }

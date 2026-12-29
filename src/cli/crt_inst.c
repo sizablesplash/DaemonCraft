@@ -299,7 +299,7 @@ int write_conf
   fgets(srt, sizeof(srt), stdin);
   srt[strcspn(srt, "\r\n")] = '\0';
 
-  if ((strcmp(srt, "y") || strcmp(srt, "Y") || strcmp(srt, "yes") || strcmp(srt, "Yes")) == 0)
+  if (strcmp(srt, "y") == 0 || strcmp(srt, "Y") == 0 || strcmp(srt, "yes") == 0 || strcmp(srt, "Yes") == 0)
   {
 
     printf("By pressing enter, you agree to the Microsoft End User License Agreement (EULA)."
@@ -313,7 +313,7 @@ int write_conf
     fgets(el, sizeof(el), stdin);
     el[strcspn(el, "\r\n")] = '\0';
 
-    if ((strcmp(el, "q") || strcmp(el, "Q") || strcmp(el, "quit") || strcmp(el, "Quit")) == 0)
+    if (strcmp(el, "q") == 0 || strcmp(el, "Q") == 0 || strcmp(el, "quit") == 0 || strcmp(el, "Quit") == 0)
     {
       printf("EULA not signed, exiting now...\n");
       return 0;
@@ -463,7 +463,7 @@ int crt_inst(const char *inst_name, const char *inst_root)
       printf("Press enter to create instance folder and config or press q to quit: ");
       fgets(ans, sizeof(ans), stdin);
 
-      if ((strcmp(ans, "q") || strcmp(ans, "Q") || strcmp(ans, "quit") || strcmp(ans, "Quit")) == 0)
+      if (strcmp(ans, "q") == 0 || strcmp(ans, "Q") == 0 || strcmp(ans, "quit") == 0 || strcmp(ans, "Quit") == 0)
       {
         printf("Not creating instance\n");
         break;
@@ -494,7 +494,7 @@ int crt_inst(const char *inst_name, const char *inst_root)
       printf("Press enter to create instance folder and config or press q to quit: ");
       fgets(ans, sizeof(ans), stdin);
 
-      if ((strcmp(ans, "q") || strcmp(ans, "Q") || strcmp(ans, "quit") || strcmp(ans, "Quit")) == 0)
+      if (strcmp(ans, "q") == 0 || strcmp(ans, "Q") == 0 || strcmp(ans, "quit") == 0 || strcmp(ans, "Quit") == 0)
       {
         printf("Not creating instance\n");
         break;

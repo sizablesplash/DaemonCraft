@@ -256,7 +256,7 @@ void cli(void)
           fgets(c, sizeof(c), stdin);
           c[strcspn(c, "\r\n")] = '\0';
 
-          if ((strcmp(c, "q") || strcmp(c, "Q") || strcmp(c, "quit") || strcmp(c, "Quit")) == 0)
+          if (strcmp(c, "q") == 0 || strcmp(c, "Q") == 0 || strcmp(c, "quit") == 0 || strcmp(c, "Quit") == 0)
           {
             printf("Not creating instance, exiting now...\n");
             continue;
@@ -316,7 +316,7 @@ void cli(void)
           fgets(c, sizeof(c), stdin);
           c[strcspn(c, "\r\n")] = '\0';
 
-          if ((strcmp(c, "q") || strcmp(c, "Q") || strcmp(c, "quit") || strcmp(c, "Quit")) == 0)
+          if (strcmp(c, "q") == 0 || strcmp(c, "Q") == 0 || strcmp(c, "quit") == 0 || strcmp(c, "Quit") == 0)
           {
             printf("Not creating instance, exiting now...\n");
             continue;
@@ -366,7 +366,7 @@ void cli(void)
         fgets(c, sizeof(c), stdin);
         c[strcspn(c, "\r\n")] = '\0';
 
-        if ((strcmp(c, "n") || strcmp(c, "n") || strcmp(c, "No") || strcmp(c, "NO")) == 0)
+        if (strcmp(c, "n") == 0 || strcmp(c, "N") == 0 || strcmp(c, "No") == 0 || strcmp(c, "NO") == 0)
         {
           printf("Not deleting %s...\n", argv[1]);
           continue;
@@ -402,7 +402,7 @@ void cli(void)
       fgets(c, sizeof(c), stdin);
       c[strcspn(c, "\r\n")] = '\0';
 
-      if ((strcmp(c, "y") || strcmp(c, "Y") || strcmp(c, "Yes") || strcmp(c, "yes")) == 0)
+      if (strcmp(c, "y") == 0 || strcmp(c, "Y") == 0 || strcmp(c, "Yes") == 0 || strcmp(c, "yes") == 0)
       {
         if (rm_inst(argv[1], inst_path) != 0)
         {
