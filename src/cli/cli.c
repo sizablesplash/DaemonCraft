@@ -580,7 +580,7 @@ void cli(void)
         continue;
       }
 
-      edit_conf(argv[1], inst_path, argv, argc);
+      edit_conf(argv[1], inst_path, argv[2], argv[3]);
       continue;
     }
 

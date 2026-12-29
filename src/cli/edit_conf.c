@@ -4,7 +4,7 @@
 
 #include "../daemoncraft.h"
 
-char *jva_ppty[] =
+const char *jva_ppty[] =
 {
 "accepts-transfers",
   "allow-flight",
@@ -156,7 +156,7 @@ white-list=true
   */
 };
 
-char *bdrk_ppty[] =
+const char *bdrk_ppty[] =
 {
   /*
 server-name=Dedicated Server
@@ -473,21 +473,14 @@ script-debugger-auto-attach=disabled
 
 
 
-int edit_conf(const char *inst_name, const char *inst_path, char *argv[], int argc)
+int edit_conf(const char *inst_name, const char *inst_path, const char *option, const char *value)
 {
-  if (argc <= 4)
-  {
-    printf
-    (
-      "Config directive not specified\n"
-      "Run 'sudo %s %s %s -h' for help\n",
-      argv[0], argv[1], argv[2]
-    );
+  char inst_prop[1024], inst_conf[1024];
+  snprintf(inst_prop, sizeof(inst_prop), "%s/server.properties", inst_path);
+  snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_path, inst_name);
 
-    return -1;
-  }
 
-  else if (strcmp(argv[3], "-h") == 0)
+  if (strcmp(option, "-h") == 0)
   {
     printf
     (
@@ -496,39 +489,23 @@ int edit_conf(const char *inst_name, const char *inst_path, char *argv[], int ar
       "  '--list [setting]'    List what a current value of a setting is\n"
       "  '--edit [seting]'     Edit a specific config type\n"
     );
+
+    return 0;
   }
 
-  char inst_prop[1024], inst_conf[1024];
-  snprintf(inst_prop, sizeof(inst_prop), "%s/server.properties", inst_path);
-  snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_path, inst_name);
-
-  if (strcmp(argv[4], "--list") == 0)
+  if (strcmp(option, "--edit") == 0)
   {
-    if (argc <= 5)
-    {
-      printf("Setting not specified\n");
-      return -1;
-    }
+    //
   }
 
-  else if (strcmp(argv[4], "--edit") == 0)
+  else if (strcmp(option, "--list") == 0)
   {
-    if (argc <= 5)
-    {
-      printf("Setting not specified\n");
-      return -1;
-    }
+    //
   }
 
   else
   {
-    printf
-    (
-      "Unkown directive\n"
-      "Run 'sudo %s %s %s -h' for help\n",
-      argv[0], argv[1], argv[2]
-    );
-
+    printf("Unkown option: '%s'\n", option);
     return -1;
   }
 

@@ -393,6 +393,8 @@ int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
   }
 
   return pid;
+
+  TODO: // fix this
 }
 
 int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, const char *console)

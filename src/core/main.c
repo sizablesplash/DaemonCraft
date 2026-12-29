@@ -148,6 +148,7 @@ int main(int argc, char *argv[])
             "  '--start [inst_name]'    Starts an instance\n"
             "  '--stop [inst_name]'     Stops an active instance\n"
             "  '--resume [inst_name]'   Allows you to resume the active console of an instance\n"
+            "  '--status [inst_name]'   Shows status of an instance with PID and port number\n"
             "  '--create [inst_name]'   Walks you through creating an instance. Run '--create -h' for help\n"
             "  '--delete [inst_name]'   Deletes an instance\n"
             "  '--update [inst_name]'   Updates an instance\n"
@@ -678,13 +679,25 @@ int main(int argc, char *argv[])
             return -1;
           }
 
-          if (strcmp(argv[3], "-h") != 0 && stat(inst_path, &st) != 0)
+          else if (argc == 4)
+          {
+            printf("Missing option\n");
+            return -1;
+          }
+
+          else if (argc == 5)
+          {
+            printf("Missing value\n");
+            return -1;
+          }
+
+          if (stat(inst_path, &st) != 0)
           {
             printf("Instance '%s' does not exist\n", argv[3]);
             return -1;
           }
 
-          if (edit_conf(argv[3], inst_path, argv, argc) != 0) return -1;
+          if (edit_conf(argv[3], inst_path, argv[4], argv[5]) != 0) return -1;
 
           else return 0;
         }
