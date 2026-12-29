@@ -64,6 +64,8 @@ int main(int argc, char *argv[])
 
           "  '--mongoose'      Mongoose web server\n"
           "  '--mongoose -v'   Mongoose version\n"
+          "  '--spyderfly'     SpyderFly web server\n"
+          "  '--spyderfly -v'  SpyderFly version\n"
 
           "\n"
         );
