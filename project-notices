@@ -1,0 +1,27 @@
+I decided to create this as a way to share project updates on GitHub as I find it easier and more convienent to use everything on GitHub
+
+
+
+12/30/26
+New years eve eve. The last release was pre-release 0.1.1 two weeks ago. Why haven't I done another? Well, I've been working on so many ideas at once since then I do not feel confident releasing any of them in their current state.
+At the time of me writing this, these are the parts of the code I have started but are not ready for a release:
+
+* modded support
+* editing config
+* daemon system
+* DaemonDeck start
+* updating an instance
+
+Because of that, until these are done, I cannot do another release. It's very possible the next release will be v1.0. Other ideas I currently have, here's a full list:
+
+* modded support
+* editing config
+* daemon system
+* DaemonDeck start
+* GUI API
+* backups
+* status lists player count
+* updating an instance
+* SSH/SFTP similar to AMP
+
+I should note the API folder exists but is completely empty.

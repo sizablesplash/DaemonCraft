@@ -158,6 +158,53 @@ white-list=true
 
 const char *bdrk_ppty[] =
 {
+  "server-name",
+  "gamemode",
+  "force-gamemode",
+  "difficulty",
+  "allow-cheats",
+  "max-players",
+  "online-mode",
+  "allow-list",
+  "server-port",
+  "enable-lan-visibility",
+  "view-distance",
+  "tick-distance",
+  "server-performance-warning-threshold-ms",
+  "server-performance-warning-cooldown-minutes",
+  "persistent-ticking-area-max-count",
+  "persistent-ticking-area-max-chunks",
+  "transient-ticking-area-max-chunks",
+  "player-idle-timeout",
+  "max-threads",
+  "level-name",
+  "level-seed",
+  "default-player-permission-level",
+  "texturepack-required",
+  "content-log-file-enabled",
+  "content-log-console-output-enabled",
+  "content-log-level",
+  "compression-threshold",
+  "compression-algorithm",
+  "server-authoritative-movement-strict",
+  "server-authoritative-dismount-strict",
+  "server-authoritative-entity-interactions-strict",
+  "server-authoritative-entity-attack-request-validation",
+  "server-authoritative-entity-attack-range-validation",
+  "server-authoritative-entity-attack-range-tolerance",
+  "player-position-acceptance-threshold",
+  "player-movement-action-direction-threshold",
+  "server-authoritative-block-breaking-pick-range-scalar",
+  "chat-restriction",
+  "disable-player-interaction",
+  "client-side-chunk-generation-enabled",
+  "block-network-ids-are-hashes",
+  "disable-persona",
+  "disable-custom-skins",
+  "server-build-radius-ratio",
+  "allow-outbound-script-debugging",
+  "allow-inbound-script-debugging"
+
   /*
 server-name=Dedicated Server
 # Used as the server name
@@ -510,4 +557,6 @@ int edit_conf(const char *inst_name, const char *inst_path, const char *option, 
   }
 
   return 0;
+
+  TODO: // do this
 }

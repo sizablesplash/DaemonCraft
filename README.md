@@ -1,13 +1,17 @@
 # DaemonCraft
 
 DaemonCraft is a Minecraft server manager developed by Sizable Splash (me). As of right now with pre-releases, there is no GUI. When I feel the main CLI is setup and a back end API is configured, then a GUI will begin. Until then, it's strictly a CLI.
-As of the time of me updating this (12/25/26), DaemonCraft has three pre-releases under its belt. The GUI has not been officially integrated. The web server is there, but that's it. For the web server, as of right now, there are two versions: SpyderFly, and Mongoose.
 
-# Web Server
+## Project status
 
-DaemonCraft's web has Mongoose and SpyderFly. Mongoose is a ready to ship easy integrated web server. Subject to change.
+If you ever want to see my latest progress on DaemonCraft, go to `project-notices` and my latest post will be there
 
-# Install
+## Web Server
+
+DaemonCraft's web has Mongoose and SpyderFly. Mongoose is a ready to ship easy integrated web server. SpyderFly is my custom web server that--frankly--sucks. Not even close for a stable release. Subject to change.
+https://github.com/sizablesplash/SpyderFly
+
+## Install
 
 There are two ways to install DaemonCraft. First, via apt:
 
@@ -22,7 +26,7 @@ I do not recommend you install this way as of now. Until v1.0 comes out, everyth
 
 Second: download the deb package. Either via GitHub or https://repo.sizablesplash.com/daemoncraft/pool/main/ you can download it, and install.
 
-# Using DaemonCraft
+## Using DaemonCraft
 I'm still working on features, and my target is release 1.0 to have a complete CLI. As of right now, there is no GUI. The web server and Daemon is accessable via `sudo daemoncraft -s`
 
 DaemonCraft as of right now is a purely CLI interface. You can create an instance, stop an instance, and resume an instance's console. Pick your edition, version, and ram allocation for Java. The prompts will ask you for a mod loader, but no matter what you put, as of right now, it is a vanilla only manager. Thank you for supporting DaemonCraft early on.
@@ -46,7 +50,7 @@ Deletes an instance. Add -y at the end if you want to bypass the enter prompt.
 
 Any other questions, feel free to ask in the Discord server. Thank you for choosing DaemonCraft.
 
-# Compiling
+## Compiling
 DaemonCraft is written in C. You'll need to install build essentials, GCC, make, and a few others.
 For libraries, DaemonCraft uses OpenSSL for decoding the server URL, libcurl for a currently unused part of the code, and libzip for the BDS.
 Libzip is special because it requires it to be installed to run. However, I hate the idea of dependencies as the whole point of C is a compiled, no runtime build. So, in order to achieve that, we need to compile libzip in DaemonCraft. Here's a command once you enter the DaemonCraft code folder:
@@ -76,7 +80,7 @@ cmake -B build \
 cmake --build build -j$(nproc)
 ```
 
-When compiling, simply run this:
+When compiling, there are two ways. First, GCC:
 ```
 gcc -O2 -Wall \
   -Ivendor/libzip-1.11.4/lib \
@@ -87,8 +91,10 @@ gcc -O2 -Wall \
   -o daemoncraft
 ```
 
-# License
-## GPL v2
+second: makefile. Just enter the directory you have cloned the repo to and run `sudo make` There's sub-versions for it. Running `sudo make` outputs the binary in `objs/daemoncraft` but you can run `sudo make test` to output it to `/usr/sbin/daemoncraft`
+
+## License
+### GPL v2
 
 I chose the GPL out of force. The web server for DaemonCraft as of right now uses Mongoose.
 https://github.com/cesanta/mongoose/tree/master
