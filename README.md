@@ -9,6 +9,7 @@ If you ever want to see my latest progress on DaemonCraft, go to `project-notice
 ## Web Server
 
 DaemonCraft's web has Mongoose and SpyderFly. Mongoose is a ready to ship easy integrated web server. SpyderFly is my custom web server that--frankly--sucks. Not even close for a stable release. Subject to change.
+https://github.com/cesanta/mongoose/
 https://github.com/sizablesplash/SpyderFly
 
 ## Install
@@ -27,26 +28,52 @@ I do not recommend you install this way as of now. Until v1.0 comes out, everyth
 Second: download the deb package. Either via GitHub or https://repo.sizablesplash.com/daemoncraft/pool/main/ you can download it, and install.
 
 ## Using DaemonCraft
-I'm still working on features, and my target is release 1.0 to have a complete CLI. As of right now, there is no GUI. The web server and Daemon is accessable via `sudo daemoncraft -s`
+DaemonCraft as of now is a CLI server manager. A GUI is down the road, but not until the core features get made.
+DaemonCraft has two main parts: the CLI, and web server. The web server does almost nothing, and is just there. For any help, run `sudo daemoncraft -h`
 
-DaemonCraft as of right now is a purely CLI interface. You can create an instance, stop an instance, and resume an instance's console. Pick your edition, version, and ram allocation for Java. The prompts will ask you for a mod loader, but no matter what you put, as of right now, it is a vanilla only manager. Thank you for supporting DaemonCraft early on.
+I mentioned the web server, let's go over that first.
 
-DaemonCraft has a standard CLI accessible via running `sudo daemoncraft -m` but I need to update it. Most of DaemonCraft runs through the standard command flags. The main are as follows:
+### Daemon & Web Server
 
-`sudo daemoncraft -m --create [instance_name]`
-Walks you through the standard instance creator. You can bypass the creator by inputting it all before hand. For Java, it would go like this: `sudo daemoncraft -m --create [inst_name] java [version] [mod_loader] [minimum ram (MB)] [maximum ram (MB)]` or `sudo daemoncraft -m --create [inst_name] bedrock [version (latest or preview)]` for Bedrock. At the end, you will be asked if you want to start it. If you want to start it automatically, add a `-y` to the end of your create command.
+Run `sudo daemoncraft -s` to access the daemon system and web server. Running it alone with nothing specified will start any instances set to start on boot before returning a zero.
+Run `sudo daemoncraft -s -h` to see options.
 
-`sudo daemoncraft -m --start [inst_name]`
-Starts the instance in question. It first reads through the instance's config file, and to bypass that, add everything just like a create command first.
+`sudo daemoncraft -s --mongoose` starts the Mongoose web server; add `-v` at the end to see version number https://github.com/cesanta/mongoose/
+`sudo daemoncraft -s --spyderfly` starts the SpyderFly web server; add `-v` at the end to see version number https://github.com/sizablesplash/SpyderFly
 
-`sudo daemoncraft -m --stop [inst_name]`
-Reads the PID file, and kills it.
+### CLI
 
-`sudo daemoncraft -m --resume [inst_name]`
-Screens you into the instance console similar to tmux or GNU screen. Press ctrl + D to exit whenever.
+The CLI as of right now is the main focus. Everything goes through `sudo daemoncraft -m` Running it alone will bring you to the standard CLI function. However, fair warning, I mostly test DaemonCraft by bypassing it. If there are any issues, it's because I forgot to update it. Let me know if that's the case or if there's a "segmentation fault". Run `sudo daemoncraft -m -h` for help.
 
-`sudo daemoncraft -m --delete [inst_name]`
-Deletes an instance. Add -y at the end if you want to bypass the enter prompt.
+What did I mean by "bypass"? Well, I usually do everything outside the CLI. It's hard to explain what I mean, but I'll just show you. All of the commands I will be showing are via the bypass, and can be done in similar ways in the CLI. For CLI help, run `help` once you enter the CLI.
+To create an instance via this bypass, run `sudo daemoncraft -m --create [inst_name]` but replace the `[inst_name]` with your instance name. (Heads up, any mention of `[inst_name]` is to be replaced by the actual instance name.) Running this walks you through the standard instance creator, but we can take this a step further. If you add all the details before hand, it skips all the prompts. Here's what I mean. Here's a template:
+for Java, run `sudo daemoncraft -m --create [inst_name] java [version] [mod_loader] [minimum ram (MB)] [maximum ram (MB)]` or `sudo daemoncraft -m --create [inst_name] bedrock [version (latest or preview)]` for Bedrock. Add at the end `-y` if you want to skip all the prompts and have the instance start after creation. Here's two examples. One for Java, and one for Bedrock:
+`sudo daemoncraft -m --create example java 26.4 vanilla 2000 4000 -y`
+`sudo daemoncraft -m --create example bedrock latest -y`
+Bedrock was a tricky one. I needed to add a way where it could get the zip file and also output the version in the config. Luckily, it works. I'll get into updating versions later. If you ever need help during the creation part, run `sudo dameoncraft -m --create -h`
+
+To start an instance, it's very simple: `sudo daemoncraft -m --start [inst_name]` Add `-y` at the end to enter the instance console automatically, or `-n` to skip the prompt.
+
+Stopping an instance is also very simple: `sudo daemoncraft -m --stop [inst_name]` Nothing more to say, it stops the instance.
+
+To resume an active instance console/terminal, run `sudo daemoncraft -m --resume [inst_name]` When ready to exit, press `ctrl + D` on your keyboard.
+
+To see an instance's status, run `sudo daemoncraft -m --status [inst_name]` It'll list whether it's active or not. If active, it'll list PID and port number.
+
+Deleting an instance is very straight forward. Run `sudo daemoncraft -m --delete [inst_name]` to delete an instance. Add `-y` at the end to bypass the enter prompt.
+
+To see all instances, run `sudo daemoncraft -m --list` It'll list whether or not they are currently active and their PID number.
+
+One thing I love about NGINX is its testing feature. I made a similar feature to it for DaemonCraft. Run `sudo daemoncraft -m -t` to test all, or add an instance name at the end for a specific instance. If you want to see the whole config with it, put `-T` instead.
+
+
+The next two features I just want to mention as they are in the code, but not ready for release.
+
+
+To update an instance, run `sudo daemoncraft -m --update [inst_name]` Primarily currently for updating a Bedrock instance to a newer version.
+
+If you need to edit the config in any way, run `sudo daemoncraft -m --config [inst_name]` Run `sudo daemoncraft -m --config -h` for help.
+
 
 Any other questions, feel free to ask in the Discord server. Thank you for choosing DaemonCraft.
 

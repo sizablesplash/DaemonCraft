@@ -526,20 +526,6 @@ int edit_conf(const char *inst_name, const char *inst_path, const char *option, 
   snprintf(inst_prop, sizeof(inst_prop), "%s/server.properties", inst_path);
   snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_path, inst_name);
 
-
-  if (strcmp(option, "-h") == 0)
-  {
-    printf
-    (
-      "DaemonCraft config manager:\n\n"
-
-      "  '--list [setting]'    List what a current value of a setting is\n"
-      "  '--edit [seting]'     Edit a specific config type\n"
-    );
-
-    return 0;
-  }
-
   if (strcmp(option, "--edit") == 0)
   {
     //

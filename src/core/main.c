@@ -40,6 +40,12 @@ int main(int argc, char *argv[])
 
   if (argc >= 2)
   {
+    if (strcmp(argv[1], "-v") == 0)
+    {
+      printf(DMNCRFT_VERS);
+      return 0;
+    }
+
     if (strcmp(argv[1], "-h") == 0)
     {
       printf
@@ -47,8 +53,11 @@ int main(int argc, char *argv[])
         "DaemonCraft help guide:\n\n"
 
         "  '-h'    Lists help guide\n"
-        "  '-m'    The CLI manager and its sub-commands\n"
-        "  '-s'    Intended for the Daemon system and web server NGINX\n"
+        "  '-m'    The CLI manager and its sub-commands; add '-m -h' for help\n"
+        "  '-s'    Intended for the Daemon system and web server; run '-s -h' for help\n"
+        "  '-v'    Lists DaemonCraft version\n"
+
+        "\nFor more detail, visit the README at the GitHub https://github.com/sizablesplash/DaemonCraft\n\n"
       );
 
       return 0;
@@ -154,7 +163,7 @@ int main(int argc, char *argv[])
             "  '--update [inst_name]'   Updates an instance\n"
             "  '--config [inst_name]'   Easily change a config option with an instance\n"
 
-            "\n"
+            "\nFor more detail, visit the README at the GitHub https://github.com/sizablesplash/DaemonCraft\n\n"
           );
         }
 
@@ -656,16 +665,33 @@ int main(int argc, char *argv[])
             printf("Instance name not specified\n");
             return -1;
           }
+          
+          else if (strcmp(argv[3], "-h") == 0)
+          {
+            printf
+            (
+              "\nDaemonCraft config manager:\n\n"
+
+              "  '--list [setting]'    List what a current value of a setting is\n"
+              "  '--edit [seting]'     Edit a specific config type\n"
+
+              "\n"
+            );
+
+            return 0;
+          }
 
           else if (argc == 4)
           {
             printf("Missing option\n");
+            printf("Example: 'sudo %s %s %s %s --list --port'\n", argv[0], argv[1], argv[2], argv[3]);
             return -1;
           }
 
           else if (argc == 5)
           {
             printf("Missing value\n");
+            printf("Example: 'sudo %s %s %s %s %s --port'\n", argv[0], argv[1], argv[2], argv[3], argv[4]);
             return -1;
           }
 
@@ -687,8 +713,6 @@ int main(int argc, char *argv[])
         }
       }
     }
-
-    else if (strcmp(argv[1], "-v") == 0) printf("DaemonCraft version: v%s\n", DMNCRFT_VERS);
 
     else
     {

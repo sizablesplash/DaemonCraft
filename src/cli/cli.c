@@ -93,12 +93,13 @@ void cli(void)
         "  'start [inst_name]'    Starts an instance\n"
         "  'stop [inst_name]'     Stops an active instance\n"
         "  'resume [inst_name]'   Allows you to resume the active console of an instance\n"
+        "  'status [inst_name]'   Lists an instance status\n"
         "  'create [inst_name]'   Walks you through creating an instance. Run '--create -h' for help\n"
         "  'delete [inst_name]'   Deletes an instance\n"
         "  'update [inst_name]'   Updates an instance\n"
         "  'config [inst_name]'   Change an instance config easily\n"
 
-        "\n"
+        "\nFor more detail, visit the README at the GitHub https://github.com/sizablesplash/DaemonCraft\n\n"
       );
 
       continue;
