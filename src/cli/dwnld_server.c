@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERS "1.4.5"
+
 static int split_url(const char *url, char **host, char **path)
 {
   const char *prefix = "https://";

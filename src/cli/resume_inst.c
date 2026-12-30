@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERS "1.0.1"
+
 static void draw_console_chrome(const char *inst_name)
 {
   struct winsize ws =

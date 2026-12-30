@@ -5,6 +5,8 @@
 #define _GNU_SOURCE
 #include "../daemoncraft.h"
 
+#define FILE_VERS "1.2.1"
+
 struct report
 {
   pid_t pid;

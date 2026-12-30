@@ -1,5 +1,7 @@
 #include "../daemoncraft.h"
 
+#define FILE_VERS "1.0"
+
 int inst_status(const char *inst_name, const char *inst_path)
 {
   const char *status = "\033[31mInactive\033[0m";

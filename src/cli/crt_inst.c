@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERS "1.3.1"
+
 typedef struct
 {
   int major;

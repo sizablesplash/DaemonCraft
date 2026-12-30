@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERS "1.1.1"
+
 int stop_inst(const char *inst_name, const char *inst_path)
 {
   char pid_char[64], pid_file_path[1024];

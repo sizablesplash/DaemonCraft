@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERS "1.0"
+
 void list_insts(void)
 {
   DIR *dir = opendir(instances);

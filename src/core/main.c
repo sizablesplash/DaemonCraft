@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERS "2.5.7"
+
 int main(int argc, char *argv[])
 {
   if (geteuid() != 0)

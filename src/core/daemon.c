@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERS "1.0.3"
+
 int dmncrf_daemon(void)
 {
   DIR *dir = opendir(instances);

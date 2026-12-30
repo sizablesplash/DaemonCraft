@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERS "1.0.1"
+
 int rm_inst(const char *inst_name, const char *inst_path)
 {
   char pid_char[64];

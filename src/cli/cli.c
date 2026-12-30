@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERS "2.5.7"
+
 static int parse_cli_line(char *line, char *argv[], int max_args)
 {
   int argc = 0;

@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERS "3.0"
+
 /*
  * Copyright (C) SizableSplash 2026
  *

@@ -1,5 +1,7 @@
 #include "../daemoncraft.h"
 
+#define FILE_VERS "1.0"
+
 int update_inst(const char *inst_name, const char *inst_path)
 {
   char check_vers[128];

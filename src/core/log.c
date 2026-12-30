@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERS "1.0.1"
+
 void log_timestamp(FILE *log, const char *format, va_list args)
 {
   time_t now = time(NULL);

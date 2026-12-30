@@ -1,6 +1,8 @@
 #define _GNU_SOURCE
 #include "../../daemoncraft.h"
 
+#define FILE_VERS "1.0"
+
 #define TIMEOUT_MS 30000
 #define MAX_REPLY (8 * 1024 * 1024)
 
