@@ -4,6 +4,379 @@
 
 #include "../daemoncraft.h"
 
+/*
+ * Copyright (C) SizableSplash 2026
+ *
+ * Config reader adapted from nginx's ngx_conf_file.c
+ * Copyright (C) Igor Sysoev
+ * Copyright (C) Nginx, Inc.
+ * See LICENSE.nginx for license info.
+ */
+
+enum { DC_ERROR = -1, DC_OK, DC_BLOCK_START, DC_BLOCK_DONE, DC_FILE_DONE };
+
+static const char dc_logged[] = "";
+
+static void dc_error(const dc_conf_t *cf, const char *msg, const char *arg)
+{
+  printf("Config error: ");
+  printf(msg, arg);
+  printf(" in %s:%u\n", cf->file, cf->line);
+}
+
+static int is_space(char c)
+{
+  return c == ' ' || c == '\t' || c == '\r' || c == '\n';
+}
+
+static int dc_read_word(dc_conf_t *cf, char *out)
+{
+  char   quote = 0, ch;
+  size_t len = 0;
+
+  if (*cf->pos == '"' || *cf->pos == '\'') quote = *cf->pos++;
+
+  while (cf->pos < cf->end)
+  {
+    ch = *cf->pos;
+
+    if (quote)
+    {
+      if (ch == quote)
+      {
+        cf->pos++;
+
+        if (cf->pos < cf->end && !is_space(*cf->pos) && *cf->pos != ';' && *cf->pos != '{')
+        {
+          dc_error(cf, "%s", "unexpected character after closing quote");
+          return DC_ERROR;
+        }
+
+        out[len] = '\0';
+        return DC_OK;
+      }
+    }
+
+    else if (is_space(ch) || ch == ';' || ch == '{')
+    {
+      out[len] = '\0';
+      return DC_OK;
+    }
+
+    cf->pos++;
+
+    if (ch == '\\' && cf->pos < cf->end)
+    {
+      char next = *cf->pos++;
+
+      switch (next)
+      {
+        case '"': case '\'': case '\\': ch = next; break;
+        case 't': ch = '\t'; break;
+        case 'r': ch = '\r'; break;
+        case 'n': ch = '\n'; break;
+        default:  cf->pos--;
+      }
+    }
+
+    if (ch == '\n') cf->line++;
+
+    if (len >= DC_MAX_WORD - 1)
+    {
+      dc_error(cf, "%s", "too long parameter");
+      return DC_ERROR;
+    }
+
+    out[len++] = ch;
+  }
+
+  dc_error(cf, "%s", "unexpected end of file, expecting \";\" or \"}\"");
+  return DC_ERROR;
+}
+
+static int dc_read_token(dc_conf_t *cf)
+{
+  char ch;
+
+  cf->nargs = 0;
+
+  while (cf->pos < cf->end)
+  {
+    ch = *cf->pos;
+
+    if (ch == '\n') cf->line++;
+
+    if (is_space(ch))
+    {
+      cf->pos++;
+      continue;
+    }
+
+    if (ch == '#')
+    {
+      while (cf->pos < cf->end && *cf->pos != '\n') cf->pos++;
+      continue;
+    }
+
+    if (ch == ';' || ch == '{')
+    {
+      cf->pos++;
+
+      if (cf->nargs == 0)
+      {
+        dc_error(cf, "unexpected \"%s\"", ch == ';' ? ";" : "{");
+        return DC_ERROR;
+      }
+
+      return ch == ';' ? DC_OK : DC_BLOCK_START;
+    }
+
+    if (ch == '}')
+    {
+      cf->pos++;
+
+      if (cf->nargs != 0)
+      {
+        dc_error(cf, "%s", "unexpected \"}\"");
+        return DC_ERROR;
+      }
+
+      return DC_BLOCK_DONE;
+    }
+
+    if (cf->nargs == DC_MAX_ARGS)
+    {
+      dc_error(cf, "too many arguments, is \";\" missing after \"%s\"?", cf->args[0]);
+      return DC_ERROR;
+    }
+
+    if (dc_read_word(cf, cf->args[cf->nargs]) != DC_OK) return DC_ERROR;
+
+    cf->nargs++;
+  }
+
+  if (cf->nargs > 0)
+  {
+    dc_error(cf, "%s", "unexpected end of file, expecting \";\" or \"}\"");
+    return DC_ERROR;
+  }
+
+  return DC_FILE_DONE;
+}
+
+static int dc_handle(dc_conf_t *cf, int last, void *conf)
+{
+  const dc_command_t *cmd;
+  const char *name = cf->args[0];
+  const char *rv;
+  int found = 0;
+
+  for (cmd = cf->commands; cmd->name; cmd++)
+  {
+    if (strcmp(name, cmd->name) != 0) continue;
+
+    found = 1;
+
+    if (!(cmd->type & cf->context)) continue;
+
+    if (!(cmd->type & DC_BLOCK) && last != DC_OK)
+    {
+      dc_error(cf, "directive \"%s\" is not terminated by \";\"", name);
+      return -1;
+    }
+
+    if ((cmd->type & DC_BLOCK) && last != DC_BLOCK_START)
+    {
+      dc_error(cf, "directive \"%s\" has no opening \"{\"", name);
+      return -1;
+    }
+
+    if ((cmd->type & DC_1MORE) ? cf->nargs < 2 : !(cmd->type & (1u << (cf->nargs - 1))))
+    {
+      dc_error(cf, "invalid number of arguments in \"%s\" directive", name);
+      return -1;
+    }
+
+    rv = cmd->set(cf, cmd, conf);
+
+    if (rv == NULL) return 0;
+
+    if (rv != dc_logged)
+    {
+      printf("Config error: \"%s\" directive %s in %s:%u\n", name, rv, cf->file, cf->line);
+    }
+
+    return -1;
+  }
+
+  dc_error(cf, found ? "\"%s\" directive is not allowed here" : "unknown directive \"%s\"", name);
+  return -1;
+}
+
+static int dc_parse(dc_conf_t *cf, int in_block, void *conf)
+{
+  for ( ;; )
+  {
+    int rc = dc_read_token(cf);
+
+    if (rc == DC_ERROR) return -1;
+
+    if (rc == DC_BLOCK_DONE)
+    {
+      if (in_block) return 0;
+
+      dc_error(cf, "%s", "unexpected \"}\"");
+      return -1;
+    }
+
+    if (rc == DC_FILE_DONE)
+    {
+      if (!in_block) return 0;
+
+      dc_error(cf, "%s", "unexpected end of file, expecting \"}\"");
+      return -1;
+    }
+
+    if (dc_handle(cf, rc, conf) != 0) return -1;
+  }
+}
+
+const char *dc_set_str_slot(dc_conf_t *cf, const dc_command_t *cmd, void *conf)
+{
+  char *field = (char *) conf + cmd->offset;
+
+  if (field[0] != '\0') return "is duplicate";
+
+  if (cf->args[1][0] == '\0') return "has an empty value";
+
+  if (strlen(cf->args[1]) >= cmd->size) return "value is too long";
+
+  strcpy(field, cf->args[1]);
+
+  return NULL;
+}
+
+const char *dc_set_path_slot(dc_conf_t *cf, const dc_command_t *cmd, void *conf)
+{
+  size_t len = strlen(cf->args[1]);
+
+  if (len > 1 && cf->args[1][len - 1] == '/') cf->args[1][len - 1] = '\0';
+
+  return dc_set_str_slot(cf, cmd, conf);
+}
+
+const char *dc_set_block(dc_conf_t *cf, const dc_command_t *cmd, void *conf)
+{
+  unsigned int prev = cf->context;
+  int rc;
+
+  cf->context = cmd->child;
+  rc = dc_parse(cf, 1, conf);
+  cf->context = prev;
+
+  return rc == 0 ? NULL : dc_logged;
+}
+
+int dc_conf_parse_file(const char *path, const dc_command_t *commands, void *conf)
+{
+  dc_conf_t cf;
+  char *data = NULL;
+  long size;
+  int rc = -1;
+  FILE *fp = fopen(path, "rb");
+
+  if (!fp)
+  {
+    printf("Failed to open config file '%s': %s\n", path, strerror(errno));
+    return -1;
+  }
+
+  if (fseek(fp, 0, SEEK_END) != 0 || (size = ftell(fp)) < 0 || fseek(fp, 0, SEEK_SET) != 0)
+  {
+    printf("Failed to read config file '%s'\n", path);
+    goto done;
+  }
+
+  data = malloc((size_t) size + 1);
+
+  if (!data || fread(data, 1, (size_t) size, fp) != (size_t) size)
+  {
+    printf("Failed to read config file '%s'\n", path);
+    goto done;
+  }
+
+  cf.file = path;
+  cf.line = 1;
+  cf.pos = data;
+  cf.end = data + size;
+  cf.commands = commands;
+  cf.context = DC_ROOT;
+
+  rc = dc_parse(&cf, 0, conf);
+
+done:
+
+  free(data);
+  fclose(fp);
+
+  return rc;
+}
+
+
+static const dc_command_t inst_commands[] =
+{
+  DC_SECTION("server", DC_ROOT, DC_SERVER),
+
+  DC_STR("name",       DC_SERVER, inst_conf, name),
+  DC_STR("edition",    DC_SERVER, inst_conf, edit),
+  DC_STR("version",    DC_SERVER, inst_conf, ver),
+  DC_STR("bds_vers",   DC_SERVER, inst_conf, bds_vers),
+  DC_STR("daemondeck", DC_SERVER, inst_conf, daemondeck),
+  DC_STR("web_server", DC_SERVER, inst_conf, web_server),
+
+  DC_SECTION("mod", DC_SERVER, DC_MOD),
+
+  DC_STR("mod_loader",       DC_MOD, inst_conf, mod),
+  DC_STR("loader_version",   DC_MOD, inst_conf, mod_vers),
+  DC_STR("loader_installer", DC_MOD, inst_conf, mod_installer),
+
+  DC_SECTION("startup", DC_SERVER, DC_STARTUP),
+
+  DC_STR("exec",     DC_STARTUP, inst_conf, exec),
+  DC_STR("min_ram",      DC_STARTUP, inst_conf, min),
+  DC_STR("max_ram",      DC_STARTUP, inst_conf, max),
+  DC_STR("jdk_vers", DC_STARTUP, inst_conf, jva_vrs),
+  DC_STR("cli",      DC_STARTUP, inst_conf, nogui),
+  DC_STR("on_boot",  DC_STARTUP, inst_conf, on_boot),
+
+  DC_NULL_COMMAND
+};
+
+int read_conf(const char *inst_name, const char *inst_conf_path, inst_conf *cfg)
+{
+  if (dc_conf_parse_file(inst_conf_path, inst_commands, cfg) != 0) return -1;
+
+  if (cfg->edit[0] == '\0' || cfg->ver[0] == '\0')
+  {
+    printf("'%s' must set both 'edition' and 'version' inside server { }\n",
+      inst_conf_path);
+    return -1;
+  }
+
+  int bedrock = strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0;
+
+  if (cfg->name[0] == '\0') snprintf(cfg->name, sizeof(cfg->name), "%s", inst_name);
+  if (cfg->mod[0] == '\0') snprintf(cfg->mod, sizeof(cfg->mod), "vanilla");
+  if (cfg->nogui[0] == '\0') snprintf(cfg->nogui, sizeof(cfg->nogui), "nogui");
+
+  if (cfg->exec[0] == '\0')
+  {
+    snprintf(cfg->exec, sizeof(cfg->exec), "%s", bedrock ? "./bedrock_server" : "server.jar");
+  }
+
+  return 0;
+}
+
 int token_reader(FILE *fp, char *buf, size_t max_len)
 {
   int c;
@@ -441,239 +814,6 @@ void test_all_conf(const char *arg)
   return;
 }
 
-int read_conf(const char *inst_path, const char *inst_name, const char *inst_conf_path, FILE *fp, inst_conf *cfg)
-{
-  if (!fp)
-  {
-    printf("Failed to open instance config at '%s'\n", inst_conf_path);
-    return -1;
-  }
-
-  char token[512];
-  int inside_block = 0;
-  int mod_loader = 0;
-  int startup = 0;
-
-  while(token_reader(fp, token, sizeof(token)))
-  {
-    if (strcmp(token, "server") == 0)
-    {
-      if (token_reader(fp, token, sizeof(token)) && strcmp(token, "{") == 0)
-      {
-        inside_block = 1;
-      }
-
-      else
-      {
-        printf("Syntax error: Expected '{' after server\n");
-        fclose(fp);
-        return -1;
-      }
-    }
-
-    else if (inside_block)
-    {
-      if (strcmp(token, "}") == 0)
-      {
-        inside_block = 0;
-        break;
-      }
-
-      int directive_handeled = 1;
-
-      if (strcmp(token, "daemondeck") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->daemondeck, sizeof(cfg->daemondeck), "%s", token);
-
-          if (strcmp(cfg->daemondeck, "yes") == 0)
-          {
-            printf("DaemonDeck found\n");
-          }
-        }
-      }
-
-      else if (strcmp(token, "web_server") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->web_server, sizeof(cfg->web_server), "%s", token);
-        }
-      }
-
-      else if (strcmp(token, "name") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->name, sizeof(cfg->name), "%s", token);
-        }
-      }
-
-      else if (strcmp(token, "edition") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->edit, sizeof(cfg->edit), "%s", token);
-        }
-
-        else
-        {
-          printf("Config does not contain edition\n");
-          fclose(fp);
-          return -1;
-        }
-      }
-
-      else if (strcmp(token, "version") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->ver, sizeof(cfg->ver), "%s", token);
-        }
-
-        else
-        {
-          printf("Config does not contain version\n");
-          fclose(fp);
-          return -1;
-        }
-      }
-
-      else if (strcmp(token, "bds_vers") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->bds_vers, sizeof(cfg->bds_vers), "%s", token);
-        }
-      }
-
-      else if (strcmp(token, "min_ram") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->min, sizeof(cfg->min), "%s", token);
-        }
-
-        else
-        {
-          if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
-          {
-            printf("Config must contain minimum ram\n");
-            fclose(fp);
-            return -1;
-          }
-        }
-      }
-
-      else if (strcmp(token, "max_ram") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->max, sizeof(cfg->max), "%s", token);
-        }
-
-        else
-        {
-          if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
-          {
-            printf("Config must contain maximum ram\n");
-            fclose(fp);
-            return -1;
-          }
-        }
-      }
-
-      else if (strcmp(token, "mod_loader") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)) == 0)
-        {
-          snprintf(cfg->mod, sizeof(cfg->mod), "%s", token);
-        }
-      }
-
-      else if (strcmp(token, "loader_vers") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->mod_vers, sizeof(cfg->mod_vers), "%s", token);
-        }
-      }
-
-      else if (strcmp(token, "installer_vers") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->mod_installer, sizeof(cfg->mod_installer), "%s", token);
-        }
-      }
-
-      else if (strcmp(token, "exec") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->exec, sizeof(cfg->exec), "%s", token);
-        }
-      }
-
-      else if (strcmp(token, "jdk_vers") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->jva_vrs, sizeof(cfg->jva_vrs), "%s", token);
-        }
-      }
-
-      else if (strcmp(token, "on_boot") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->on_boot, sizeof(cfg->on_boot), "%s", token);
-        }
-      }
-
-      else if (strcmp(token, "cli") == 0)
-      {
-        if (token_reader(fp, token, sizeof(token)))
-        {
-          snprintf(cfg->nogui, sizeof(cfg->nogui), "%s", token);
-        }
-      }
-
-      else
-      {
-        directive_handeled = 0;
-        char skip_token[256];
-
-        while (token_reader(fp, skip_token, sizeof(skip_token)))
-        {
-          if (strcmp(skip_token, ";") == 0) break;
-        }
-      }
-
-      if (directive_handeled)
-      {
-        if (token_reader(fp, token, sizeof(token)) && strcmp(token, ";") != 0)
-        {
-          printf("Syntax error: missing ';' after directive\n");
-          fclose(fp);
-          return -1;
-        }
-      }
-    }
-
-    else
-    {
-      printf("server block could not be found\n");
-      fclose(fp);
-      return -1;
-    }
-  }
-
-  fclose(fp);
-  return 0;
-}
-
 char
   dmncrft_root[1024],
   instances[1024],
@@ -846,13 +986,8 @@ int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg)
 {
   char inst_conf[1024];
   snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_path, inst_name);
-  FILE *fp = fopen(inst_conf, "r");
 
-  if (read_conf(inst_path, inst_name, inst_conf, fp, cfg) != 0)
-  {
-//    printf("Error with config\n");
-    return -1;
-  }
+  if (read_conf(inst_name, inst_conf, cfg) != 0) return -1;
 
   if (test_conf(inst_name, inst_path, cfg) != 0)
   {

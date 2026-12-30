@@ -133,21 +133,22 @@ int write_conf
     {
       fprintf(fp,
 
-        "server {\n"
+        "server\n"
+        "{\n"
         "  name %s;\n"
         "  edition %s;\n"
         "  version %s;\n"
 
         "\n"
 
-        "  min_ram %s;\n"
-        "  max_ram %s;\n"
-
-        "\n"
-
-        "  exec %s;\n"
-        "  jdk_vers \"%s\";\n"
-        "  cli nogui;\n"
+        "  startup\n"
+        "  {\n"
+        "    min_ram %s;\n"
+        "    max_ram %s;\n"
+        "    exec %s;\n"
+        "    jdk_vers \"%s\";\n"
+        "    cli nogui;\n"
+        "  }\n"
         "}\n",
 
         inst_name, edition, version, xms, xmx, exec, jdk_path
@@ -162,31 +163,36 @@ int write_conf
 
       fprintf(fp,
 
-        "server {\n"
+        "server\n"
+        "{\n"
         "  name %s;\n"
         "  edition %s;\n"
         "  version %s;\n"
 
         "\n"
 
-        "  min_ram %s;\n"
-        "  max_ram %s;\n"
+        "  mod\n"
+        "  {\n"
+        "    mod_loader %s;\n"
+        "    loader_version %s;\n"
+        "    loader_installer %s;\n"
+        "  }\n"
 
         "\n"
 
-        "  mod_loader %s;\n"
-        "  loader_vers %s;\n"
-        "  installer_vers %s;\n"
-
-        "\n"
-
-        "  exec %s;\n"
-        "  jdk_vers %s;\n"
-        "  cli nogui;\n"
+        "  startup\n"
+        "  {\n"
+        "    min_ram %s;\n"
+        "    max_ram %s;\n"
+        "    exec %s;\n"
+        "    jdk_vers \"%s\";\n"
+        "    cli nogui;\n"
+        "  }\n"
         "}\n",
 
-        inst_name, edition, version, xms, xmx, mod,
+        inst_name, edition, version, mod,
         mod_vers, mod_install,
+        xms, xmx,
         exec, jdk_path
       );
     }
@@ -219,14 +225,19 @@ int write_conf
     }
 
     fprintf(fp,
-      "server {\n"
+      "server\n"
+      "{\n"
       "  name %s;\n"
       "  edition %s;\n"
       "  version %s;\n"
       "  bds_vers %s;\n"
 
       "\n"
-      "  exec %s;\n"
+
+      "  startup\n"
+      "  {\n"
+      "    exec %s;\n"
+      "  }\n"
 
       "\n"
 

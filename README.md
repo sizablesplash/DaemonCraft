@@ -94,6 +94,8 @@ I chose the GPL out of force. The web server for DaemonCraft as of right now use
 https://github.com/cesanta/mongoose/tree/master
 Mongoose uses the GPL, and the GPL is strict with its modification and distribution. Eventually, it's likely the web server will change to the BSD license. That will only happen when the web server changes to something else.
 
+DaemonCraft also uses parts of NGINX for its config reader; see LICENSE.nginx for the BSD-2-Clause license.
+
 project started: 9/30/26
 Pre-release date: 12/8/26
 project released: TBD
