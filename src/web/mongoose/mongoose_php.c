@@ -342,11 +342,31 @@ static void http_handler(struct mg_connection *c, int ev, void *ev_data)
     return;
   }
 
+
+
+  // API handler
+  if (mg_strcmp(hm->method, mg_str("POST")) == 0 && strcmp(path, "/api/action") == 0)
+  {
+    if (hm->body.len == 0 || hm->body.len > 65536)
+    {
+      mg_http_reply(c, 400, "Content-Type: application/json\r\n", "{\"error\":\"bad payload\"}\n");
+      return;
+    }
+
+    mg_http_reply(c, 200, "Content-Type: application/json\r\n", "{\"ok\":true}\n");
+    return;
+  }
+
+
+
   if (path[n - 1] == '/')
   {
     mg_snprintf(file, sizeof(file), "%s%sindex.php", s_root, path);
-  
-    if (stat(file, &st) == 0) strcat(path, "index.php");
+
+    if (stat(file, &st) == 0 && (size_t) n + sizeof("index.php") <= sizeof(path))
+    {
+      memcpy(path + n, "index.php", sizeof("index.php"));
+    }
   }
 
   if (is_php(path))
@@ -357,18 +377,15 @@ static void http_handler(struct mg_connection *c, int ev, void *ev_data)
     {
       run_php(c, hm, path);
     }
-    
     else
     {
       mg_http_reply(c, 404, "", "Not found\n");
     }
   }
-  
   else if (strcasestr(path, ".php") != NULL)
   {
     mg_http_reply(c, 404, "", "Not found\n");
   }
-  
   else
   {
     struct mg_http_serve_opts opts = {.root_dir = s_root};
