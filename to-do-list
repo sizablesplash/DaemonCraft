@@ -12,3 +12,16 @@ Stuff needed to do for DaemonCraft:
 other ideas:
 
 * SSH/SFTP similar to AMP
+
+
+
+
+Priority
+
+1	Editing config	        Easier than running nano and finding lines
+2	Modded support        	Big part of Minecraft is mods
+3	Backups	                Good feature
+4	Updating an instance	  The Bedrock version check exists, just needs to back up important files and download the elf
+5	Daemon system	          Already exists in daemon.c and just really needs the ACTUAL daemon system working
+6	Player count in status	Probably rcon or something, idk
+7	GUI API	                Low priority
