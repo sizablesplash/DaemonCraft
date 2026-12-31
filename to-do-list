@@ -1,7 +1,7 @@
 Stuff needed to do for DaemonCraft:
 
 * modded support
-* editing config
+~ editing config
 * daemon system
 * DaemonDeck start
 * GUI API
@@ -12,6 +12,7 @@ Stuff needed to do for DaemonCraft:
 other ideas:
 
 * SSH/SFTP similar to AMP
+ -check here for reference: https://github.com/pterodactyl/sftp-server
 
 
 
@@ -19,6 +20,8 @@ other ideas:
 Priority
 
 1	Editing config	        Easier than running nano and finding lines
+
+
 2	Modded support        	Big part of Minecraft is mods
 3	Backups	                Good feature
 4	Updating an instance	  The Bedrock version check exists, just needs to back up important files and download the elf

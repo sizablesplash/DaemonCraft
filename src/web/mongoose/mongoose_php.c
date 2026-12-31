@@ -357,6 +357,8 @@ static void http_handler(struct mg_connection *c, int ev, void *ev_data)
 
     mg_http_reply(c, 200, "Content-Type: application/json\r\n", "{\"ok\":true}\n");
     return;
+
+    TODO: // add the API
   }
 
 

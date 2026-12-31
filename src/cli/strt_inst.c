@@ -5,7 +5,7 @@
 #define _GNU_SOURCE
 #include "../daemoncraft.h"
 
-#define FILE_VERS "1.2.1"
+#define FILE_VERS "1.2.2"
 
 struct report
 {
@@ -334,7 +334,7 @@ int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
   if (cfg->web_server[0] == '\0')
   {
-    printf("No web server specified\n");
+    wrte_log("No web server specified\n");
     return -1;
   }
 
@@ -356,8 +356,8 @@ int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     if (strcmp(cfg->web_server, "mongoose") == 0)
     {
-      snprintf(fpm_path, sizeof(fpm_path), cfg->fpm_sock);
-      snprintf(listen_addr, sizeof(listen_addr), cfg->listen_adr);
+      snprintf(fpm_path, sizeof(fpm_path), "%s", cfg->fpm_sock);
+      snprintf(listen_addr, sizeof(listen_addr), "%s", cfg->listen_adr);
 
       if (mongoose() != 0) return -1;
 
@@ -406,7 +406,7 @@ int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
 int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, const char *console)
 {
-  if (strcmp(cfg->dmndck, "yes") == 0)
+  if (cfg->web_server[0] != '\0' && cfg->listen_adr[0] != '\0' && cfg->fpm_sock[0] != '\0')
   {
     if (strt_dmndck(inst_name, inst_path, cfg) < 0) return -1;
     else return 0;
@@ -448,7 +448,7 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, cons
       }
     }
 
-    char *args[] = { cfg->jva_vrs, cfg->min, cfg->max, "-jar", cfg->exec, "nogui", NULL };
+    char *args[] = { cfg->jva_vrs, cfg->min, cfg->max, "-jar", cfg->exec, cfg->nogui, NULL };
 
     wrte_log("Execute command: '%s %s %s %s %s %s'\n", args[0], args[1], args[2], args[3], args[4], args[5]);
 
@@ -599,6 +599,7 @@ void start_all(void)
       else
       {
         inst_conf cfg = {0};
+
         if (inst_conf_file(inst_name, inst_path, &cfg) != 0) continue;
 
         else
@@ -625,7 +626,7 @@ void start_all(void)
   }
 
   closedir(dir);
-  printf("\nAll instances stopped\n\n");
+  printf("\nAll instances started\n\n");
 
   return;
 }

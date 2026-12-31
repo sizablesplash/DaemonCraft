@@ -1,5 +1,7 @@
 #include <stdio.h>
 
+#define LATEST_JVA_VERS "26.4"
+
 #define JAVA_URL "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"
 #define BDS_URL "https://net-secondary.web.minecraft-services.net/api/v1.0/download/links"
 

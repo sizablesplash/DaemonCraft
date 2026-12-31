@@ -4,34 +4,34 @@
 
 #include "../daemoncraft.h"
 
-#define FILE_VERS "3.0"
+#define FILE_VERS "3.0.1"
 
 /*
- * Copyright (C) SizableSplash 2026
- *
  * Config reader adapted from nginx's ngx_conf_file.c
+ *
  * Copyright (C) Igor Sysoev
  * Copyright (C) Nginx, Inc.
+ *
  * See LICENSE.nginx for license info.
  */
 
 enum { DC_ERROR = -1, DC_OK, DC_BLOCK_START, DC_BLOCK_DONE, DC_FILE_DONE };
 
-static const char dc_logged[] = "";
+const char dc_logged[] = "";
 
-static void dc_error(const dc_conf_t *cf, const char *msg, const char *arg)
+void dc_error(const dc_conf_t *cf, const char *msg, const char *arg)
 {
   wrte_log("Config error: ");
   wrte_log(msg, arg);
   wrte_log(" in %s:%u\n", cf->file, cf->line);
 }
 
-static int is_space(char c)
+int is_space(char c)
 {
   return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 }
 
-static int dc_read_word(dc_conf_t *cf, char *out)
+int dc_read_word(dc_conf_t *cf, char *out)
 {
   char   quote = 0, ch;
   size_t len = 0;
@@ -96,7 +96,7 @@ static int dc_read_word(dc_conf_t *cf, char *out)
   return DC_ERROR;
 }
 
-static int dc_read_token(dc_conf_t *cf)
+int dc_read_token(dc_conf_t *cf)
 {
   char ch;
 
@@ -166,7 +166,7 @@ static int dc_read_token(dc_conf_t *cf)
   return DC_FILE_DONE;
 }
 
-static int dc_handle(dc_conf_t *cf, int last, void *conf)
+int dc_handle(dc_conf_t *cf, int last, void *conf)
 {
   const dc_command_t *cmd;
   const char *name = cf->args[0];
@@ -215,9 +215,9 @@ static int dc_handle(dc_conf_t *cf, int last, void *conf)
   return -1;
 }
 
-static int dc_parse(dc_conf_t *cf, int in_block, void *conf)
+int dc_parse(dc_conf_t *cf, int in_block, void *conf)
 {
-  for ( ;; )
+  for (;;)
   {
     int rc = dc_read_token(cf);
 
@@ -325,7 +325,7 @@ done:
 }
 
 
-static const dc_command_t inst_commands[] =
+const dc_command_t inst_commands[] =
 {
   DC_SECTION("server", DC_ROOT, DC_SERVER),
 
