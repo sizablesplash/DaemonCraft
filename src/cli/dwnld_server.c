@@ -41,7 +41,7 @@ static unsigned char *https_get_once(const char *url, size_t *out_len, char *loc
 
   if (split_url(url, &host, &path) != 0)
   {
-    printf("bad url: %s\n", url);
+    wrte_log("bad url: %s\n", url);
     goto done;
   }
 
@@ -141,7 +141,7 @@ static unsigned char *https_get_once(const char *url, size_t *out_len, char *loc
 
   if (!eol || !memmem(buf, (size_t)(eol - (char *)buf), " 200", 4))
   {
-    printf
+    wrte_log
     (
       "HTTP error: %.*s\n",
       eol ? (int)(eol - (char *)buf) : 40, buf
@@ -154,7 +154,7 @@ static unsigned char *https_get_once(const char *url, size_t *out_len, char *loc
 
   if (!hdr_end)
   {
-    printf("malformed response\n");
+    wrte_log("malformed response\n");
     goto done;
   }
 
@@ -210,7 +210,7 @@ unsigned char *https_get(const char *url, size_t *out_len)
     else snprintf(cur, sizeof cur, "%s", loc);
   }
 
-  printf("too many redirects\n");
+  wrte_log("too many redirects\n");
   return NULL;
 }
 
@@ -387,7 +387,7 @@ int extract_zip(const char *zip_path, const char *dest_dir)
   {
     zip_error_t ziperror;
     zip_error_init_with_code(&ziperror, err);
-    printf("Failed to open zip '%s': %s\n", zip_path, zip_error_strerror(&ziperror));
+    wrte_log("Failed to open zip '%s': %s\n", zip_path, zip_error_strerror(&ziperror));
     zip_error_fini(&ziperror);
     return -1;
   }
@@ -402,7 +402,7 @@ int extract_zip(const char *zip_path, const char *dest_dir)
 
     if (strstr(sb.name, "..") != NULL)
     {
-      printf("Skipping unsafe path: %s\n", sb.name);
+      wrte_log("Skipping unsafe path: %s\n", sb.name);
       continue;
     }
 
@@ -423,7 +423,7 @@ int extract_zip(const char *zip_path, const char *dest_dir)
 
     if (!zf)
     {
-      printf("Failed to open entry %s\n", sb.name);
+      wrte_log("Failed to open entry %s\n", sb.name);
       continue;
     }
 
@@ -577,7 +577,7 @@ static char *first_stable_version(const char *json)
 static int get_installer(const char *root, const char *url, char *path, size_t pathsz)
 {
   snprintf(path, pathsz, "%s/installer.jar", root);
-  printf("downloading installer: %s\n", url);
+  wrte_log("downloading installer: %s\n", url);
   return fetch_to(url, path);
 }
 
@@ -593,7 +593,7 @@ static int install_fabric(const char *root, const char *mc)
 
   if (!lj || !ij)
   {
-    printf("failed to fetch Fabric version lists\n");
+    wrte_log("failed to fetch Fabric version lists\n");
     goto out;
   }
 
@@ -602,7 +602,7 @@ static int install_fabric(const char *root, const char *mc)
 
   if (!loader || !installer)
   {
-    printf("no stable Fabric loader/installer found\n");
+    wrte_log("no stable Fabric loader/installer found\n");
     goto out;
   }
 
@@ -610,15 +610,15 @@ static int install_fabric(const char *root, const char *mc)
   snprintf(url, sizeof url, FABRIC_META "/versions/loader/%s/%s/%s/server/jar", mc, loader, installer);
   snprintf(path, sizeof path, "%s/fabric-server-launch.jar", root);
 
-  printf("fabric loader %s, installer %s\n", loader, installer);
+  wrte_log("fabric loader %s, installer %s\n", loader, installer);
 
   if (fetch_to(url, path) != 0)
   {
-    printf("Fabric download failed (does %s exist for Fabric?)\n", mc);
+    wrte_log("Fabric download failed (does %s exist for Fabric?)\n", mc);
     goto out;
   }
 
-  printf("saved %s\n", path);
+  wrte_log("saved %s\n", path);
   rc = 0;
 
 out:
@@ -642,13 +642,13 @@ static int install_paper(const char *root, const char *mc)
 
   if (!body)
   {
-    printf("failed to query Paper for %s\n", mc);
+    wrte_log("failed to query Paper for %s\n", mc);
     goto out;
   }
 
   const char *ch = find_key((char *)body, "channel");
 
-  if (!ch || strncmp(ch, "\"STABLE\"", 8) != 0) printf("warning: latest Paper build for %s is not on the STABLE channel\n", mc);
+  if (!ch || strncmp(ch, "\"STABLE\"", 8) != 0) wrte_log("warning: latest Paper build for %s is not on the STABLE channel\n", mc);
 
   const char *dl = find_key((char *)body, "server:default");
 
@@ -656,16 +656,16 @@ static int install_paper(const char *root, const char *mc)
 
   if (!jar_url)
   {
-    printf("no server download in Paper response\n");
+    wrte_log("no server download in Paper response\n");
     goto out;
   }
 
   snprintf(path, sizeof path, "%s/server.jar", root);
-  printf("paper url is %s\n", jar_url);
+  wrte_log("paper url is %s\n", jar_url);
 
   if (fetch_to(jar_url, path) != 0) goto out;
 
-  printf("saved %s\n", path);
+  wrte_log("saved %s\n", path);
   rc = 0;
 
 out:
@@ -686,7 +686,7 @@ static int install_forge(const char *root, const char *mc)
 
   if (!promos)
   {
-    printf("failed to fetch Forge promotions\n");
+    wrte_log("failed to fetch Forge promotions\n");
     goto out;
   }
 
@@ -701,11 +701,11 @@ static int install_forge(const char *root, const char *mc)
 
   if (!forge)
   {
-    printf("no Forge build listed for Minecraft %s\n", mc);
+    wrte_log("no Forge build listed for Minecraft %s\n", mc);
     goto out;
   }
 
-  printf("forge build %s-%s\n", mc, forge);
+  wrte_log("forge build %s-%s\n", mc, forge);
 
   snprintf(url, sizeof url, FORGE_MAVEN "/%s-%s/forge-%s-%s-installer.jar", mc, forge, mc, forge);
 
@@ -715,7 +715,7 @@ static int install_forge(const char *root, const char *mc)
 
   if (run_cmd(root, argv) != 0)
   {
-    printf("Forge installer failed\n");
+    wrte_log("Forge installer failed\n");
     goto out;
   }
 
@@ -724,7 +724,7 @@ static int install_forge(const char *root, const char *mc)
 
   if (access(libs, F_OK) != 0)
   {
-    printf("Forge installer produced no libraries folder\n");
+    wrte_log("Forge installer produced no libraries folder\n");
     goto out;
   }
 
@@ -739,7 +739,7 @@ out:
 
 static int install_neoforge(const char *root, const char *mc)
 {
-  printf("Not supported yet due to bugs\n");
+  wrte_log("Not supported yet due to bugs\n");
   return -1;
 
   int rc = -1;
@@ -758,7 +758,7 @@ static int install_neoforge(const char *root, const char *mc)
 
   if (!meta)
   {
-    printf("failed to fetch NeoForge metadata\n");
+    wrte_log("failed to fetch NeoForge metadata\n");
     goto out;
   }
 
@@ -766,11 +766,11 @@ static int install_neoforge(const char *root, const char *mc)
 
   if (!neo)
   {
-    printf("no NeoForge build found for Minecraft %s (prefix %s)\n", mc, prefix);
+    wrte_log("no NeoForge build found for Minecraft %s (prefix %s)\n", mc, prefix);
     goto out;
   }
 
-  printf("neoforge build %s\n", neo);
+  wrte_log("neoforge build %s\n", neo);
 
   snprintf(url, sizeof url, NEO_MAVEN "/%s/neoforge-%s-installer.jar", neo, neo);
 
@@ -780,7 +780,7 @@ static int install_neoforge(const char *root, const char *mc)
 
   if (run_cmd(root, argv) != 0)
   {
-    printf("NeoForge installer failed\n");
+    wrte_log("NeoForge installer failed\n");
     goto out;
   }
 
@@ -789,7 +789,7 @@ static int install_neoforge(const char *root, const char *mc)
 
   if (access(libs, F_OK) != 0)
   {
-    printf("NeoForge installer produced no libraries folder\n");
+    wrte_log("NeoForge installer produced no libraries folder\n");
     goto out;
   }
 
@@ -808,7 +808,7 @@ out:
 
 static int install_quilt(const char *root, const char *mc)
 {
-  printf("Not supported yet due to bugs\n");
+  wrte_log("Not supported yet due to bugs\n");
   return -1;
 
   int rc = -1;
@@ -821,7 +821,7 @@ static int install_quilt(const char *root, const char *mc)
 
   if (!meta)
   {
-    printf( "failed to fetch Quilt metadata\n");
+    wrte_log("failed to fetch Quilt metadata\n");
     goto out;
   }
 
@@ -829,11 +829,11 @@ static int install_quilt(const char *root, const char *mc)
 
   if (!inst)
   {
-    printf("no Quilt installer release found\n");
+    wrte_log("no Quilt installer release found\n");
     goto out;
   }
 
-  printf("quilt installer %s\n", inst);
+  wrte_log("quilt installer %s\n", inst);
 
   snprintf(url, sizeof url, QUILT_MAVEN "/%s/quilt-installer-%s.jar", inst, inst);
 
@@ -847,7 +847,7 @@ static int install_quilt(const char *root, const char *mc)
 
   if (run_cmd(root, argv) != 0)
   {
-    printf("Quilt installer failed\n");
+    wrte_log("Quilt installer failed\n");
     goto out;
   }
 
@@ -856,7 +856,7 @@ static int install_quilt(const char *root, const char *mc)
 
   if (access(launch, F_OK) != 0)
   {
-    printf("Quilt installer produced no launch jar (is %s supported by Quilt yet?)\n", mc);
+    wrte_log("Quilt installer produced no launch jar (is %s supported by Quilt yet?)\n", mc);
     goto out;
   }
 
@@ -874,7 +874,7 @@ out:
 
 static int install_spigot(const char *root, const char *mc)
 {
-  printf("Not supported yet due to bugs\n");
+  wrte_log("Not supported yet due to bugs\n");
   return -1;
 
   char path[1024];
@@ -882,22 +882,22 @@ static int install_spigot(const char *root, const char *mc)
 
   if (run_cmd(root, git) != 0)
   {
-    printf( "Spigot needs git installed (BuildTools uses it)\n");
+    wrte_log("Spigot needs git installed (BuildTools uses it)\n");
     return -1;
   }
 
   snprintf(path, sizeof path, "%s/BuildTools.jar", root);
-  printf("downloading BuildTools: %s\n", SPIGOT_BT_URL);
+  wrte_log("downloading BuildTools: %s\n", SPIGOT_BT_URL);
 
   if (fetch_to(SPIGOT_BT_URL, path) != 0) return -1;
 
-  printf("building Spigot %s with BuildTools; this can take several minutes...\n", mc);
+  wrte_log("building Spigot %s with BuildTools; this can take several minutes...\n", mc);
 
   char *argv[] = { "java", "-jar", "BuildTools.jar", "--rev", (char *)mc, NULL };
 
   if (run_cmd(root, argv) != 0)
   {
-    printf("BuildTools failed\n");
+    wrte_log("BuildTools failed\n");
     return -1;
   }
 
@@ -911,7 +911,7 @@ int install_modloader(const char *root, const char *mod, const char *mc)
 {
   if (!valid_ver(mc))
   {
-    printf( "invalid Minecraft version '%s'\n", mc ? mc : "");
+    wrte_log( "invalid Minecraft version '%s'\n", mc ? mc : "");
     return -1;
   }
 
@@ -929,7 +929,7 @@ int install_modloader(const char *root, const char *mod, const char *mc)
 
   else
   {
-    printf("Unknown mod loader: '%s'\n", mod);
+    wrte_log("Unknown mod loader: '%s'\n", mod);
     return -1;
   }
 }
@@ -947,7 +947,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
   {
     if (mod[0] != '\0' && strcasecmp(mod, "vanilla") != 0)
     {
-      printf("Mod loader: '%s'\n", mod);
+      wrte_log("Mod loader: '%s'\n", mod);
       return install_modloader(inst_root, mod, version) == 0 ? 0 : -1;
     }
 
@@ -958,7 +958,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
     else
     {
-      printf("Some error happened, assuming to be vanilla\n");
+      wrte_log("Some error happened, assuming to be vanilla\n");
       snprintf(json_url, sizeof(json_url), "%s", JAVA_URL);
     }
 
@@ -966,7 +966,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
     
     if (!manifest)
     {
-      printf("failed to fetch manifest\n");
+      wrte_log("failed to fetch manifest\n");
       goto out;
     }
 
@@ -974,17 +974,17 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
     
     if (!version_url)
     {
-      printf("version '%s' not found in manifest\n", version);
+      wrte_log("version '%s' not found in manifest\n", version);
       goto out;
     }
 
-    printf("\nversion is %s url is %s\n", version, version_url);
+    wrte_log("\nversion is %s url is %s\n", version, version_url);
 
     vjson = https_get(version_url, &vlen);
 
     if (!vjson)
     {
-      printf("failed to fetch version json\n");
+      wrte_log("failed to fetch version json\n");
       goto out;
     }
 
@@ -994,17 +994,17 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
     
     if (!server_url)
     {
-      printf("no server download for this version\n");
+      wrte_log("no server download for this version\n");
       goto out;
     }
     
-    printf("server jar url is %s\n", server_url);
+    wrte_log("server jar url is %s\n", server_url);
 
     jar = https_get(server_url, &jlen);
 
     if (!jar)
     {
-      printf("failed to download jar\n");
+      wrte_log("failed to download jar\n");
       goto out;
     }
 
@@ -1013,7 +1013,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
     if (save_file(outname, jar, jlen) != 0)goto out;
 
-    printf("saved %s (%zu bytes)\n", outname, jlen);
+    wrte_log("saved %s (%zu bytes)\n", outname, jlen);
     rc = 0;
   }
 
@@ -1029,7 +1029,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
     if (!links)
     {
-      printf("failed to fetch bedrock download list\n");
+      wrte_log("failed to fetch bedrock download list\n");
       goto out;
     }
 
@@ -1038,11 +1038,11 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
     if (!server_url)
     {
-      printf("no download of type '%s' found\n", type);
+      wrte_log("no download of type '%s' found\n", type);
       goto out;
     }
 
-    printf("bedrock zip url is %s\n", server_url);
+    wrte_log("bedrock zip url is %s\n", server_url);
 
     jar = https_get(server_url, &jlen);
 
@@ -1057,26 +1057,26 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
     if (save_file(outname, jar, jlen) != 0) goto out;
 
-    printf("saved %s (%zu bytes)\n", outname, jlen);
+    wrte_log("saved %s (%zu bytes)\n", outname, jlen);
     rc = 0;
 
 
     if (extract_zip(outname, inst_root) != 0)
     {
-      printf("Failed to extract BDS zip\n");
+      wrte_log("Failed to extract BDS zip\n");
       return -1;
     }
 
-    else printf("Sucessfully extrated BDS\n");
+    else wrte_log("Sucessfully extrated BDS\n");
 
-    if (remove(outname) != 0) printf("Failed to delete zip file\n");
+    if (remove(outname) != 0) wrte_log("Failed to delete zip file\n");
 
     char bds[1024];
     snprintf(bds, sizeof(bds), "%s/bedrock_server", inst_root);
 
     if (chmod(bds, 0775) != 0)
     {
-      printf("Failed to make server executable. Run 'chmod +x %s' to do so\n", bds);
+      wrte_log("Failed to make server executable. Run 'chmod +x %s' to do so\n", bds);
       return -1;
     }
 
@@ -1085,13 +1085,13 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
 
   else if (edition[0] == '\0')
   {
-    printf("Edition not specified\n");
+    wrte_log("Edition not specified\n");
     return -1;
   }
 
   else
   {
-    printf("ERROR. Edition: '%s' not valid. Must be Java or Bedrock\n", edition);
+    wrte_log("ERROR. Edition: '%s' not valid. Must be Java or Bedrock\n", edition);
     return -1;
   }
 

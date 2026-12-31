@@ -11,7 +11,7 @@ int dmncrf_daemon(void)
   DIR *dir = opendir(instances);
   if (!dir)
   {
-    printf("Failed to open instance directory\n");
+    printf("Failed to open instances directory\n");
   }
 
   else

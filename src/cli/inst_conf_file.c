@@ -21,9 +21,9 @@ static const char dc_logged[] = "";
 
 static void dc_error(const dc_conf_t *cf, const char *msg, const char *arg)
 {
-  printf("Config error: ");
-  printf(msg, arg);
-  printf(" in %s:%u\n", cf->file, cf->line);
+  wrte_log("Config error: ");
+  wrte_log(msg, arg);
+  wrte_log(" in %s:%u\n", cf->file, cf->line);
 }
 
 static int is_space(char c)
@@ -289,13 +289,13 @@ int dc_conf_parse_file(const char *path, const dc_command_t *commands, void *con
 
   if (!fp)
   {
-    printf("Failed to open config file '%s': %s\n", path, strerror(errno));
+    wrte_log("Failed to open config file '%s': %s\n", path, strerror(errno));
     return -1;
   }
 
   if (fseek(fp, 0, SEEK_END) != 0 || (size = ftell(fp)) < 0 || fseek(fp, 0, SEEK_SET) != 0)
   {
-    printf("Failed to read config file '%s'\n", path);
+    wrte_log("Failed to read config file '%s'\n", path);
     goto done;
   }
 
@@ -303,7 +303,7 @@ int dc_conf_parse_file(const char *path, const dc_command_t *commands, void *con
 
   if (!data || fread(data, 1, (size_t) size, fp) != (size_t) size)
   {
-    printf("Failed to read config file '%s'\n", path);
+    wrte_log("Failed to read config file '%s'\n", path);
     goto done;
   }
 
@@ -329,27 +329,31 @@ static const dc_command_t inst_commands[] =
 {
   DC_SECTION("server", DC_ROOT, DC_SERVER),
 
-  DC_STR("name",       DC_SERVER, inst_conf, name),
-  DC_STR("edition",    DC_SERVER, inst_conf, edit),
-  DC_STR("version",    DC_SERVER, inst_conf, ver),
-  DC_STR("bds_vers",   DC_SERVER, inst_conf, bds_vers),
-  DC_STR("daemondeck", DC_SERVER, inst_conf, daemondeck),
-  DC_STR("web_server", DC_SERVER, inst_conf, web_server),
+  DC_SECTION("daemondeck", DC_SERVER, DC_DMNDCK),
+ 
+  DC_STR("listen", DC_DMNDCK, inst_conf, listen_adr),
+  DC_STR("web_server", DC_DMNDCK, inst_conf, web_server),
+  DC_STR("fpm_sock", DC_DMNDCK, inst_conf, fpm_sock),
+
+  DC_STR("name", DC_SERVER, inst_conf, name),
+  DC_STR("edition", DC_SERVER, inst_conf, edit),
+  DC_STR("version", DC_SERVER, inst_conf, ver),
+  DC_STR("bds_vers", DC_SERVER, inst_conf, bds_vers),
 
   DC_SECTION("mod", DC_SERVER, DC_MOD),
 
-  DC_STR("mod_loader",       DC_MOD, inst_conf, mod),
-  DC_STR("loader_version",   DC_MOD, inst_conf, mod_vers),
+  DC_STR("mod_loader", DC_MOD, inst_conf, mod),
+  DC_STR("loader_version", DC_MOD, inst_conf, mod_vers),
   DC_STR("loader_installer", DC_MOD, inst_conf, mod_installer),
 
   DC_SECTION("startup", DC_SERVER, DC_STARTUP),
 
-  DC_STR("exec",     DC_STARTUP, inst_conf, exec),
-  DC_STR("min_ram",      DC_STARTUP, inst_conf, min),
-  DC_STR("max_ram",      DC_STARTUP, inst_conf, max),
+  DC_STR("exec", DC_STARTUP, inst_conf, exec),
+  DC_STR("min_ram", DC_STARTUP, inst_conf, min),
+  DC_STR("max_ram", DC_STARTUP, inst_conf, max),
   DC_STR("jdk_vers", DC_STARTUP, inst_conf, jva_vrs),
-  DC_STR("cli",      DC_STARTUP, inst_conf, nogui),
-  DC_STR("on_boot",  DC_STARTUP, inst_conf, on_boot),
+  DC_STR("cli", DC_STARTUP, inst_conf, nogui),
+  DC_STR("on_boot", DC_STARTUP, inst_conf, on_boot),
 
   DC_NULL_COMMAND
 };
@@ -360,8 +364,7 @@ int read_conf(const char *inst_name, const char *inst_conf_path, inst_conf *cfg)
 
   if (cfg->edit[0] == '\0' || cfg->ver[0] == '\0')
   {
-    printf("'%s' must set both 'edition' and 'version' inside server { }\n",
-      inst_conf_path);
+    wrte_log("'%s' must set both 'edition' and 'version' inside server { }\n", inst_conf_path);
     return -1;
   }
 
@@ -486,7 +489,7 @@ void list_conf(inst_conf *cfg)
   {
     if (strcmp(cfg->mod, "vanilla") == 0 || strcmp(cfg->mod, "Vanilla") == 0)
     {
-      printf("Config read:\n\n"
+      wrte_log("Config read:\n\n"
 
         "  Edition: '%s'\n"
         "  Version: '%s'\n"
@@ -504,7 +507,7 @@ void list_conf(inst_conf *cfg)
 
     else
     {
-      printf("Config read:\n\n"
+      wrte_log("Config read:\n\n"
 
         "  Edition: '%s'\n"
         "  Version: '%s'\n"
@@ -526,7 +529,7 @@ void list_conf(inst_conf *cfg)
 
   else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
   {
-    printf("Config read:\n\n"
+    wrte_log("Config read:\n\n"
 
       "  Edition: '%s'\n"
       "  Version: '%s'\n"
@@ -539,7 +542,7 @@ void list_conf(inst_conf *cfg)
 
   else
   {
-    printf("Unkown edition: '%s'\n", cfg->edit);
+    wrte_log("Unkown edition: '%s'\n", cfg->edit);
   }
 }
 
@@ -567,9 +570,10 @@ void bds_vers_check(char *check_vers, size_t buf, inst_conf *cfg)
         cfg->ver, cfg->bds_vers,
         check_vers
       );
-      */
+      
 
-      printf("\n");
+      wrte_log("\n");
+      */
     }
   }
 }
@@ -583,13 +587,13 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
   {
     if (cfg->min[0] == '\0')
     {
-      printf("No valid minimum ram allocation config found\n");
+      wrte_log("No valid minimum ram allocation config found\n");
       status = -1;
     }
 
     if (cfg->max[0] == '\0')
     {
-      printf("No maximum ram allocation found\n");
+      wrte_log("No maximum ram allocation found\n");
       status = -1;
     }
 
@@ -597,7 +601,7 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     if (cfg->min[0] != '\0' && strncmp(cfg->min, "-Xms", 4) != 0)
     {
-      printf
+      wrte_log
       (
         "Needed parameters: '-Xms'\n"
         "Currently: '%s'\n",
@@ -609,7 +613,7 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     if (cfg->max[0] != '\0' && strncmp(cfg->max, "-Xmx", 4) != 0)
     {
-      printf
+      wrte_log
       (
         "Needed parameters: '-Xmx'\n"
         "Currently: '%s'\n",
@@ -633,7 +637,7 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     if (cfg->min[0] != '\0' && min > max)
     {
-      printf
+      wrte_log
       (
         "Maximum memory heap cannot be smaller than the minimum\n"
         "Minimum: '%d'\n"
@@ -646,7 +650,7 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     else if (cfg->max[0] != '\0' && min == max)
     {
-      printf
+      wrte_log
       (
         "Maximum and minimum memory heap cannot be the same\n"
         "Minimum: '%d'\n"
@@ -670,13 +674,13 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
     {
       if (cfg->mod[0] == '\0')
       {
-        printf("WARNING: Mod loader not specified, assuming Vanilla\n");
+        wrte_log("WARNING: Mod loader not specified, assuming Vanilla\n");
         snprintf(cfg->mod, sizeof(cfg->mod), "vanilla");
       }
 
       else
       {
-        printf("WARNING: Unkown mod loader: '%s'\n", cfg->mod);
+        wrte_log("WARNING: Unkown mod loader: '%s'\n", cfg->mod);
       }
     }
 
@@ -688,13 +692,14 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     if (cfg->jva_vrs[0] != '\0' && stat(cfg->jva_vrs, &st) != 0)
     {
-      printf("Specific Java version not found on system: '%s'\n", cfg->jva_vrs);
+      wrte_log("Specific Java version not found on system: '%s'\n", cfg->jva_vrs);
+      perror(cfg->jva_vrs);
       status = -1;
     }
 
     if (cfg->exec[0] == '\0')
     {
-      printf("Exec not found\n");
+      wrte_log("Exec not found\n");
       status = -1;
     }
 
@@ -703,7 +708,8 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     if (cfg->exec[0] != '\0' && stat(exec_test, &st) != 0)
     {
-      printf("Exec: '%s' does not exist\n", exec_test);
+      wrte_log("Exec: '%s' does not exist\n", exec_test);
+      perror(exec_test);
       status = -1;
     }
   }
@@ -716,7 +722,7 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     if (strcmp(cfg->bds_vers, check_vers) < 0)
     {
-      printf
+      wrte_log
       (
         "WARNING: Server needs to be updated\n\n"
 
@@ -728,19 +734,19 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     else if (strcmp(cfg->bds_vers, check_vers) > 0)
     {
-      printf
-      (
-        "WARNING: Current BDS version is newer than latest BDS version:\n\n"
+//      wrte_log
+//      (
+//        "WARNING: Current BDS version is newer than latest BDS version:\n\n"
 
-        "Current BDS version: '%s'\n"
-        "Latest BDS version: '%s'\n",
-        cfg->bds_vers, check_vers
-      );
+//        "Current BDS version: '%s'\n"
+//        "Latest BDS version: '%s'\n",
+//        cfg->bds_vers, check_vers
+//      );
     }
 
     if (cfg->exec[0] == '\0')
     {
-      printf("Exec not found\n");
+      wrte_log("Exec not found\n");
       status = -1;
     }
 
@@ -749,25 +755,36 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     if (cfg->exec[0] != '\0' && stat(exec_test, &st) != 0)
     {
-      printf("Exec: '%s' does not exist\n", exec_test);
+      wrte_log("Exec: '%s' does not exist\n", exec_test);
+      perror(exec_test);
       status = -1;
     }
   }
 
-  else if (strcmp(cfg->daemondeck, "yes") == 0)
+  else if (strcmp(cfg->dmndck, "yes") == 0)
   {
-    printf("Do something\n");
+    if (cfg->fpm_sock[0] == '\0')
+    {
+      printf("PHP sock not found\n");
+      status = -1;
+    }
+
+    else if (cfg->fpm_sock[0] != '\0' && stat(cfg->fpm_sock, &st) != 0)
+    {
+      perror(cfg->fpm_sock);
+      status = -1;
+    }
   }
 
   else if (cfg->edit[0] == '\0')
   {
-    printf("Edition isn't specified\n");
+    wrte_log("Edition isn't specified\n");
     status = -1;
   }
 
   else
   {
-    printf("Unkown edition: '%s'\n", cfg->edit);
+    wrte_log("Unkown edition: '%s'\n", cfg->edit);
     status = -1;
   }
 
@@ -777,9 +794,11 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
 void test_all_conf(const char *arg)
 {
   DIR *dir = opendir(instances);
+
   if (dir == NULL)
   {
-    printf("Failed to open instance directory\n");
+    wrte_log("Failed to open instance directory\n");
+    perror(instances);
     return;
   }
 
@@ -824,9 +843,9 @@ char
   run_dir[1024],
   os_type[1024],
   jva_path[1024],
-  jva_path_end[1024],
-  listen_addr[128],
-  fpm_sock[1024];
+  jva_path_end[1024];
+//  listen_addr[128],
+//  fpm_sock[1024];
 
 int main_conf_file(void)
 {
@@ -834,7 +853,7 @@ int main_conf_file(void)
 
   if (!fp)
   {
-    printf("Failed to open config file: '%s'\n", CONF_FILE);
+    wrte_log("Failed to open config file: '%s'\n", CONF_FILE);
     return -1;
   }
 
@@ -852,7 +871,7 @@ int main_conf_file(void)
 
       else
       {
-        printf("Syntax error: Expected '{' after server\n");
+        wrte_log("Syntax error: Expected '{' after server\n");
         fclose(fp);
         return -1;
       }
@@ -884,7 +903,7 @@ int main_conf_file(void)
         {
           size_t len = strlen(token);
           if (len > 1 && token[len - 1] == '/') token[len - 1] = '\0';
-          if (dmncrft_root[0] != '\0') snprintf(instances, sizeof(instances), "%s/%s", dmncrft_root, token);
+          snprintf(instances, sizeof(instances), "%s", token);
         }
       }
 
@@ -894,7 +913,7 @@ int main_conf_file(void)
         {
           size_t len = strlen(token);
           if (len > 1 && token[len - 1] == '/') token[len - 1] = '\0';
-          if (dmncrft_root[0] != '\0') snprintf(logs, sizeof(logs), "%s/%s", dmncrft_root, token);
+          snprintf(logs, sizeof(logs), "%s", token);
         }
       }
 
@@ -938,7 +957,7 @@ int main_conf_file(void)
       {
         if (token_reader(fp, token, sizeof(token)))
         {
-          snprintf(listen_addr, sizeof(listen_addr), "%s", token);
+//          snprintf(listen_addr, sizeof(listen_addr), "%s", token);
         }
       }
 
@@ -946,7 +965,7 @@ int main_conf_file(void)
       {
         if (token_reader(fp, token, sizeof(token)))
         {
-          snprintf(fpm_sock, sizeof(fpm_sock), "%s", token);
+//          snprintf(fpm_sock, sizeof(fpm_sock), "%s", token);
         }
       }
 
@@ -965,7 +984,7 @@ int main_conf_file(void)
       {
         if (token_reader(fp, token, sizeof(token)) && strcmp(token, ";") != 0)
         {
-          printf("Syntax error: missing ';' after directive\n");
+          wrte_log("Syntax error: missing ';' after directive\n");
           fclose(fp);
           return -1;
         }
@@ -974,7 +993,7 @@ int main_conf_file(void)
 
     else
     {
-      printf("daemoncraft block could not be found\n");
+      wrte_log("daemoncraft block could not be found\n");
       fclose(fp);
       return -1;
     }
@@ -993,11 +1012,11 @@ int inst_conf_file(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
   if (test_conf(inst_name, inst_path, cfg) != 0)
   {
-    printf("Testing '%s' failed\n", inst_conf);
+    wrte_log("Testing '%s' failed\n", inst_conf);
     return -1;
   }
 
-  else printf("Testing '%s' success\n", inst_conf);
+  else wrte_log("Testing '%s' success\n", inst_conf);
 
   return 0;
 }

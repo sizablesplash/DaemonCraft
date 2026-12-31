@@ -2,6 +2,7 @@
 
 #define JAVA_URL "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"
 #define BDS_URL "https://net-secondary.web.minecraft-services.net/api/v1.0/download/links"
+
 #define FABRIC_META "https://meta.fabricmc.net/v2"
 #define PAPER_FILL "https://fill.papermc.io/v3/projects/paper/versions"
 #define FORGE_PROMOS "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json"

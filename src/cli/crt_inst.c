@@ -87,15 +87,15 @@ int write_conf
   int argc
 )
 {
-  printf("Creating %s...\n\n", inst_name);
+  wrte_log("Creating %s...\n\n", inst_name);
 
   if (mkdir(inst_root, 0775) != 0)
   {
-    printf("Failed to create folder for %s\n", inst_name);
+    wrte_log("Failed to create folder for %s\n", inst_name);
     return -1;
   }
 
-  else printf("[*] Created instance folder\n");
+  else wrte_log("[*] Created instance folder\n");
 
   char inst_conf_path[1024];
   snprintf(inst_conf_path, sizeof(inst_conf_path), "%s/%s.conf", inst_root, inst_name);
@@ -113,11 +113,11 @@ int write_conf
   {
     if (dwnld_server(inst_name, inst_root, edition, version, mod, NULL, sizeof(NULL)) != 0)
     {
-      printf("[*] Failed to download server\n");
+      wrte_log("[*] Failed to download server\n");
       return -1;
     }
 
-    else printf("[*] Downloaded server\n");
+    else wrte_log("[*] Downloaded server\n");
 
     FILE *fp = fopen(inst_conf_path, "w");
 
@@ -201,7 +201,7 @@ int write_conf
 
     fclose(fp);
 
-    printf("[*] Created config file\n");
+    wrte_log("[*] Created config file\n");
   }
 
   else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
@@ -212,11 +212,11 @@ int write_conf
 
     if (dwnld_server(inst_name, inst_root, edition, version, mod, bds_vers, sizeof(bds_vers)) != 0)
     {
-      printf("[*] Failed to download server\n");
+      wrte_log("[*] Failed to download server\n");
       return -1;
     }
 
-    else printf("[*] Downloaded server\n");    
+    else wrte_log("[*] Downloaded server\n");    
 
     FILE *fp = fopen(inst_conf_path, "w");
 
@@ -248,10 +248,8 @@ int write_conf
     );
 
     fclose(fp);
-    printf("[*] Created config\n");
+    wrte_log("[*] Created config\n");
   }
-
-  printf("[*] Downloading server...\n");
 
   inst_conf cfg = {0};
 
@@ -259,29 +257,29 @@ int write_conf
   {
     if (argc >= 10 && strcmp(bypass, "-y") == 0)
     {
-      printf("By entering the bypass, you automatically agree to the End User License Agreement from Microsoft\n");
+      wrte_log("By entering the bypass, you automatically agree to the End User License Agreement from Microsoft\n");
       char eula[1024];
       snprintf(eula, sizeof(eula), "%s/eula.txt", inst_root);
       FILE *fp = fopen(eula, "w");
       
-      if (!fp) printf("Failed to create EULA\n");
+      if (!fp) wrte_log("Failed to create EULA\n");
 
       else
       {
         fprintf(fp, "eula=true\n");
         fclose(fp);
-        printf("Created EULA\n");
+        wrte_log("Created EULA\n");
       }
 
       if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
 
-      if (strt_inst(inst_name, inst_root, &cfg, "placeholder") < 0)
+      if (strt_inst(inst_name, inst_root, &cfg, "-n") < 0)
       {
-        printf("Failed to start instance '%s'\n", inst_name);
+        wrte_log("Failed to start instance '%s'\n", inst_name);
         return -1;
       }
 
-      else printf("Sucessfully started instance '%s'\n", inst_name);
+      else wrte_log("Sucessfully started instance '%s'\n", inst_name);
 
       return 0;
     }
@@ -291,17 +289,17 @@ int write_conf
   {
     if (argc >= 7 && strcmp(bypass, "-y") == 0)
     {
-      printf("Running bypass...\n");
+      wrte_log("Running bypass...\n");
 
       if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
 
-      if (strt_inst(inst_name, inst_root, &cfg, "placeholder") < 0)
+      if (strt_inst(inst_name, inst_root, &cfg, "-n") < 0)
       {
-        printf("Failed to start instance '%s'\n", inst_name);
+        wrte_log("Failed to start instance '%s'\n", inst_name);
         return -1;
       }
 
-      else printf("Sucessfully started instance '%s'\n", inst_name);
+      else wrte_log("Sucessfully started instance '%s'\n", inst_name);
 
       return 0;
     }
@@ -343,18 +341,18 @@ int write_conf
         {
           fprintf(fp, "eula=true\n");
           fclose(fp);
-          printf("Created EULA\n");
+          wrte_log("Created EULA\n");
         }
 
         if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
 
         if (strt_inst(inst_name, inst_root, &cfg, "placeholder") < 0)
         {
-          printf("Failed to start instance '%s'", inst_name);
+          wrte_log("Failed to start instance '%s'", inst_name);
           return -1;
         }
 
-        else printf("Sucessfully started instance '%s'\n", inst_name);
+        else wrte_log("Sucessfully started instance '%s'\n", inst_name);
       }
 
       else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
@@ -363,16 +361,16 @@ int write_conf
 
         if (strt_inst(inst_name, inst_root, &cfg, "placeholder") < 0)
         {
-          printf("Failed to start instance '%s'\n", inst_name);
+          wrte_log("Failed to start instance '%s'\n", inst_name);
           return -1;
         }
 
-        else printf("Sucessfully started instance '%s'\n", inst_name);
+        else wrte_log("Sucessfully started instance '%s'\n", inst_name);
       }
 
       else
       {
-        printf("Not valid edition '%s' must be java or bedrock\n", inst_name);
+        wrte_log("Not valid edition '%s' must be java or bedrock\n", inst_name);
         return -1;
       }
     }

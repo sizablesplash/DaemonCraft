@@ -13,16 +13,16 @@ void log_timestamp(FILE *log, const char *format, va_list args)
   timestamp[strcspn(timestamp, "\n")] = 0;
 
   vprintf(format, args);
-  printf("\n");
+
+  if (logs[0] == '\0') return;
 
   fprintf(log, "[%s] ", timestamp);
   vfprintf(log, format, args);
-  fprintf(log, "\n");
 }
 
 void wrte_log(const char *format, ...)
 {
-  char log_file[2048];
+  char log_file[4096];
 
   time_t raw_time = time(NULL);
   struct tm *info = localtime(&raw_time);

@@ -100,6 +100,7 @@ void cli(void)
         "  'delete [inst_name]'   Deletes an instance\n"
         "  'update [inst_name]'   Updates an instance\n"
         "  'config [inst_name]'   Change an instance config easily\n"
+        "  'info [inst_name]'     Lists instance DaemonCraft information\n"
 
         "\nFor more detail, visit the README at the GitHub https://github.com/sizablesplash/DaemonCraft\n\n"
       );
@@ -583,9 +584,73 @@ void cli(void)
         continue;
       }
 
-      edit_conf(argv[1], inst_path, argv[2], argv[3]);
+      edit_conf(argv[1], inst_path, argv[2], argc > 3 ? argv[3] : NULL, argc > 4 ? argv[4] : NULL);
       continue;
     }
+
+    else if (strcmp(argv[0], "info") == 0)
+    {
+      if (argc == 1)
+      {
+        printf("Instance not specified\n");
+        continue;
+      }
+
+      if (stat(inst_path, &st) != 0)
+      {
+        printf("Instance '%s' does not exist\n", argv[1]);
+        continue;
+      }
+
+      inst_conf cfg = {0};
+
+      inst_conf_file(argv[1], inst_path, &cfg);
+
+      printf("\n");
+      printf
+      (
+        "Instance '%s' info:\n\n"
+
+        "  Edition: %s\n"
+        "  Version: %s\n",
+        argv[1], cfg.edit, cfg.ver
+      );
+
+      if (strcmp(cfg.edit, "java") == 0 || strcmp(cfg.edit, "Java") == 0)
+      {
+        if (cfg.mod[0] != '\0' && strcmp(cfg.mod, "vanilla") != 0 || strcmp(cfg.mod, "Vanilla") != 0)
+        {
+          printf
+          (
+            "  Mod loader: %s\n"
+            "  Loader version: %s\n"
+            "  Loader Installer: %s\n",
+            cfg.mod, cfg.mod_vers, cfg.mod_installer
+          );
+        }
+
+        printf
+        (
+          "  Minimum ram: %s\n"
+          "  Maximum ram: %s\n"
+          "  Java path: %s\n"
+          "  cli: %s\n",
+          cfg.min, cfg.max, cfg.jva_vrs, cfg.nogui
+        );
+      }
+
+      else if (strcmp(cfg.edit, "bedrock") == 0 || strcmp(cfg.edit, "Bedrock") == 0)
+      {
+        printf("  Specific version: %s\n", cfg.bds_vers);
+      }
+
+      printf("  Exec: %s\n", cfg.exec);
+
+      printf("\n");
+
+      continue;
+    }
+
 
     else
     {

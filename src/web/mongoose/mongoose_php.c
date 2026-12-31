@@ -1,7 +1,7 @@
 #define _GNU_SOURCE
 #include "../../daemoncraft.h"
 
-#define FILE_VERS "1.0"
+#define FILE_VERS "1.0.1"
 
 #define TIMEOUT_MS 30000
 #define MAX_REPLY (8 * 1024 * 1024)
@@ -270,11 +270,11 @@ static struct mg_connection *fpm_connect(struct mg_mgr *mgr, struct php_req *r)
   struct sockaddr_un sa = {.sun_family = AF_UNIX};
   struct mg_connection *b;
   int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
-  snprintf(sa.sun_path, sizeof(sa.sun_path), "%s", fpm_sock);
+  snprintf(sa.sun_path, sizeof(sa.sun_path), "%s", fpm_path);
 
   if (fd < 0 || connect(fd, (struct sockaddr *) &sa, sizeof(sa)) != 0)
   {
-    MG_ERROR(("%s: %s", fpm_sock, strerror(errno)));
+    MG_ERROR(("%s: %s", fpm_path, strerror(errno)));
 
     if (fd >= 0) close(fd);
 
@@ -406,26 +406,26 @@ int mongoose(void)
   if
   (
     dmncrft_root[0] == '\0' ||
-    fpm_sock[0] == '\0' ||
+    fpm_path[0] == '\0' ||
     listen_addr[0] == '\0'
   )
   {
-    printf("Missing config options:\n\n");
+    wrte_log("Missing config options:\n\n");
 
-    if (dmncrft_root[0] == '\0') printf("  dmncrft_root\n");
-    if (fpm_sock[0] == '\0') printf(  "fpm_sock\n");
-    if (listen_addr[0] == '\0') printf("  listen\n");
+    if (dmncrft_root[0] == '\0') wrte_log("  dmncrft_root\n");
+    if (fpm_path[0] == '\0') wrte_log(  "fpm_sock\n");
+    if (listen_addr[0] == '\0') wrte_log("  listen\n");
     
-    printf("\n");
+    wrte_log("\n");
     return 0;
   }
 
-  printf
+  wrte_log
   (
     "Listen address: '%s'\n"
     "Web root: '%s'\n"
     "php sock: '%s'\n",
-    listen_addr, dmncrft_root, fpm_sock
+    listen_addr, dmncrft_root, fpm_path
   );
 
   struct mg_mgr mgr;

@@ -22,7 +22,7 @@ int rm_inst(const char *inst_name, const char *inst_path)
 
     if (kill((pid_t)pid_val, 0) == 0 || errno == EPERM)
     {
-      printf("Instance '%s' is currently running. PID: '%d'\n", inst_name, pid_val);
+      wrte_log("Instance '%s' is currently running. PID: '%d'\n", inst_name, pid_val);
       return -1;
     }
   }
@@ -31,7 +31,7 @@ int rm_inst(const char *inst_name, const char *inst_path)
   
   if (!dir) 
   {
-    printf("Failed to open instance directory. Instance may not exist. Path: '%s'\n", inst_path);
+    wrte_log("Failed to open instance directory. Instance may not exist. Path: '%s'\n", inst_path);
     return -1;
   }
 

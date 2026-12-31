@@ -325,10 +325,12 @@ pid_t launch_instance(const char *name, const char *dir, char *const argv[])
   return r.pid;
 }
 
+
+
 int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
 {
   printf("Currently not functioning, just leaving for reference\n");
-  return -1;
+//  return -1;
 
   if (cfg->web_server[0] == '\0')
   {
@@ -340,7 +342,7 @@ int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
   if (pid < 0)
   {
-    printf("Failed to create fork\n");
+    wrte_log("Fork failed\n");
     return -1;
   }
 
@@ -348,12 +350,15 @@ int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
   {
     if (setsid() < 0)
     {
-      printf("Setsid failed\n");
+      wrte_log("Setsid failed\n");
       return -1;
     }
 
     if (strcmp(cfg->web_server, "mongoose") == 0)
     {
+      snprintf(fpm_path, sizeof(fpm_path), cfg->fpm_sock);
+      snprintf(listen_addr, sizeof(listen_addr), cfg->listen_adr);
+
       if (mongoose() != 0) return -1;
 
       else exit(0);
@@ -401,7 +406,7 @@ int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
 int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, const char *console)
 {
-  if (strcmp(cfg->daemondeck, "yes") == 0)
+  if (strcmp(cfg->dmndck, "yes") == 0)
   {
     if (strt_dmndck(inst_name, inst_path, cfg) < 0) return -1;
     else return 0;
@@ -445,17 +450,17 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, cons
 
     char *args[] = { cfg->jva_vrs, cfg->min, cfg->max, "-jar", cfg->exec, "nogui", NULL };
 
-    printf("Execute command: '%s %s %s %s %s %s'\n", args[0], args[1], args[2], args[3], args[4], args[5]);
+    wrte_log("Execute command: '%s %s %s %s %s %s'\n", args[0], args[1], args[2], args[3], args[4], args[5]);
 
     pid_t pid = launch_instance(inst_name, inst_path, args);
     
     if (pid < 0) return -1;
 
-    printf("Started instance '%s' (PID %d)\n", inst_name, (int)pid);
+    wrte_log("Started instance '%s' (PID %d)\n", inst_name, (int)pid);
 
     FILE *fp = fopen(inst_pid, "w");
     
-    if (!fp) printf("Failed to create PID file\n");
+    if (!fp) wrte_log("Failed to create PID file\n");
 
     else
     {
@@ -493,7 +498,7 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, cons
   {
     char *args[] = { cfg->exec, NULL };
 
-    printf("Execute command: '%s'\n", args[0]);
+    wrte_log("Execute command: '%s'\n", args[0]);
 
     pid_t pid = launch_instance(inst_name, inst_path, args);
     
@@ -553,7 +558,7 @@ void start_all(void)
   DIR *dir = opendir(instances);
   if (dir == NULL)
   {
-    printf("Failed to open instance directory\n");
+    printf("Failed to open instances directory\n");
     return;
   }
 

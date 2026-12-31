@@ -24,8 +24,12 @@ typedef struct
   char nogui[256];
 
   char on_boot[64];
-  char daemondeck[128];
-  char web_server[128];
+
+//  char daemondeck[128];
+  char dmndck[128];
+  char web_server[256];
+  char listen_adr[128];
+  char fpm_sock[1024];
 
 } inst_conf;
 
@@ -38,7 +42,7 @@ extern char
   jva_path[1024],
   jva_path_end[1024],
   listen_addr[128],
-  fpm_sock[1024];
+  fpm_path[1024];
 
 int main_conf_file(void);
 int write_conf
@@ -63,8 +67,6 @@ void test_all_conf(const char *arg);
 
 
 /*
- * Copyright (C) SizableSplash 2026
- *
  * Config reader adapted from nginx's ngx_conf_file.[ch]
  * Copyright (C) Igor Sysoev
  * Copyright (C) Nginx, Inc.
@@ -74,17 +76,18 @@ void test_all_conf(const char *arg);
 #define DC_MAX_ARGS      8
 #define DC_MAX_WORD      1024
 
-#define DC_NOARGS        0x00000001
-#define DC_TAKE1         0x00000002
-#define DC_TAKE2         0x00000004
-#define DC_1MORE         0x00000100
-#define DC_BLOCK         0x00000200
+#define DC_NOARGS 0x00000001
+#define DC_TAKE1 0x00000002
+#define DC_TAKE2 0x00000004
+#define DC_1MORE 0x00000100
+#define DC_BLOCK 0x00000200
 
-#define DC_ROOT          0x00010000
-#define DC_SERVER        0x00020000
-#define DC_MOD           0x00040000
-#define DC_STARTUP       0x00080000
-#define DC_DAEMON        0x00100000
+#define DC_ROOT 0x00010000
+#define DC_SERVER 0x00020000
+#define DC_MOD 0x00040000
+#define DC_DMNDCK 0x00060000
+#define DC_STARTUP 0x00080000
+#define DC_DAEMON 0x00100000
 
 typedef struct dc_conf dc_conf_t;
 typedef struct dc_command dc_command_t;
@@ -128,3 +131,4 @@ const char *dc_set_path_slot(dc_conf_t *cf, const dc_command_t *cmd, void *conf)
 const char *dc_set_block(dc_conf_t *cf, const dc_command_t *cmd, void *conf);
 
 int dc_conf_parse_file(const char *path, const dc_command_t *commands, void *conf);
+int read_conf(const char *inst_name, const char *inst_conf_path, inst_conf *cfg);

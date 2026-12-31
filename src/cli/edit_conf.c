@@ -80,7 +80,8 @@ const char *jva_ppty[] =
   "text-filtering-version",
   "use-native-transport",
   "view-distance",
-  "white-list"
+  "white-list",
+  NULL
   /*
 accepts-transfers=false
 allow-flight=false
@@ -209,48 +210,14 @@ const char *bdrk_ppty[] =
 
   /*
 server-name=Dedicated Server
-# Used as the server name
-# Allowed values: Any string without semicolon symbol.
-
 gamemode=survival
-# Sets the game mode for new players.
-# Allowed values: "survival", "creative", or "adventure"
-
 force-gamemode=false
-# force-gamemode=false (or force-gamemode is not defined in the server.properties)
-# prevents the server from sending to the client gamemode values other
-# than the gamemode value saved by the server during world creation
-# even if those values are set in server.properties after world creation.
-#
-# force-gamemode=true forces the server to send to the client gamemode values
-# other than the gamemode value saved by the server during world creation
-# if those values are set in server.properties after world creation.
-
 difficulty=easy
-# Sets the difficulty of the world.
-# Allowed values: "peaceful", "easy", "normal", or "hard"
-
 allow-cheats=false
-# If true then cheats like commands can be used.
-# Allowed values: "true" or "false"
-
 max-players=10
-# The maximum number of players that can play on the server.
-# Allowed values: Any positive integer
-
 online-mode=true
-# If true then all connected players must be authenticated to Xbox Live.
-# Clients connecting to remote (non-LAN) servers will always require Xbox Live authentication regardless of this setting.
-# If the server accepts connections from the Internet, then it's highly recommended to enable online-mode.
-# Allowed values: "true" or "false"
-
 allow-list=true
-# If true then all connected players must be listed in the separate allowlist.json file.
-# Allowed values: "true" or "false"
-
 server-port=19132
-# Which IPv4 port the server should listen to.
-# Allowed values: Integers in the range [1, 65535]
 
 # server-ip=
 # Local HTTP/TCP signaling bind address, not a UDP interface selector.
@@ -276,46 +243,14 @@ server-port=19132
 #   server-udp-ports=21200-21300:19400-19500 (UDP port range, public port range: 21200-21300 must map to local port range: 19400-19500)
 
 enable-lan-visibility=true
-# Listen and respond to clients that are looking for servers on the LAN on port 7551.
-# Allowed values: "true" or "false"
-
 view-distance=32
-# The maximum allowed view distance in number of chunks.
-# Allowed values: Positive integer equal to 5 or greater.
-
 tick-distance=4
-# The world will be ticked this many chunks away from any player.
-# Allowed values: Integers in the range [4, 12]
-
 server-performance-warning-threshold-ms=125
-# Sends a warning to all players when a server tick takes longer than this many milliseconds.
-# Set to 0 or a negative value to disable performance warnings.
-# Allowed values: Any integer.
-
 server-performance-warning-cooldown-minutes=2
-# The minimum number of minutes between server performance warnings.
-# Set to 0 to allow a warning for every tick that exceeds the threshold.
-# Allowed values: Any non-negative integer.
-
 persistent-ticking-area-max-count=10
-# The maximum number of persistent ticking areas allowed when adding a new area across all dimensions.
-# Existing saved areas are not removed when this value is lowered.
-# Allowed values: A positive integer no greater than 2147483647, or "unlimited".
-
 persistent-ticking-area-max-chunks=100
-# The maximum number of chunks allowed when adding a new persistent ticking area.
-# Existing saved areas are not removed when this value is lowered.
-# Allowed values: A positive integer no greater than 2147483647, or "unlimited".
-
 transient-ticking-area-max-chunks=300
-# The maximum aggregate number of unique chunks in transient ticking areas for each behavior pack.
-# Allowed values: A positive integer no greater than 2147483647, or "unlimited".
-# Higher values and "unlimited" can significantly affect server performance and memory use.
-# "unlimited" removes this configured limit, but system resource and data representation limits still apply.
-
 player-idle-timeout=30
-# After a player has idled for this many minutes they will be kicked. If set to 0 then players can idle indefinitely.
-# Allowed values: Any non-negative integer.
 
 # allow-player-joining=true
 # When set to 'false' players will not be able to join the server unless explicitly allowed by scripting (via AsyncPlayerJoinBeforeEvent)
@@ -323,115 +258,37 @@ player-idle-timeout=30
 # Default: true
 
 max-threads=8
-# Maximum number of threads the server will try to use. If set to 0 or removed then it will use as many as possible.
-# Allowed values: Any positive integer.
-
 level-name=Bedrock level
-# Allowed values: Any string without semicolon symbol or symbols illegal for file name: /\n\r\t\f`?*\\<>|\":
 
 level-seed=
 # Use to randomize the world
 # Allowed values: Any string
 
 default-player-permission-level=member
-# Permission level for new players joining for the first time.
-# Allowed values: "visitor", "member", "operator"
-
 texturepack-required=false
-# Force clients to use texture packs in the current world
-# Allowed values: "true" or "false"
-
 content-log-file-enabled=false
-# Enables logging content errors to a file
-# Allowed values: "true" or "false"
-
 content-log-console-output-enabled=false
-# Enables logging content errors to stdout
-# Allowed values: "true" or "false"
-
 content-log-level=info
-# Sets the minimum content log level (error being the highest level)
-# Allowed values: "error", "warning", "info", "verbose"
-
 compression-threshold=1
-# Determines the smallest size of raw network payload to compress
-# Allowed values: 0-65535
-
 compression-algorithm=zlib
-# Determines the compression algorithm to use for networking
-# Allowed values: "zlib", "snappy"
-
 server-authoritative-movement-strict=false
-# Set at true to be more strict toward the Player position and be less permissive in accepting the client info.
-# This means clients will receive more position corrections. This will impact Player around moving block if there is high latency
-
 server-authoritative-dismount-strict=false
-# Set at true to be more strict toward the Player dismount position.
-# This means clients will receive a correction on their dismount position in higher latency situation
-
 server-authoritative-entity-interactions-strict=false
-# Set at true to be more strict toward the Entity interactions.
-# This means clients will be more strict towards Entity interactions. This will impact Players interacting with each other in higher latency situations.
-
 server-authoritative-entity-attack-request-validation=disabled
-# Controls validation that the attack request type matches the authoritative item behavior.
-# Allowed values: "disabled", "observe", "enforce"
-
 server-authoritative-entity-attack-range-validation=disabled
-# Controls server validation of targeted-actor attack range.
-# Allowed values: "disabled", "observe", "enforce"
-
 server-authoritative-entity-attack-range-tolerance=0.5
-# Additional blocks accepted beyond the normal targeted-actor gameplay range. Must be a finite non-negative number.
-
 player-position-acceptance-threshold=0.5
-# This is the tolerance of discrepancies between the Client and Server Player position. This helps prevent sending corrections too frequently
-# for non-cheating players in cases where the server and client have different perceptions about when a motion started. For example damage knockback or being pushed by pistons.
-# The higher the number, the more tolerant the server will be before asking for a correction. Values beyond 1.0 have increased chances of allowing cheating.
-
 player-movement-action-direction-threshold=0.85
-# The amount that the player's attack direction and look direction can differ.
-# Allowed values: Any value in the range of [0, 1] where 1 means that the
-# direction of the players view and the direction the player is attacking
-# must match exactly and a value of 0 means that the two directions can
-# differ by up to and including 90 degrees.
-
 server-authoritative-block-breaking-pick-range-scalar=1.5
-# If true, the server will compute block mining operations in sync with the client so it can verify that the client should be able to break blocks when it thinks it can.
-
 chat-restriction=None
-# Allowed values: "None", "Dropped", "Disabled"
-# This represents the level of restriction applied to the chat for each player that joins the server.
-# "None" is the default and represents regular free chat.
-# "Dropped" means the chat messages are dropped and never sent to any client. Players receive a message to let them know the feature is disabled.
-# "Disabled" means that unless the player is an operator, the chat UI does not even appear. No information is displayed to the player.
-
 disable-player-interaction=false
-# If true, the server will inform clients that they should ignore other players when interacting with the world. This is not server authoritative.
-
 client-side-chunk-generation-enabled=true
-# If true, the server will inform clients that they have the ability to generate visual level chunks outside of player interaction distances.
-
 block-network-ids-are-hashes=true
-# If true, the server will send hashed block network ID's instead of id's that start from 0 and go up.  These id's are stable and won't change regardless of other block changes.
-
 disable-persona=false
-# Internal Use Only
-
 disable-custom-skins=false
-# If true, disable players customized skins that were customized outside of the Minecraft store assets or in game assets.  This is used to disable possibly offensive custom skins players make.
-
 server-build-radius-ratio=Disabled
-# Allowed values: "Disabled" or any value in range [0.0, 1.0]
-# If "Disabled" the server will dynamically calculate how much of the player's view it will generate, assigning the rest to the client to build.
-# Otherwise from the overridden ratio tell the server how much of the player's view to generate, disregarding client hardware capability.
-# Only valid if client-side-chunk-generation-enabled is enabled
-
 allow-outbound-script-debugging=false
-# Allows script debugger 'connect' command and script-debugger-auto-attach=connect mode.
-
 allow-inbound-script-debugging=false
-# Allows script debugger 'listen' command and script-debugger-auto-attach=listen mode.
 
 #force-inbound-debug-port=19144
 # Locks the inbound (listen) debugger port, if not set then default 19144 will be used. Required when using script-debugger-auto-attach=listen mode.
@@ -440,10 +297,6 @@ allow-inbound-script-debugging=false
 # Address used for inbound (listen) debugger mode. Defaults to loopback. Non-loopback addresses require script-debugger-passcode and expose debugging access to the network.
 
 script-debugger-auto-attach=disabled
-# Attempt to attach script debugger at level load, requires that either inbound port or connect address is set and that inbound or outbound connections are enabled.
-# "disabled" will not auto attach.
-# "connect" server will attempt to connect to debugger in listening mode on the specified port.
-# "listen" server will listen to inbound connect attempts from debugger using connect mode on the specified port.
 
 #script-debugger-auto-attach-connect-address=localhost:19144
 # When auto attach mode is set to 'connect', use this address in the form host:port. Required for script-debugger-auto-attach=connect mode.
@@ -522,29 +375,617 @@ script-debugger-auto-attach=disabled
 
 
 
-int edit_conf(const char *inst_name, const char *inst_path, const char *option, const char *value)
+static const char *dc_keys[] =
 {
-  char inst_prop[1024], inst_conf[1024];
-  snprintf(inst_prop, sizeof(inst_prop), "%s/server.properties", inst_path);
-  snprintf(inst_conf, sizeof(inst_conf), "%s/%s.conf", inst_path, inst_name);
+  "min_ram", "max_ram", "exec", "jdk_vers", "cli", "on_boot", NULL
+};
 
-  if (strcmp(option, "--edit") == 0)
+static int is_dc_key(const char *key)
+{
+  for (int i = 0; dc_keys[i]; i++)
   {
-    //
+    if (strcmp(key, dc_keys[i]) == 0) return 1;
   }
 
-  else if (strcmp(option, "--list") == 0)
+  return 0;
+}
+
+static int is_jva_ppty(const char *key)
+{
+  for (int i = 0; jva_ppty[i]; i++)
   {
-    //
+    if (strcmp(key, jva_ppty[i]) == 0) return 1;
+  }
+
+  return 0;
+}
+
+static char *read_file(const char *path)
+{
+  FILE *fp = fopen(path, "rb");
+  if (!fp) return NULL;
+
+  char *data = NULL;
+  long size;
+
+  if (fseek(fp, 0, SEEK_END) == 0 && (size = ftell(fp)) >= 0 && fseek(fp, 0, SEEK_SET) == 0)
+  {
+    data = malloc((size_t)size + 1);
+
+    if (data && fread(data, 1, (size_t)size, fp) == (size_t)size) data[size] = '\0';
+
+    else
+    {
+      free(data);
+      data = NULL;
+    }
+  }
+
+  fclose(fp);
+  return data;
+}
+
+static FILE *open_tmp(const char *path, char *tmp, size_t n)
+{
+  struct stat st;
+
+  if (stat(path, &st) != 0) return NULL;
+
+  snprintf(tmp, n, "%s.tmp", path);
+  unlink(tmp);
+
+  int fd = open(tmp, O_WRONLY | O_CREAT | O_EXCL, 0600);
+  if (fd < 0) return NULL;
+
+  if (fchmod(fd, st.st_mode & 0777) != 0 || (geteuid() == 0 && fchown(fd, st.st_uid, st.st_gid) != 0))
+  {
+    close(fd);
+    unlink(tmp);
+    return NULL;
+  }
+
+  FILE *fp = fdopen(fd, "w");
+
+  if (!fp)
+  {
+    close(fd);
+    unlink(tmp);
+  }
+
+  return fp;
+}
+
+static int close_tmp(FILE *fp, const char *tmp)
+{
+  int bad = fflush(fp) != 0 || ferror(fp) || fsync(fileno(fp)) != 0;
+
+  if (fclose(fp) != 0) bad = 1;
+
+  if (bad) unlink(tmp);
+
+  return bad ? -1 : 0;
+}
+
+static const char *prop_value(const char *line, const char *key, int *commented)
+{
+  *commented = 0;
+
+  while (*line == ' ' || *line == '\t') line++;
+
+  if (*line == '#')
+  {
+    *commented = 1;
+    line++;
+
+    while (*line == ' ' || *line == '\t') line++;
+  }
+
+  size_t len = strlen(key);
+
+  if (strncmp(line, key, len) != 0 || line[len] != '=') return NULL;
+
+  return line + len + 1;
+}
+
+static const char *find_prop(const char *data, const char *key, int *commented)
+{
+  const char *fallback = NULL;
+
+  for (const char *p = data; *p; )
+  {
+    int c;
+    const char *val = prop_value(p, key, &c);
+
+    if (val && !c)
+    {
+      *commented = 0;
+      return p;
+    }
+
+    if (val && !fallback) fallback = p;
+
+    p += strcspn(p, "\n");
+    if (*p) p++;
+  }
+
+  *commented = 1;
+  return fallback;
+}
+
+static void list_prop(const char *data, const char *key)
+{
+  int commented;
+  const char *line = find_prop(data, key, &commented);
+
+  if (!line || commented)
+  {
+    printf("'%s' is not set\n", key);
+    return;
+  }
+
+  int c;
+  const char *val = prop_value(line, key, &c);
+  printf("%s=%.*s\n", key, (int)strcspn(val, "\r\n"), val);
+}
+
+static int check_prop(const char *key, const char *old, const char *value)
+{
+  size_t old_len = old ? strcspn(old, "\r\n") : 0;
+
+  if
+  (
+    ((old_len == 4 && strncmp(old, "true", 4) == 0) || (old_len == 5 && strncmp(old, "false", 5) == 0)) &&
+    strcmp(value, "true") != 0 && strcmp(value, "false") != 0
+  )
+  {
+    printf("'%s' must be 'true' or 'false'\n", key);
+    return -1;
+  }
+
+  if
+  (
+    strcmp(key, "server-port") == 0 || strcmp(key, "server-portv6") == 0 ||
+    strcmp(key, "query.port") == 0 || strcmp(key, "rcon.port") == 0
+  )
+  {
+    char *end;
+    long port = strtol(value, &end, 10);
+
+    if (*value == '\0' || *end != '\0' || port < 1 || port > 65535)
+    {
+      printf("'%s' must be a number from 1 to 65535\n", key);
+      return -1;
+    }
+  }
+
+  return 0;
+}
+
+static int edit_prop(const char *path, const char *key, const char *value, int java)
+{
+  char *data = read_file(path);
+
+  if (!data)
+  {
+    printf("Failed to read '%s'\n", path);
+    return -1;
+  }
+
+  int commented, rc = -1;
+  const char *line = find_prop(data, key, &commented);
+  const char *old = NULL;
+
+  if (line)
+  {
+    int c;
+    old = prop_value(line, key, &c);
+  }
+
+  if (!line && !(java && is_jva_ppty(key)))
+  {
+    printf("Unknown setting '%s'\n", key);
+    goto done;
+  }
+
+  if (check_prop(key, old, value) != 0) goto done;
+
+  char tmp[1100];
+  FILE *fp = open_tmp(path, tmp, sizeof(tmp));
+
+  if (!fp)
+  {
+    printf("Failed to create temporary file for '%s'\n", path);
+    goto done;
+  }
+
+  if (line)
+  {
+    const char *rest = line + strcspn(line, "\r\n");
+
+    fwrite(data, 1, (size_t)(line - data), fp);
+    fprintf(fp, "%s=%s", key, value);
+    fputs(rest, fp);
   }
 
   else
   {
-    printf("Unkown option: '%s'\n", option);
+    size_t len = strlen(data);
+    fputs(data, fp);
+    fprintf(fp, "%s%s=%s\n", (len && data[len - 1] != '\n') ? "\n" : "", key, value);
+  }
+
+  if (close_tmp(fp, tmp) != 0 || rename(tmp, path) != 0)
+  {
+    printf("Failed to save '%s'\n", path);
+    unlink(tmp);
+    goto done;
+  }
+
+  printf("Set %s=%s\n", key, value);
+  rc = 0;
+
+done:
+
+  free(data);
+  return rc;
+}
+
+static const char *word_end(const char *p)
+{
+  if (*p == '"' || *p == '\'')
+  {
+    char quote = *p++;
+
+    while (*p && *p != quote)
+    {
+      if (*p == '\\' && p[1]) p++;
+      p++;
+    }
+
+    return *p ? p + 1 : p;
+  }
+
+  while (*p && !isspace((unsigned char)*p) && *p != ';' && *p != '{')
+  {
+    if (*p == '\\' && p[1]) p++;
+    p++;
+  }
+
+  return p;
+}
+
+static void find_directive
+(
+  const char *p, const char *key,
+  const char **val, const char **val_end, const char **close
+)
+{
+  int depth = 0, startup = 0, words = 0, match = 0;
+  const char *first = NULL;
+  size_t first_len = 0;
+
+  *val = *val_end = *close = NULL;
+
+  while (*p)
+  {
+    if (isspace((unsigned char)*p)) p++;
+
+    else if (*p == '#') p += strcspn(p, "\n");
+
+    else if (*p == ';') { words = 0; p++; }
+
+    else if (*p == '{')
+    {
+      depth++;
+
+      if (depth == 2 && first_len == 7 && strncmp(first, "startup", 7) == 0) startup = 1;
+
+      words = 0; p++;
+    }
+
+    else if (*p == '}')
+    {
+      if (startup && depth == 2)
+      {
+        *close = p;
+        startup = 0;
+      }
+
+      depth--; words = 0; p++;
+    }
+
+    else
+    {
+      const char *end = word_end(p);
+
+      if (words == 0)
+      {
+        first = p;
+        first_len = (size_t)(end - p);
+        match = startup && first_len == strlen(key) && strncmp(p, key, first_len) == 0;
+      }
+
+      else if (words == 1 && match)
+      {
+        *val = p;
+        *val_end = end;
+      }
+
+      words++;
+      p = end;
+    }
+  }
+}
+
+static void write_word(FILE *fp, const char *s)
+{
+  if (s[strcspn(s, " \t;{}#\"'\\")] == '\0')
+  {
+    fputs(s, fp);
+    return;
+  }
+
+  fputc('"', fp);
+
+  for (; *s; s++)
+  {
+    if (*s == '"' || *s == '\\') fputc('\\', fp);
+    fputc(*s, fp);
+  }
+
+  fputc('"', fp);
+}
+
+static long ram_mb(const char *s)
+{
+  if (strncmp(s, "-Xms", 4) == 0 || strncmp(s, "-Xmx", 4) == 0) s += 4;
+
+  if (!isdigit((unsigned char)*s)) return -1;
+
+  char *end;
+  long n = strtol(s, &end, 10);
+  long mult = 1;
+
+  if (*end == 'G' || *end == 'g') { mult = 1024; end++; }
+  else if (*end == 'M' || *end == 'm') end++;
+
+  if (*end != '\0' || n <= 0 || n > 1048576) return -1;
+
+  return n * mult;
+}
+
+static int check_dc
+(
+  const char *inst_path, const inst_conf *cfg,
+  const char *key, const char *value, char *out, size_t n
+)
+{
+  int java = strcasecmp(cfg->edit, "java") == 0;
+  struct stat st;
+
+  if (!java && strcmp(key, "exec") != 0 && strcmp(key, "on_boot") != 0)
+  {
+    printf("'%s' only applies to Java instances\n", key);
+    return -1;
+  }
+
+  snprintf(out, n, "%s", value);
+
+  if (strcmp(key, "min_ram") == 0 || strcmp(key, "max_ram") == 0)
+  {
+    int is_min = key[1] == 'i';
+    long mb = ram_mb(value);
+    long other = ram_mb(is_min ? cfg->max : cfg->min);
+
+    if (mb < 0)
+    {
+      printf("Invalid memory size '%s'. Examples: 2000M, 4G\n", value);
+      return -1;
+    }
+
+    if (other > 0 && (is_min ? mb >= other : mb <= other))
+    {
+      printf("min_ram must be smaller than max_ram (other value is %ldM)\n", other);
+      return -1;
+    }
+
+    snprintf(out, n, "%s%ldM", is_min ? "-Xms" : "-Xmx", mb);
+  }
+
+  else if (strcmp(key, "exec") == 0)
+  {
+    char path[2048];
+    snprintf(path, sizeof(path), "%s/%s", inst_path, value);
+
+    if (stat(path, &st) != 0 || !S_ISREG(st.st_mode))
+    {
+      printf("'%s' does not exist\n", path);
+      return -1;
+    }
+  }
+
+  else if (strcmp(key, "jdk_vers") == 0 && (stat(value, &st) != 0 || !S_ISREG(st.st_mode)))
+  {
+    printf("No Java binary at '%s'\n", value);
+    return -1;
+  }
+
+  else if (strcmp(key, "on_boot") == 0 && strcmp(value, "start") != 0 && strcmp(value, "none") != 0)
+  {
+    printf("on_boot must be 'start' or 'none'\n");
     return -1;
   }
 
   return 0;
+}
 
-  TODO: // do this
+static int edit_dc
+(
+  const char *inst_name, const char *inst_path, const char *path,
+  const inst_conf *cfg, const char *key, const char *value
+)
+{
+  char fixed[512];
+
+  if (strlen(value) >= 256)
+  {
+    printf("Value is too long\n");
+    return -1;
+  }
+
+  if (check_dc(inst_path, cfg, key, value, fixed, sizeof(fixed)) != 0) return -1;
+
+  char *data = read_file(path);
+
+  if (!data)
+  {
+    printf("Failed to read '%s'\n", path);
+    return -1;
+  }
+
+  const char *val, *val_end, *close;
+  find_directive(data, key, &val, &val_end, &close);
+
+  int rc = -1;
+  char tmp[1100];
+  FILE *fp = NULL;
+
+  if (!val && !close) printf("No startup { } block in '%s'\n", path);
+
+  else if (!(fp = open_tmp(path, tmp, sizeof(tmp)))) printf("Failed to create temporary file for '%s'\n", path);
+
+  else
+  {
+    if (val)
+    {
+      fwrite(data, 1, (size_t)(val - data), fp);
+      write_word(fp, fixed);
+      fputs(val_end, fp);
+    }
+
+    else
+    {
+      const char *at = close;
+
+      while (at > data && (at[-1] == ' ' || at[-1] == '\t')) at--;
+
+      fwrite(data, 1, (size_t)(at - data), fp);
+
+      if (at > data && at[-1] != '\n') fputc('\n', fp);
+
+      fprintf(fp, "    %s ", key);
+      write_word(fp, fixed);
+      fputs(";\n", fp);
+      fputs(at, fp);
+    }
+
+    inst_conf check = {0};
+
+    if (close_tmp(fp, tmp) != 0 || read_conf(inst_name, tmp, &check) != 0 || rename(tmp, path) != 0)
+    {
+      printf("Failed to save '%s', nothing changed\n", path);
+      unlink(tmp);
+    }
+
+    else
+    {
+      printf("Set %s to '%s'\n", key, fixed);
+      rc = 0;
+    }
+  }
+
+  free(data);
+  return rc;
+}
+
+static const char *dc_current(const inst_conf *cfg, const char *key)
+{
+  if (strcmp(key, "min_ram") == 0) return cfg->min;
+  if (strcmp(key, "max_ram") == 0) return cfg->max;
+  if (strcmp(key, "exec") == 0) return cfg->exec;
+  if (strcmp(key, "jdk_vers") == 0) return cfg->jva_vrs;
+  if (strcmp(key, "cli") == 0) return cfg->nogui;
+  return cfg->on_boot;
+}
+
+int edit_conf(const char *inst_name, const char *inst_path, const char *option, const char *key, const char *value)
+{
+  char prop_path[1024], conf_path[1024];
+  snprintf(prop_path, sizeof(prop_path), "%s/server.properties", inst_path);
+  snprintf(conf_path, sizeof(conf_path), "%s/%s.conf", inst_path, inst_name);
+
+  int list = strcmp(option, "--list") == 0;
+
+  if (!list && strcmp(option, "--edit") != 0)
+  {
+    printf("Unknown option '%s'. Use --list or --edit\n", option);
+    return -1;
+  }
+
+  if (!list && (!key || !value))
+  {
+    printf("Usage: --edit [setting] [value]\n");
+    return -1;
+  }
+
+  if (key && strcmp(key, "port") == 0) key = "server-port";
+
+  inst_conf cfg = {0};
+  if (read_conf(inst_name, conf_path, &cfg) != 0) return -1;
+
+  int java = strcasecmp(cfg.edit, "java") == 0;
+
+  if (list)
+  {
+    if (key && is_dc_key(key))
+    {
+      printf("%s: '%s'\n", key, dc_current(&cfg, key));
+      return 0;
+    }
+
+    char *data = read_file(prop_path);
+
+    if (!key)
+    {
+      for (int i = 0; dc_keys[i]; i++) printf("%s: '%s'\n", dc_keys[i], dc_current(&cfg, dc_keys[i]));
+
+      if (data) printf("\nserver.properties:\n%s", data);
+    }
+
+    else if (data) list_prop(data, key);
+
+    if (!data) printf("No server.properties yet (start the server once to create it)\n");
+
+    int rc = data ? 0 : -1;
+    free(data);
+    return rc;
+  }
+
+  if (strpbrk(value, "\r\n"))
+  {
+    printf("Value cannot contain a new line\n");
+    return -1;
+  }
+
+  int rc = is_dc_key(key)
+    ? edit_dc(inst_name, inst_path, conf_path, &cfg, key, value)
+    : edit_prop(prop_path, key, value, java);
+
+  if (rc == 0)
+  {
+    char pid_path[1024], pid_char[512];
+    snprintf(pid_path, sizeof(pid_path), "%s/%s.pid", inst_path, inst_name);
+    FILE *fp = fopen(pid_path, "r");
+
+    if (pid_file(inst_path, inst_name, fp, pid_char, sizeof(pid_char)) != 0) return -1;
+
+    int pid_val = atoi(pid_char);
+
+    if (kill((pid_t)pid_val, 0) == 0 || errno == EPERM)
+    {
+      printf("Restart instance '%s' to make changes take effect\n", inst_name);
+    }
+  }
+
+  return rc;
 }

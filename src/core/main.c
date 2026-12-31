@@ -6,6 +6,10 @@
 
 #define FILE_VERS "2.5.7"
 
+char
+  listen_addr[128],
+  fpm_path[1024];
+
 int main(int argc, char *argv[])
 {
   if (geteuid() != 0)
@@ -20,25 +24,29 @@ int main(int argc, char *argv[])
   (
     dmncrft_root[0] == '\0' ||
     instances[0] == '\0' ||
-    logs[0] == '\0' ||
+//    logs[0] == '\0' ||
     run_dir[0] == '\0' ||
     os_type[0] == '\0' ||
     jva_path[0] == '\0' ||
-    jva_path_end[0] == '\0' ||
-    listen_addr[0] == '\0'
+    jva_path_end[0] == '\0'
   )
   {
     printf("Missing config options:\n\n");
 
     if (dmncrft_root[0] == '\0') printf("  dmncrft_root\n");
     if (instances[0] == '\0') printf("  instances\n");
-    if (logs[0] == '\0') printf("  logs\n");
+//    if (logs[0] == '\0') printf("  logs\n");
     if (run_dir[0] == '\0') printf("  run_dir\n");
     if (os_type[0] == '\0') printf("  os_type\n");
     if (jva_path[0] == '\0') printf("  jva_path\n");
     if (jva_path_end[0] == '\0') printf("  jva_path_end\n");
-    if (listen_addr[0] == '\0') printf("  listen\n");
+
+    printf("\n");
+
+    return -1;
   }
+
+  struct stat st;
 
   if (argc >= 2)
   {
@@ -99,6 +107,19 @@ int main(int argc, char *argv[])
             return 0;
           }
 
+          if (argc < 5)
+          {
+            if (argc == 3) printf("Needs PHP sock & listen address specified\n");
+            else if (argc == 4) printf("PHP sock: %s' missing listen address\n", argv[3]);
+
+            else printf("Placeholder\n");
+
+            return -1;
+          }
+
+          snprintf(fpm_path, sizeof(fpm_path), argv[3]);
+          snprintf(listen_addr, sizeof(listen_addr), argv[4]);
+
           if (mongoose() != 0) return -1;
 
           else return 0;
@@ -141,8 +162,6 @@ int main(int argc, char *argv[])
 
         if (argc >= 4) snprintf(inst_path, sizeof(inst_path), "%s/%s", instances, argv[3]);
 
-        struct stat st;
-
         if (argc == 3 && strcmp(argv[2], "-h") == 0)
         {
           printf
@@ -164,6 +183,7 @@ int main(int argc, char *argv[])
             "  '--delete [inst_name]'   Deletes an instance\n"
             "  '--update [inst_name]'   Updates an instance\n"
             "  '--config [inst_name]'   Easily change a config option with an instance\n"
+            "  '--info [inst_name]'     Lists instance DaemonCraft information\n"
 
             "\nFor more detail, visit the README at the GitHub https://github.com/sizablesplash/DaemonCraft\n\n"
           );
@@ -683,17 +703,23 @@ int main(int argc, char *argv[])
             return 0;
           }
 
+          if (stat(inst_path, &st) != 0)
+          {
+            printf("Instance '%s' does not exist\n", argv[3]);
+            return -1;
+          }
+
           else if (argc == 4)
           {
             printf("Missing option\n");
-            printf("Example: 'sudo %s %s %s %s --list --port'\n", argv[0], argv[1], argv[2], argv[3]);
+            printf("Example: 'sudo %s %s %s %s --list port'\n", argv[0], argv[1], argv[2], argv[3]);
             return -1;
           }
 
           else if (argc == 5)
           {
             printf("Missing value\n");
-            printf("Example: 'sudo %s %s %s %s %s --port'\n", argv[0], argv[1], argv[2], argv[3], argv[4]);
+            printf("Example: 'sudo %s %s %s %s %s port'\n", argv[0], argv[1], argv[2], argv[3], argv[4]);
             return -1;
           }
 
@@ -703,9 +729,74 @@ int main(int argc, char *argv[])
             return -1;
           }
 
-          if (edit_conf(argv[3], inst_path, argv[4], argv[5]) != 0) return -1;
+          if (edit_conf(argv[3], inst_path, argv[4], argc > 5 ? argv[5] : NULL, argc > 6 ? argv[6] : NULL) != 0) return -1;
+
+//          if (edit_conf(argv[3], inst_path, argv[4], argv[5]) != 0) return -1;
 
           else return 0;
+        }
+
+        else if (strcmp(argv[2], "--info") == 0)
+        {
+          if (argc <= 3)
+          {
+            printf("Instance not specified\n");
+            return -1;
+          }
+
+          if (stat(inst_path, &st) != 0)
+          {
+            printf("Instance '%s' does not exist\n", argv[3]);
+            return -1;
+          }
+
+          inst_conf cfg = {0};
+
+          inst_conf_file(argv[3], inst_path, &cfg);
+
+          printf("\n");
+          printf
+          (
+            "Instance '%s' info:\n\n"
+
+            "  Edition: %s\n"
+            "  Version: %s\n",
+            argv[3], cfg.edit, cfg.ver
+          );
+
+          if (strcmp(cfg.edit, "java") == 0 || strcmp(cfg.edit, "Java") == 0)
+          {
+            if (cfg.mod[0] != '\0' && strcmp(cfg.mod, "vanilla") != 0 || strcmp(cfg.mod, "Vanilla") != 0)
+            {
+              printf
+              (
+                "  Mod loader: %s\n"
+                "  Loader version: %s\n"
+                "  Loader Installer: %s\n",
+                cfg.mod, cfg.mod_vers, cfg.mod_installer
+              );
+            }
+
+            printf
+            (
+              "  Minimum ram: %s\n"
+              "  Maximum ram: %s\n"
+              "  Java path: %s\n"
+              "  cli: %s\n",
+              cfg.min, cfg.max, cfg.jva_vrs, cfg.nogui
+            );
+          }
+
+          else if (strcmp(cfg.edit, "bedrock") == 0 || strcmp(cfg.edit, "Bedrock") == 0)
+          {
+            printf("  Specific version: %s\n", cfg.bds_vers);
+          }
+
+          printf("  Exec: %s\n", cfg.exec);
+
+          printf("\n");
+
+          return 0;
         }
 
         else
