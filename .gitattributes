@@ -1,4 +1,4 @@
 Makefile linguist-detectable=false
 
 src/web/mongoose/* linguist-vendored=true
-src/web/daemoncraft* linguist-vendored=true
+src/web/daemoncraft/* linguist-vendored=true
