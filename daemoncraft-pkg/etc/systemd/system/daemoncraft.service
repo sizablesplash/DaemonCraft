@@ -1,11 +1,15 @@
 [Unit]
-Description=DaemonCraft CLI background service
-After=network.target
+Description=DaemonCraft instance autostart
+Wants=network-online.target
+After=network-online.target
 
 [Service]
-Type=simple
-ExecStart=/usr/sbin/daemoncraft -s --daemon
-Restart=on-failure
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/home/daemoncraft/
+ExecStart=/usr/sbin/daemoncraft -s
+ExecStop=/usr/sbin/daemoncraft -m --stop --all
+TimeoutStopSec=120
 
 [Install]
 WantedBy=multi-user.target

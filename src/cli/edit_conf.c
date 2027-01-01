@@ -4,7 +4,7 @@
 
 #include "../daemoncraft.h"
 
-#define FILE_VERS "1.0.1"
+#define FILE_VERS "1.0.2"
 
 const char *jva_ppty[] =
 {

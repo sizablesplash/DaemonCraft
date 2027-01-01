@@ -117,8 +117,8 @@ int main(int argc, char *argv[])
             return -1;
           }
 
-          snprintf(fpm_path, sizeof(fpm_path), argv[3]);
-          snprintf(listen_addr, sizeof(listen_addr), argv[4]);
+          snprintf(fpm_path, sizeof(fpm_path), "%s", argv[3]);
+          snprintf(listen_addr, sizeof(listen_addr), "%s", argv[4]);
 
           if (mongoose() != 0) return -1;
 

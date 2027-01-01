@@ -4,7 +4,7 @@
 
 #include "../daemoncraft.h"
 
-#define FILE_VERS "1.0"
+#define FILE_VERS "1.0.1"
 
 void list_insts(void)
 {
@@ -12,6 +12,7 @@ void list_insts(void)
   if (dir == NULL)
   {
     printf("Failed to open instance directory\n");
+    perror(instances);
     return;
   }
 

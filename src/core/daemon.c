@@ -12,6 +12,7 @@ int dmncrf_daemon(void)
   if (!dir)
   {
     printf("Failed to open instances directory\n");
+    perror(instances);
   }
 
   else
