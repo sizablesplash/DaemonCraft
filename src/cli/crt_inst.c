@@ -92,6 +92,7 @@ int write_conf
   if (mkdir(inst_root, 0775) != 0)
   {
     wrte_log("Failed to create folder for %s\n", inst_name);
+    perror(inst_root);
     return -1;
   }
 
@@ -250,6 +251,11 @@ int write_conf
     fclose(fp);
     wrte_log("[*] Created config\n");
   }
+
+  char pptys[1024];
+  snprintf(pptys, sizeof(pptys), "%s/server.properties", inst_root);
+
+  write_pptys(inst_root, edition, pptys);
 
   inst_conf cfg = {0};
 

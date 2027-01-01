@@ -206,9 +206,39 @@ const char *bdrk_ppty[] =
   "disable-custom-skins",
   "server-build-radius-ratio",
   "allow-outbound-script-debugging",
-  "allow-inbound-script-debugging"
+  "allow-inbound-script-debugging",
+
+  "server-ip",
+  "server-public-ip",
+  "server-udp-ports",
+  "allow-player-joining",
+  "force-inbound-debug-port",
+  "script-debugger-listen-address",
+  "script-debugger-auto-attach",
+  "script-debugger-auto-attach-connect-address",
+  "script-debugger-auto-attach-timeout",
+  "script-debugger-passcode",
+  "script-watchdog-enable",
+  "script-watchdog-enable-exception-handling",
+  "script-watchdog-enable-shutdown",
+  "script-watchdog-hang-exception",
+  "script-watchdog-hang-threshold",
+  "script-watchdog-spike-threshold",
+  "script-watchdog-slow-threshold",
+  "script-watchdog-memory-warning",
+  "script-watchdog-memory-limit",
+  "diagnostics-capture-auto-start",
+  "diagnostics-capture-max-files",
+  "diagnostics-capture-max-file-size",
+  "disable-client-vibrant-visuals",
+  "sentry-rate-limit-window",
+  "sentry-max-events-per-window",
+  "enable-profiler",
+  "enable-editor-network-metrics",
+  "convert-world-to-editor-project"
 
   /*
+
 server-name=Dedicated Server
 gamemode=survival
 force-gamemode=false
@@ -370,6 +400,7 @@ script-debugger-auto-attach=disabled
 # If true and the server is launched with the Editor=true command line flag, an existing
 # vanilla world will be upgraded to an editor project on load. Has no effect without Editor=true.
 # Default: false
+
   */
 };
 
