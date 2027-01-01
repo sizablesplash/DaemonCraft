@@ -274,7 +274,7 @@ static void run_supervisor(const char *name, const char *dir, char *const argv[]
 
 pid_t launch_instance(const char *name, const char *dir, char *const argv[])
 {
-  if (mkdir(run_dir, 0700) < 0) perror("Failed to create run directory");
+  mkdir(run_dir, 0700);
 
   int rp[2];
   if (pipe2(rp, O_CLOEXEC) < 0)

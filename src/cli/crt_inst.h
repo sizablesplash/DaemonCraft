@@ -87,8 +87,8 @@
   "difficulty=easy\n" \
   "allow-cheats=false\n" \
   "max-players=10\n" \
-  "online-mode=true\n" \
-  "allow-list=true\n" \
+  "online-mode=false\n" \
+  "allow-list=false\n" \
   "\n" \
   "# if there isn't a server-port at the bottom, remove the '#'\n" \
   "#server-port=19132\n" \
