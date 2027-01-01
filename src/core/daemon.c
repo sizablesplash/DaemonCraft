@@ -8,6 +8,8 @@
 
 int dmncrf_daemon(void)
 {
+  printf("\nFunctional, but not yet considered \"release ready\"\n\n");
+
   DIR *dir = opendir(instances);
   if (!dir)
   {

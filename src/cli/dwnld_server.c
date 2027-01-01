@@ -739,7 +739,7 @@ out:
 
 static int install_neoforge(const char *root, const char *mc)
 {
-  wrte_log("Not supported yet due to bugs\n");
+  wrte_log("\nNot supported yet due to bugs\n\n");
   return -1;
 
   int rc = -1;
@@ -808,7 +808,7 @@ out:
 
 static int install_quilt(const char *root, const char *mc)
 {
-  wrte_log("Not supported yet due to bugs\n");
+  wrte_log("\nNot supported yet due to bugs\n\n");
   return -1;
 
   int rc = -1;
@@ -874,7 +874,7 @@ out:
 
 static int install_spigot(const char *root, const char *mc)
 {
-  wrte_log("Not supported yet due to bugs\n");
+  wrte_log("\nNot supported yet due to bugs\n\n");
   return -1;
 
   char path[1024];

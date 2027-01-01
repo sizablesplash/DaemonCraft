@@ -941,6 +941,8 @@ static const char *dc_current(const inst_conf *cfg, const char *key)
 
 int edit_conf(const char *inst_name, const char *inst_path, const char *option, const char *key, const char *value)
 {
+  printf("\nFunctional, but not yet considered \"release ready\"\n\n");
+
   char prop_path[1024], conf_path[1024];
   snprintf(prop_path, sizeof(prop_path), "%s/server.properties", inst_path);
   snprintf(conf_path, sizeof(conf_path), "%s/%s.conf", inst_path, inst_name);

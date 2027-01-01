@@ -4,6 +4,8 @@
 
 int update_inst(const char *inst_name, const char *inst_path)
 {
+  printf("Currently a non-functional feature\n");
+
   char check_vers[128];
   inst_conf cfg = {0};
 
