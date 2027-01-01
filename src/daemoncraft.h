@@ -8,7 +8,7 @@
 #include "misc/misc.h"
 #include "lib/lib.h"
 
-#define DMNCRFT_VERS "0.2.0"
+#define DMNCRFT_VERS "0.2.1"
 
 /*
  * 1.16.5 and below: Java 8
