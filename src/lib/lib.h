@@ -2,12 +2,15 @@
  * Copyright (C) SizableSplash 2026
  */
 
-/* OpenSSL */
+/* Libzip */
+#include <zip.h>
+
+ /* OpenSSL */
 #include <openssl/ssl.h>
 #include <openssl/err.h>
 
 /* Libcurl */
-#include <curl/curl.h>
+#include <curl/curl.h>  // unused in main features as of now
 
-/* Libzip */
-#include <zip.h>
+/* LibSSH */
+#include <libssh/libssh.h>  // placeholder for now

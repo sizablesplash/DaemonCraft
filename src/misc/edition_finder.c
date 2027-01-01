@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERSION "1.0"
+
 int edition_finder(const char *edition)
 {
   /* Default is 0, 1 is java, 2 is bedrock, 3 is unknown */
