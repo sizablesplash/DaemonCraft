@@ -110,7 +110,10 @@ int write_conf
   char jdk_path[1024];
   snprintf(jdk_path, sizeof(jdk_path), "%s/%s/%s", jva_path, java_vers, jva_path_end);
 
-  if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
+  int edit = edition_finder(edition);
+  int mod_loader = mod_loader_finder(mod);
+
+  if (edit == 1)
   {
     if (dwnld_server(inst_name, inst_root, edition, version, mod, NULL, sizeof(NULL)) != 0)
     {
@@ -132,7 +135,7 @@ int write_conf
     snprintf(xmx, sizeof(xmx), "-Xmx%sM", max);
     exec = "server.jar";
 
-    if (strcmp(mod, "vanilla") == 0 || strcmp(mod, "Vanilla") == 0)
+    if (mod_loader == 1)
     {
       fprintf(fp,
 
@@ -205,7 +208,7 @@ int write_conf
     wrte_log("[*] Created config file\n");
   }
 
-  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+  else if (edit == 2)
   {
     exec = "./bedrock_server";
     mod = NULL;
@@ -259,7 +262,7 @@ int write_conf
 
   inst_conf cfg = {0};
 
-  if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
+  if (edit == 1)
   {
     if (argc >= 10 && strcmp(bypass, "-y") == 0)
     {
@@ -291,7 +294,7 @@ int write_conf
     }
   }
 
-  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+  else if (edit == 2)
   {
     if (argc >= 7 && strcmp(bypass, "-y") == 0)
     {
@@ -335,7 +338,7 @@ int write_conf
 
     else
     {
-      if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
+      if (edit == 1)
       {
         char eula[1024];
         snprintf(eula, sizeof(eula), "%s/eula.txt", inst_root);
@@ -361,7 +364,7 @@ int write_conf
         else wrte_log("Sucessfully started instance '%s'\n", inst_name);
       }
 
-      else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+      else if (edit == 2)
       {
         if (inst_conf_file(inst_name, inst_root, &cfg) != 0) return -1;
 
@@ -397,7 +400,9 @@ int crt_inst(const char *inst_name, const char *inst_root)
     fgets(edition, sizeof(edition), stdin);
     edition[strcspn(edition, "\r\n")] = '\0';
 
-    if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
+    int edit = edition_finder(edition);
+
+    if (edit == 1)
     {
       printf("Enter Java version (ex: %s): ", LATEST_JVA_VERS);
       fgets(version, sizeof(version), stdin);
@@ -426,16 +431,9 @@ int crt_inst(const char *inst_name, const char *inst_root)
           continue;
         }
 
-        else if
-        (
-          strcmp(mod, "vanilla") != 0 &&
-          strcmp(mod, "fabric") != 0 &&
-          strcmp(mod, "forge") != 0 &&
-          strcmp(mod, "neoforge") != 0 &&
-          strcmp(mod, "quilt") != 0 &&
-          strcmp(mod, "paper") != 0 &&
-          strcmp(mod, "spigot") != 0
-        )
+        int mod_loader = mod_loader_finder(mod);
+
+        if (mod_loader == 8)
         {
           printf("Unkown mod loader: '%s'\n", mod);
           continue;
@@ -491,7 +489,7 @@ int crt_inst(const char *inst_name, const char *inst_root)
       break;
     }
 
-    else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+    else if (edit == 2)
     {
       printf("Latest or preview: ");
       fgets(version, sizeof(version), stdin);

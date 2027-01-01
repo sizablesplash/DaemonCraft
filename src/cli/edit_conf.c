@@ -1008,14 +1008,17 @@ int edit_conf(const char *inst_name, const char *inst_path, const char *option, 
     snprintf(pid_path, sizeof(pid_path), "%s/%s.pid", inst_path, inst_name);
     FILE *fp = fopen(pid_path, "r");
 
-    if (pid_file(inst_path, inst_name, fp, pid_char, sizeof(pid_char)) != 0) return -1;
-
-    int pid_val = atoi(pid_char);
-
-    if (kill((pid_t)pid_val, 0) == 0 || errno == EPERM)
+    if (pid_file(inst_path, inst_name, fp, pid_char, sizeof(pid_char)) == 0)
     {
-      printf("Restart instance '%s' to make changes take effect\n", inst_name);
+      int pid_val = atoi(pid_char);
+
+      if (kill((pid_t)pid_val, 0) == 0 || errno == EPERM)
+      {
+        printf("Restart instance '%s' to make changes take effect\n", inst_name);
+      }
     }
+
+    return 0;
   }
 
   return rc;

@@ -296,7 +296,9 @@ int main(int argc, char *argv[])
               return -1;
             }
 
-            if (strcmp(argv[4], "java") == 0 || strcmp(argv[4], "Java") == 0)
+            int edition = edition_finder(argv[4]);
+
+            if (edition == 1)
             {
               if (argc < 9)
               {
@@ -310,14 +312,16 @@ int main(int argc, char *argv[])
 
                 return -1;
               }
+
+              int mod = mod_loader_finder(argv[6]);
               
-              if (argc <= 9 && strcmp(argv[6], "vanilla") != 0 && strcmp(argv[6], "Vanilla") != 0)
+              if (argc <= 9 && mod != 1)
               {
                 printf("Mod loader: '%s' Needs loader version & installer version\n", argv[6]);
 //                return -1;
               }
 
-              else if (argc >= 11 && strcmp(argv[6], "vanilla") != 0 && strcmp(argv[6], "Vanilla") != 0)
+              else if (argc >= 11 && mod != 1)
               {
                 /*
                 if (argc >= 12 && strcmp(argv[11], "-y") == 0)
@@ -348,7 +352,7 @@ int main(int argc, char *argv[])
                 return 0;
               }
 
-              if (strcmp(argv[6], "vanilla") == 0 || strcmp(argv[6], "Vanilla") == 0)
+              if (mod == 1)
               {
                 printf
                 (
@@ -404,7 +408,7 @@ int main(int argc, char *argv[])
               return 0;
             }
 
-            else if (strcmp(argv[4], "bedrock") == 0 || strcmp(argv[4], "Bedrock") == 0)
+            else if (edition == 2)
             {
               if (argc < 6)
               {
@@ -764,9 +768,12 @@ int main(int argc, char *argv[])
             argv[3], cfg.edit, cfg.ver
           );
 
-          if (strcmp(cfg.edit, "java") == 0 || strcmp(cfg.edit, "Java") == 0)
+          int edition = edition_finder(cfg.edit);
+          int mod = mod_loader_finder(cfg.mod);
+
+          if (mod == 1)
           {
-            if (cfg.mod[0] != '\0' && strcmp(cfg.mod, "vanilla") != 0 || strcmp(cfg.mod, "Vanilla") != 0)
+            if (cfg.mod[0] != '\0' && mod != 1)
             {
               printf
               (
@@ -787,7 +794,7 @@ int main(int argc, char *argv[])
             );
           }
 
-          else if (strcmp(cfg.edit, "bedrock") == 0 || strcmp(cfg.edit, "Bedrock") == 0)
+          else if (edition == 2)
           {
             printf("  Specific version: %s\n", cfg.bds_vers);
           }

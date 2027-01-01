@@ -2,6 +2,9 @@
  * Copyright (C) Sizable Splash
  */
 
+#include <stdint.h>
+#include <stdbool.h>
+
 #define JVA_DEF_PPTYS \
   "accepts-transfers=false\n" \
   "allow-flight=false\n" \
@@ -258,3 +261,5 @@ int write_conf
   int argc
 );
 void write_pptys(const char *inst_path, const char *edition, const char *pptys);
+bool tcp_port_in_use(const char *bind_ip, uint16_t port);
+bool udp_port_in_use(const char *bind_ip, uint16_t port);

@@ -9,13 +9,15 @@ int update_inst(const char *inst_name, const char *inst_path)
 
   inst_conf_file(inst_name, inst_path, &cfg);
 
-  if (strcmp(cfg.edit, "java") == 0 || strcmp(cfg.edit, "Java") == 0)
+  int edition = edition_finder(cfg.edit);
+
+  if (edition == 1)
   {
     printf("Nothing currently setup for Java\n");
     return 0;
   }
 
-  else if (strcmp(cfg.edit, "bedrock") == 0 || strcmp(cfg.edit, "Bedrock") == 0)
+  else if (edition == 2)
   {
     bds_vers_check(check_vers, sizeof(check_vers), &cfg);
 

@@ -583,7 +583,10 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
   struct stat st;
   int status = 0;
 
-  if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
+  int edition = edition_finder(cfg->edit);
+  int mod = mod_loader_finder(cfg->mod);
+
+  if (edition == 1)
   {
     if (cfg->min[0] == '\0')
     {
@@ -661,27 +664,9 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
       status = -1;
     }
 
-    if
-    (
-      strcmp(cfg->mod, "vanilla") != 0 &&
-      strcmp(cfg->mod, "fabric") != 0 &&
-      strcmp(cfg->mod, "forge") != 0 &&
-      strcmp(cfg->mod, "neoforge") != 0 &&
-      strcmp(cfg->mod, "quilt") != 0 &&
-      strcmp(cfg->mod, "paper") != 0 &&
-      strcmp(cfg->mod, "spigot") != 0
-    )
+    if (mod == 8)
     {
-      if (cfg->mod[0] == '\0')
-      {
-        wrte_log("WARNING: Mod loader not specified, assuming Vanilla\n");
-        snprintf(cfg->mod, sizeof(cfg->mod), "vanilla");
-      }
-
-      else
-      {
-        wrte_log("WARNING: Unkown mod loader: '%s'\n", cfg->mod);
-      }
+      wrte_log("WARNING: Unkown mod loader: '%s'\n", cfg->mod);
     }
 
     if (cfg->jva_vrs[0] == '\0')
@@ -714,7 +699,7 @@ int test_conf(const char *inst_name, const char *inst_path, inst_conf *cfg)
     }
   }
 
-  else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
+  else if (edition == 2)
   {
     char check_vers[128];
     

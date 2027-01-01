@@ -329,8 +329,8 @@ pid_t launch_instance(const char *name, const char *dir, char *const argv[])
 
 int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
 {
-  printf("Currently not functioning, just leaving for reference\n");
-//  return -1;
+  printf("\nCurrently not functioning, just leaving for reference\n\n");
+  return -1;
 
   if (cfg->web_server[0] == '\0')
   {
@@ -368,7 +368,7 @@ int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
     {
       if (spydrfly() != 0)
       {
-        printf("Failed to start SpyderFly\n");
+        wrte_log("Failed to start SpyderFly\n");
         return -1;
       }
 
@@ -377,7 +377,7 @@ int strt_dmndck(const char *inst_name, const char *inst_path, inst_conf *cfg)
 
     else
     {
-      printf("Unknown web server: '%s'\n", cfg->web_server);
+      wrte_log("Unknown web server: '%s'\n", cfg->web_server);
       return -1;
     }
   }
@@ -412,6 +412,51 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, cons
     else return 0;
   }
 
+  char pptys[1024];
+  snprintf(pptys, sizeof(pptys), "%s/server.properties", inst_path);
+  FILE *ppty = fopen(pptys, "r");
+  char *port;
+
+  if (ppty)
+  {
+    int no = 0;
+    char line[1024];
+    while (fgets(line, sizeof(line), ppty) != NULL)
+    {
+      if (strncmp(line, "server-port=", 12) == 0)
+      {
+        port = line + 12;
+        no = 1;
+        break;
+      }
+    }
+
+    fclose(ppty);
+    
+    if (no == 1)
+    {
+      int port_num = atoi(port);
+
+      if (tcp_port_in_use(NULL, port_num) == true || udp_port_in_use(NULL, port_num) == true)
+      {
+        wrte_log("Port number '%d' in use by another program\n", port_num);
+        return -1;
+      }
+    }
+  }
+
+  if (strncmp(cfg->listen_adr, "http://0.0.0.0:", 15) == 0)
+  {
+    port = cfg->listen_adr + 15;
+    int port_num = atoi(port);
+
+    if (tcp_port_in_use(NULL, port_num) != false && udp_port_in_use(NULL, port_num) != false)
+    {
+      wrte_log("Port number '%d' in use by another program\n", port_num);
+      return -1;
+    }
+  }
+
   char inst_pid[1024];
   snprintf(inst_pid, sizeof(inst_pid), "%s/%s.pid", inst_path, inst_name);
 
@@ -430,7 +475,9 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, cons
     }
   }
 
-  if (strcmp(cfg->edit, "java") == 0 || strcmp(cfg->edit, "Java") == 0)
+  int edition = edition_finder(cfg->edit);
+
+  if (edition == 1)
   {
     char eula[1024];
     snprintf(eula, sizeof(eula), "%s/eula.txt", inst_path);
@@ -494,7 +541,7 @@ int strt_inst(const char *inst_name, const char *inst_path, inst_conf *cfg, cons
     return (int)pid;
   }
 
-  else if (strcmp(cfg->edit, "bedrock") == 0 || strcmp(cfg->edit, "Bedrock") == 0)
+  else if (edition == 2)
   {
     char *args[] = { cfg->exec, NULL };
 

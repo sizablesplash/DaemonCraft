@@ -214,7 +214,9 @@ void cli(void)
           continue;
         }
 
-        if (strcmp(argv[2], "java") == 0 || strcmp(argv[2], "Java") == 0)
+        int edition = edition_finder(argv[2]);
+
+        if (edition == 1)
         {
           if (argc < 7)
           {
@@ -227,6 +229,8 @@ void cli(void)
 
             continue;
           }
+
+          int mod = mod_loader_finder(argv[4]);
 
           if (argc >= 8 && strcmp(argv[7], "-y") == 0)
           {
@@ -277,7 +281,7 @@ void cli(void)
           continue;
         }
 
-        else if (strcmp(argv[2], "bedrock") == 0 || strcmp(argv[2], "Bedrock") == 0)
+        else if (edition == 2)
         {
           if (argc < 4)
           {
@@ -616,9 +620,12 @@ void cli(void)
         argv[1], cfg.edit, cfg.ver
       );
 
-      if (strcmp(cfg.edit, "java") == 0 || strcmp(cfg.edit, "Java") == 0)
+      int edition = edition_finder(cfg.edit);
+      int mod = mod_loader_finder(cfg.mod);
+
+      if (edition == 1)
       {
-        if (cfg.mod[0] != '\0' && strcmp(cfg.mod, "vanilla") != 0 || strcmp(cfg.mod, "Vanilla") != 0)
+        if (cfg.mod[0] != '\0' && mod != 1)
         {
           printf
           (
@@ -639,7 +646,7 @@ void cli(void)
         );
       }
 
-      else if (strcmp(cfg.edit, "bedrock") == 0 || strcmp(cfg.edit, "Bedrock") == 0)
+      else if (edition == 2)
       {
         printf("  Specific version: %s\n", cfg.bds_vers);
       }

@@ -909,23 +909,27 @@ static int install_spigot(const char *root, const char *mc)
 
 int install_modloader(const char *root, const char *mod, const char *mc)
 {
+  int mod_loader = mod_loader_finder(mod);
+
   if (!valid_ver(mc))
   {
     wrte_log( "invalid Minecraft version '%s'\n", mc ? mc : "");
     return -1;
   }
 
-  if (strcasecmp(mod, "fabric") == 0) return install_fabric(root, mc);
+  /* Default is zero, 1 is vanilla, 2 is Fabric, 3 is Forge, 4 is NeoForge, 5 is Quilt, 6 is spigot, 7 is paper, 8 is unknown */
 
-  else if (strcasecmp(mod, "paper") == 0) return install_paper(root, mc);
+  if (mod_loader == 2) return install_fabric(root, mc);
 
-  else if (strcasecmp(mod, "forge") == 0) return install_forge(root, mc);
+  else if (mod_loader == 3) return install_forge(root, mc);
 
-  else if (strcasecmp(mod, "neoforge") == 0) return install_neoforge(root, mc);
+  else if (mod_loader == 4) return install_neoforge(root, mc);
 
-  else if (strcasecmp(mod, "quilt") == 0) return install_quilt(root, mc);
+  else if (mod_loader == 5) return install_quilt(root, mc);
 
-  else if (strcasecmp(mod, "spigot") == 0) return install_spigot(root, mc);
+  else if (mod_loader == 6) return install_spigot(root, mc);
+
+  else if (mod_loader == 7) return install_paper(root, mc);
 
   else
   {
@@ -940,18 +944,19 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
   size_t mlen = 0, vlen = 0, jlen = 0;
   unsigned char *manifest = NULL, *vjson = NULL, *jar = NULL;
   char *version_url = NULL, *server_url = NULL;
-
   char json_url[4096];
+  int edit = edition_finder(edition);
+  int mod_loader = mod_loader_finder(mod);
 
-  if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0)
+  if (edit == 1)
   {
-    if (mod[0] != '\0' && strcasecmp(mod, "vanilla") != 0)
+    if (mod[0] != '\0' && mod_loader == 8)
     {
       wrte_log("Mod loader: '%s'\n", mod);
       return install_modloader(inst_root, mod, version) == 0 ? 0 : -1;
     }
 
-    else if (strcmp(mod, "vanilla") == 0 || strcmp(mod, "Vanilla") == 0 || mod[0] == '\0')
+    else if (mod_loader == 1)
     {
       snprintf(json_url, sizeof(json_url), "%s", JAVA_URL);
     }
@@ -1017,7 +1022,7 @@ int dwnld_server(const char *inst_name, const char *inst_root, const char *editi
     rc = 0;
   }
 
-  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition, "Bedrock") == 0)
+  else if (edit == 2)
   {
     const char *type =
     (

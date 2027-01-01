@@ -4,6 +4,8 @@
 
 #include "../daemoncraft.h"
 
+#define FILE_VERSION "1.0.1"
+
 bool tcp_port_in_use(const char *bind_ip, uint16_t port)
 {
   int fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -68,8 +70,10 @@ void write_pptys(const char *inst_path, const char *edition, const char *pptys)
 
   if (!fp) return;
 
-  if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0) fprintf(fp, "%s", JVA_DEF_PPTYS);
-  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition ,"Bedrock") == 0) fprintf(fp, "%s", BDRK_DEF_PPTYS);
+  int edit = edition_finder(edition);
+
+  if (edit == 1) fprintf(fp, "%s", JVA_DEF_PPTYS);
+  else if (edit == 2) fprintf(fp, "%s", BDRK_DEF_PPTYS);
 
   else
   {
@@ -81,8 +85,8 @@ void write_pptys(const char *inst_path, const char *edition, const char *pptys)
 
   int def_port = 0;
 
-  if (strcmp(edition, "java") == 0 || strcmp(edition, "Java") == 0) def_port = 25565;
-  else if (strcmp(edition, "bedrock") == 0 || strcmp(edition ,"Bedrock") == 0) def_port = 19132;
+  if (edit == 1) def_port = 25565;
+  else if (edit == 2) def_port = 19132;
 
   int ok = 0;
 
