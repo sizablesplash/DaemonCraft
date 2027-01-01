@@ -133,10 +133,10 @@ int write_conf
 
     snprintf(xms, sizeof(xms), "-Xms%sM", min);
     snprintf(xmx, sizeof(xmx), "-Xmx%sM", max);
-    exec = "server.jar";
 
     if (mod_loader == 1)
     {
+      exec = "server.jar";
       fprintf(fp,
 
         "server\n"
@@ -163,6 +163,7 @@ int write_conf
 
     else
     {
+      if (mod_loader == 2) exec = "fabric-server-launch.jar";
       TODO: // remove these
       char *mod_vers = "NULL";
       char *mod_install = "NULL";
@@ -211,7 +212,6 @@ int write_conf
   else if (edit == 2)
   {
     exec = "./bedrock_server";
-    mod = NULL;
     char bds_vers[128] = {0};
 
     if (dwnld_server(inst_name, inst_root, edition, version, mod, bds_vers, sizeof(bds_vers)) != 0)

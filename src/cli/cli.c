@@ -234,7 +234,7 @@ void cli(void)
 
           if (argc >= 8 && strcmp(argv[7], "-y") == 0)
           {
-            if (write_conf(inst_path, argv[1], "java", argv[3], argv[4], argv[5], argv[6], argv[7], argc) != 0)
+            if (write_conf(inst_path, argv[1], "java", argv[3], argv[4], argv[5], argv[6], argv[7], 10) != 0)
             {
               printf("Failed to create instance '%s'\n", argv[1]);
               continue;
@@ -270,7 +270,7 @@ void cli(void)
             continue;
           }
 
-          if (write_conf(inst_path, argv[1], "java", argv[3], argv[4], argv[5], argv[6], NULL, argc) != 0)
+          if (write_conf(inst_path, argv[1], "java", argv[3], argv[4], argv[5], argv[6], NULL, 9) != 0)
           {
             printf("Failed to create instance '%s'\n", argv[1]);
             continue;
@@ -297,7 +297,7 @@ void cli(void)
 
           if (argc >= 5 && strcmp(argv[4], "-y") == 0)
           {
-            if (write_conf(inst_path, argv[1], "bedrock", argv[3], NULL, NULL, NULL, argv[4], argc) != 0)
+            if (write_conf(inst_path, argv[1], "bedrock", argv[3], NULL, NULL, NULL, argv[4], 7) != 0)
             {
               printf("Failed to create instance '%s'\n", argv[1]);
               continue;
@@ -330,7 +330,7 @@ void cli(void)
             continue;
           }
 
-          if (write_conf(inst_path, argv[1], "bedrock", argv[3], NULL, NULL, NULL, NULL, argc) != 0)
+          if (write_conf(inst_path, argv[1], "bedrock", argv[3], NULL, NULL, NULL, NULL, 6) != 0)
           {
             printf("Failed to create instance '%s'\n", argv[1]);
             continue;
