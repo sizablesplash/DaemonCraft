@@ -1,3 +1,4 @@
+#!/bin/sh
 set -e
 
 JAVA_BASE="/lib/daemoncraft/java-versions"
@@ -85,5 +86,9 @@ case "$1" in
     exit 1
     ;;
 esac
+
+sudo systemctl daemon-reload
+sudo systemctl enable daemoncraft
+sudo systemctl start daemoncraft
 
 exit 0

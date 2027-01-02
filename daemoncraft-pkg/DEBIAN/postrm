@@ -3,14 +3,17 @@ set -e
 
 case "$1" in
     remove)
-        # Keep /home/daemoncraft/instances and /home/daemoncraft/logs intact
-        rm -rf /home/daemoncraft/config
-        rmdir --ignore-fail-on-non-empty /home/daemoncraft 2>/dev/null || true
+        sudo systemctl stop daemoncraft
+        sudo systemctl disable daemoncraft
+        sudo rm /etc/systemd/system/daemoncraft.service
+        sudo systemctl daemon-reload
+        sudo rm -r /home/daemoncraft/config
+        sudo rm -r /usr/lib/daemoncraft
+        sudo rm -r /run/daemoncraft
         ;;
     purge)
-        rm -rf /home/daemoncraft
-        rm -f /etc/sudoers.d/daemoncraft
-        rm -rf /usr/lib/daemoncraft
+        sudo rm -r /home/daemoncraft
+    #        sudo rm /etc/apt/sources.list.d/daemoncraft.list
         ;;
     upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
         ;;
